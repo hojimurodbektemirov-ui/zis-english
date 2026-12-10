@@ -5,6 +5,9 @@ import * as E from '../lib/engine.js'
 import { WRITING_TASKS, SPEAKING, GRAMMAR } from '../data/content.js'
 import { scoreSpeech } from '../lib/localAi.js'
 import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
+import { ExamSetup, useCountdown, useStrictExam, TimerBadge, StrictBadge, ConfirmButton, ViolationNote } from '../components/ExamKit.jsx'
+import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
+import { MOCK_PASSAGES, MOCK_LISTEN } from '../data/mockBank.js'
 
 const TABS = [['writing', 'AI Writing'], ['speaking', 'AI Speaking'], ['mock', 'Mock test'], ['progress', 'Ball prognozi']]
 
@@ -27,9 +30,15 @@ export default function Exam() {
 function Writing() {
   const { award, daily } = useApp()
   const [task, setTask] = useState(WRITING_TASKS[0]); const [text, setText] = useState(''); const [res, setRes] = useState(null); const [busy, setBusy] = useState(false)
+  const [minutes, setMinutes] = useState(0); const [running, setRunning] = useState(false); const [timeUp, setTimeUp] = useState(false)
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
   const used = daily?.counts?.ai || 0
+  const checkRef = useRef(null)
+  const left = useCountdown(minutes * 60, running, () => { setRunning(false); setTimeUp(true); checkRef.current(true) })
+  checkRef.current = (auto) => { if (auto && (words < 50 || used >= 3)) return; check() }
+  function pickTask(t) { setTask(t); setRes(null); setRunning(false); setTimeUp(false); setMinutes(0) }
   async function check() {
+    setRunning(false)
     setBusy(true)
     const r = await api.aiReview('writing', { text, minWords: task.minWords, prompt: task.prompt, exam: task.exam })
     setRes(r); setBusy(false)
@@ -38,13 +47,26 @@ function Writing() {
   return (
     <div className="flex flex-col lg:flex-row gap-5 items-start">
       <div className="flex-1 min-w-0 card p-6 flex flex-col gap-4 w-full">
-        <div className="flex flex-wrap gap-2">{WRITING_TASKS.map((t) => <button key={t.id} onClick={() => { setTask(t); setRes(null) }} className={`chip h-9 ${t.id === task.id ? 'bg-ink text-white' : 'bg-paper'}`}>{t.title}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{WRITING_TASKS.map((t) => <button key={t.id} onClick={() => pickTask(t)} className={`chip h-9 ${t.id === task.id ? 'bg-ink text-white' : 'bg-paper'}`}>{t.title}</button>)}</div>
         <div className="bg-paper rounded-2xl p-4 leading-relaxed"><strong className="block text-[13px] text-muted mb-1">{task.title.toUpperCase()} · kamida {task.minWords} so‘z</strong>{task.prompt}</div>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3">
+          {running ? <><TimerBadge left={left} total={minutes * 60} /><span className="text-sm text-muted flex-1 min-w-[180px]">Vaqt tugashi bilan matn avtomatik tekshiriladi.</span></> : (
+            <>
+              <label className="flex items-center gap-2 font-semibold text-sm cursor-pointer">
+                <input type="checkbox" className="w-5 h-5 accent-indigo" checked={minutes > 0} onChange={(e) => setMinutes(e.target.checked ? (task.minWords >= 250 ? 40 : 20) : 0)} disabled={!!res} />Deadline
+              </label>
+              {minutes > 0 && <select aria-label="Daqiqalar" className="input h-10 w-auto" value={minutes} onChange={(e) => setMinutes(+e.target.value)}>{[10, 15, 20, 30, 40, 60].map((m) => <option key={m} value={m}>{m} daqiqa</option>)}</select>}
+              {minutes > 0 && !res && <button className="btn-dark h-10 px-4" onClick={() => { setTimeUp(false); setRunning(true) }}><Icon name="clock" size={18} />Vaqtni boshlash</button>}
+              {minutes === 0 && <span className="text-sm text-muted">Ixtiyoriy: imtihondagidek vaqt bilan yozing (IELTS Task 2 — 40 daqiqa).</span>}
+            </>
+          )}
+        </div>
+        {timeUp && <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 rounded-xl px-3 py-2">Vaqt tugadi. {words >= 50 ? 'Matn avtomatik tekshirildi.' : 'Baholash uchun kamida 50 so‘z kerak edi.'}</p>}
         <label htmlFor="essay" className="font-semibold text-sm">Javobingiz</label>
-        <textarea id="essay" value={text} onChange={(e) => setText(e.target.value)} rows={12} className="w-full rounded-2xl border border-line p-4 text-[16px] leading-relaxed outline-none focus:border-indigo resize-y" placeholder="Inglizcha yozing. Xatboshilar orasida bo‘sh qator qoldiring." />
+        <textarea id="essay" value={text} readOnly={timeUp} onChange={(e) => setText(e.target.value)} rows={12} className="w-full rounded-2xl border border-line p-4 text-[16px] leading-relaxed outline-none focus:border-indigo resize-y" placeholder="Inglizcha yozing. Xatboshilar orasida bo‘sh qator qoldiring." />
         <div className="flex flex-wrap justify-between items-center gap-3">
           <span className={`font-semibold text-sm ${words >= task.minWords ? 'text-green-700' : 'text-muted'}`}>{words} / {task.minWords} so‘z</span>
-          <button onClick={check} disabled={busy || words < 50 || used >= 3} className="btn-indigo"><Icon name="check" />{busy ? 'Tekshirilmoqda…' : used >= 3 ? 'Bugungi limit (3)' : 'AI bilan tekshirish'}</button>
+          <button onClick={check} disabled={busy || words < 50 || used >= 3 || (minutes > 0 && !running && !timeUp && !res)} className="btn-indigo"><Icon name="check" />{busy ? 'Tekshirilmoqda…' : used >= 3 ? 'Bugungi limit (3)' : 'AI bilan tekshirish'}</button>
         </div>
         {words > 0 && words < 50 && <p className="text-sm text-amber-900 bg-amber-50 rounded-xl px-3 py-2">Baholash uchun kamida 50 so‘z.</p>}
       </div>
@@ -120,74 +142,98 @@ function Speaking() {
   )
 }
 
-const PASSAGE = {
-  text: `Every spring, the city of Samarkand welcomes thousands of visitors to its historic squares. Many come to see the famous blue domes of the Registan, but in recent years a new kind of tourist has appeared: students. Universities now organise short summer courses where young people from different countries study the history of the Silk Road and practise languages with local families. Organisers say the courses are popular because they combine learning with real experience. However, some residents worry that the old streets are becoming too crowded, and the city is now planning new rules to protect its oldest buildings.`,
-  qs: [
-    { prompt: 'What is the new type of tourist mentioned?', options: ['Business travellers', 'Students', 'Families with children', 'Historians'], answer: 1 },
-    { prompt: 'What do the summer courses teach?', options: ['Cooking and art', 'Silk Road history and languages', 'Architecture only', 'Sports'], answer: 1 },
-    { prompt: 'Why are the courses popular, according to organisers?', options: ['They are free', 'They are short', 'They combine learning with real experience', 'They are online'], answer: 2 },
-    { prompt: 'What are some residents worried about?', options: ['Noise at night', 'Crowded old streets', 'High prices', 'Bad weather'], answer: 1 },
-  ],
-}
-const LISTEN = [
-  { say: 'The library opens at nine thirty on weekdays.', prompt: 'When does the library open?', options: ['9:00', '9:30', '10:30', '9:13'], answer: 1 },
-  { say: 'Please bring your passport and two photos to the meeting.', prompt: 'What should you bring?', options: ['Passport and two photos', 'Passport only', 'Two photos and a pen', 'A ticket'], answer: 0 },
-  { say: 'The train to Bukhara leaves from platform four.', prompt: 'Which platform?', options: ['2', '14', '4', '40'], answer: 2 },
-  { say: 'I would prefer tea without sugar, thank you.', prompt: 'What does the speaker want?', options: ['Coffee with sugar', 'Tea with sugar', 'Tea without sugar', 'Water'], answer: 2 },
-]
 const toBand = (p) => (p >= 0.95 ? 8.5 : p >= 0.88 ? 8 : p >= 0.8 ? 7.5 : p >= 0.72 ? 7 : p >= 0.63 ? 6.5 : p >= 0.54 ? 6 : p >= 0.45 ? 5.5 : p >= 0.35 ? 5 : 4.5)
 const toCefr = (p) => (p >= 0.9 ? 'C1' : p >= 0.72 ? 'B2' : p >= 0.5 ? 'B1' : p >= 0.3 ? 'A2' : 'A1')
 
 function Mock() {
   const { award, daily } = useApp()
   const [exam, setExam] = useState('ielts'); const [step, setStep] = useState(0); const [ans, setAns] = useState({}); const [out, setOut] = useState(null)
-  const gram = useRef(shuffle(GRAMMAR.exam).slice(0, 4))
+  const [minutes, setMinutes] = useState(15); const [strict, setStrict] = useState(false); const [started, setStarted] = useState(false); const [why, setWhy] = useState('')
+  const pick = useRef(null)
+  if (!pick.current) pick.current = { passage: shuffle(MOCK_PASSAGES)[0], listen: shuffle(MOCK_LISTEN).slice(0, 5), gram: shuffle(GRAMMAR.exam).slice(0, 6) }
   const used = daily?.counts?.mock || 0
   const sections = [
-    { name: 'Listening', items: LISTEN },
-    { name: 'Reading', items: PASSAGE.qs, passage: PASSAGE.text },
-    { name: 'Grammar & Vocabulary', items: gram.current },
+    { name: 'Listening', items: pick.current.listen },
+    { name: 'Reading', items: pick.current.passage.qs, passage: pick.current.passage },
+    { name: 'Grammar & Vocabulary', items: pick.current.gram },
   ]
-  async function finish() {
+  const busy = useRef(false)
+  async function finish(auto = '') {
+    if (busy.current || out) return
+    busy.current = true
+    if (auto && auto !== 'time') setWhy(auto)
     const pct = (s) => sections[s].items.filter((q, k) => ans[s + '-' + k] === q.answer).length / sections[s].items.length
     const L = pct(0), R = pct(1), G = pct(2)
-    const reviews = []
     const W = Math.min(1, 0.45 + G * 0.45), S = Math.min(1, 0.4 + (L + G) * 0.3)
     const m = exam === 'ielts'
       ? { exam, listening: toBand(L), reading: toBand(R), writing: toBand(W), speaking: toBand(S) }
       : { exam: 'multilevel', listening: Math.round(L * 75), reading: Math.round(R * 75), writing: Math.round(W * 75), speaking: Math.round(S * 75) }
     m.overall = exam === 'ielts' ? Math.round(((m.listening + m.reading + m.writing + m.speaking) / 4) * 2) / 2 : Math.round((m.listening + m.reading + m.writing + m.speaking) / 4)
+    setOut({ m, r: null, L, R, G })
     await api.saveMock(m)
     const r = await award({ activity: 'mock', accuracy: Math.round(((L + R + G) / 3) * 100) / 100, ref: 'mock-' + E.dayOf(), topic: 'Reading' })
-    setOut({ m, r, L, R, G, reviews })
+    setOut({ m, r, L, R, G })
   }
+  const left = useCountdown(minutes * 60, started && !out, () => finish('time'))
+  useStrictExam(strict && started && !out, (w) => finish(w))
+
   if (out) return (
-    <div className="card p-8 flex flex-col gap-5">
-      <h2 className="text-3xl font-bold">Natija: {out.m.overall}{exam === 'multilevel' ? ` / 75 · ${toCefr(out.m.overall / 75)}` : ' band'}</h2>
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))]">{['listening', 'reading', 'writing', 'speaking'].map((k) => <div key={k} className="bg-paper rounded-2xl p-4"><p className="text-sm text-muted capitalize">{k}</p><p className="font-display text-3xl font-bold">{out.m[k]}</p></div>)}</div>
-      <p className="text-sm text-muted">Writing va Speaking bu mini-mockda grammatika va tinglash natijasidan taxmin qilinadi. Aniq baho uchun AI Writing va AI Speaking bo‘limlaridan foydalaning.</p>
-      {out.r.ok ? <p className="font-semibold">+{out.r.xp} XP · +{out.r.coins} tanga</p> : <p>{out.r.reason}</p>}
-    </div>
+    <LookupProvider reveal>
+      <div className="flex flex-col gap-5">
+        <ViolationNote why={why} />
+        <div className="card p-8 flex flex-col gap-5">
+          <h2 className="text-3xl font-bold">Natija: {out.m.overall}{exam === 'multilevel' ? ` / 75 · ${toCefr(out.m.overall / 75)}` : ' band'}</h2>
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))]">{['listening', 'reading', 'writing', 'speaking'].map((k) => <div key={k} className="bg-paper rounded-2xl p-4"><p className="text-sm text-muted capitalize">{k}</p><p className="font-display text-3xl font-bold">{out.m[k]}</p></div>)}</div>
+          <p className="text-sm text-muted">Writing va Speaking bu mini-mockda grammatika va tinglash natijasidan taxmin qilinadi. Aniq baho uchun AI Writing va AI Speaking bo‘limlaridan foydalaning.</p>
+          {out.r && (out.r.ok ? <p className="font-semibold">+{out.r.xp} XP · +{out.r.coins} tanga</p> : <p>{out.r.reason}</p>)}
+        </div>
+        <MarkedWords />
+      </div>
+    </LookupProvider>
   )
-  if (step === 0 && !Object.keys(ans).length && used >= 1) return <div className="card p-8">Bugungi mock (1 marta/kun) bajarilgan. Ertaga yana!</div>
-  const sec = sections[step]
-  return (
-    <div className="flex flex-col gap-5">
+  if (!started && used >= 1) return <div className="card p-8">Bugungi mock (1 marta/kun) bajarilgan. Ertaga yana!</div>
+  if (!started) return (
+    <ExamSetup title="Mini mock · Listening, Reading, Grammar" minutes={minutes} setMinutes={setMinutes} choices={[10, 15, 20, 30]} strict={strict} setStrict={setStrict} onStart={() => setStarted(true)} startLabel="Mockni boshlash">
       <div className="flex flex-wrap gap-3 items-center">
         <div role="tablist" className="flex gap-1 p-1 bg-white border border-line rounded-2xl">{[['ielts', 'IELTS'], ['multilevel', 'Multilevel']].map(([k, l]) => <button key={k} role="tab" aria-selected={exam === k} onClick={() => setExam(k)} className={`h-10 px-4 rounded-xl font-semibold ${exam === k ? 'bg-ink text-white' : 'text-muted'}`}>{l}</button>)}</div>
+        <span className="text-sm text-muted">16 savol · kuniga 1 marta</span>
+      </div>
+    </ExamSetup>
+  )
+  const sec = sections[step]
+  return (
+    <LookupProvider reveal={!strict}>
+      <MockBody {...{ sec, step, setStep, ans, setAns, finish, minutes, left, strict, exam }} />
+    </LookupProvider>
+  )
+}
+
+function MockBody({ sec, step, setStep, ans, setAns, finish, minutes, left, strict, exam }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-3 items-center sticky top-[68px] z-20 bg-paper py-2">
+        <span className="chip h-9 bg-white border border-line">{exam === 'ielts' ? 'IELTS' : 'Multilevel'}</span>
         <span className="text-sm text-muted">Bo‘lim {step + 1}/3 · {sec.name}</span>
+        {strict && <StrictBadge />}
+        <div className="flex-1" />
+        {minutes > 0 && <TimerBadge left={left} total={minutes * 60} />}
       </div>
       <div className="card p-6 flex flex-col gap-5">
-        {sec.passage && <p className="bg-paper rounded-2xl p-5 leading-relaxed text-[16px]">{sec.passage}</p>}
+        {sec.passage && (
+          <div className="bg-paper rounded-2xl p-5 flex flex-col gap-2">
+            <p className="eyebrow">{sec.passage.title} · notanish so‘zni bosing</p>
+            {sec.passage.text.split('\n').map((t, i) => <p key={i} className="leading-relaxed text-[16px] reading-text"><LookupText text={t} /></p>)}
+          </div>
+        )}
         {sec.items.map((q, k) => (
           <fieldset key={k} className="flex flex-col gap-2">
-            <legend className="font-semibold mb-1 flex items-center gap-2">{k + 1}. {q.prompt}{q.say && <button type="button" onClick={() => speak(q.say, 'en-GB', 0.9)} className="text-indigo inline-flex items-center gap-1 text-sm" aria-label="Audio"><Icon name="speaker" size={18} />Tinglash</button>}</legend>
+            <legend className="font-semibold mb-1 flex items-center gap-2 flex-wrap">{k + 1}. {q.prompt}{q.say && <button type="button" onClick={() => speak(q.say)} className="text-indigo inline-flex items-center gap-1 text-sm" aria-label="Audio"><Icon name="speaker" size={18} />Tinglash</button>}</legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{q.options.map((o, j) => <label key={j} className={`flex items-center gap-3 border-2 rounded-xl px-4 py-3 cursor-pointer ${ans[step + '-' + k] === j ? 'border-indigo bg-indigo-soft' : 'border-line'}`}><input type="radio" name={step + '-' + k} className="accent-indigo" checked={ans[step + '-' + k] === j} onChange={() => setAns({ ...ans, [step + '-' + k]: j })} />{o}</label>)}</div>
           </fieldset>
         ))}
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-3 flex-wrap">
           <button className="btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Orqaga</button>
-          {step < 2 ? <button className="btn-dark" onClick={() => setStep(step + 1)}>Keyingi bo‘lim</button> : <button className="btn-lime" onClick={finish}>Yakunlash</button>}
+          {step < 2 ? <button className="btn-dark" onClick={() => { setStep(step + 1); window.scrollTo(0, 0) }}>Keyingi bo‘lim</button> : <ConfirmButton className="btn-lime" onConfirm={() => finish('')}>Yakunlash</ConfirmButton>}
         </div>
       </div>
     </div>
