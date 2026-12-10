@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react'
-import { useApp } from '../App.jsx'
 import { Icon, Bar, shuffle } from '../components/ui.jsx'
-import { Tabs, History, loadHistory, saveResult } from '../components/ExamKit.jsx'
+import { Tabs, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
 import { CEFR_LEVELS, PLACEMENT, placementLevel, MULTILEVEL } from '../data/exams.js'
 
 // CEFR bo'limi — faqat login qilgan foydalanuvchilar uchun
 export default function Cefr() {
-  const { user } = useApp()
   const [tab, setTab] = useState('levels')
-  const [hist, setHist] = useState(() => loadHistory(user.id))
+  const { rows, save, status, error } = useExamResults('cefr')
   return (
     <div className="flex flex-col gap-6">
       <div className="bg-[#FFF1EC] rounded-[28px] p-7 sm:p-9">
@@ -18,9 +16,10 @@ export default function Cefr() {
       </div>
       <Tabs tabs={[['levels', 'Darajalar'], ['test', 'Daraja testi'], ['multilevel', 'Multilevel']]} value={tab} onChange={setTab} />
       {tab === 'levels' && <Levels />}
-      {tab === 'test' && <Placement onDone={(n, lvl) => setHist(saveResult(user.id, { kind: 'cefr', label: `Daraja testi · ${n}/${PLACEMENT.length}`, value: lvl }))} />}
+      {tab === 'test' && <Placement onDone={(n, lvl, byLevel) => save({ section: 'placement', label: `Daraja testi · ${n}/${PLACEMENT.length}`, score: n, maxScore: PLACEMENT.length, level: lvl, details: { byLevel } })} />}
+      <SaveStatus status={status} error={error} />
       {tab === 'multilevel' && <Multilevel />}
-      <History rows={hist} kind="cefr" />
+      <History rows={rows} />
     </div>
   )
 }
@@ -58,7 +57,11 @@ function Placement({ onDone }) {
   const lvl = placementLevel(correct)
   function choose(o) {
     const next = [...ans, o]; setAns(next)
-    if (i + 1 >= qs.length) { const n = next.filter((a, k) => a === qs[k].answer).length; onDone(n, placementLevel(n)) }
+    if (i + 1 >= qs.length) {
+      const n = next.filter((a, k) => a === qs[k].answer).length
+      const byLevel = Object.fromEntries(CEFR_LEVELS.map((x) => [x.id, qs.filter((q, k) => q.level === x.id && next[k] === q.answer).length]))
+      onDone(n, placementLevel(n), byLevel)
+    }
     setI(i + 1)
   }
   if (done) {

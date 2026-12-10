@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { speak as voiceSpeak } from '../lib/voice.js'
 
 const P = {
   flame: 'M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
@@ -39,9 +40,8 @@ export function Icon({ name, size = 20, stroke = 2, className = '', fill = 'none
   )
 }
 
-export function speak(text, lang = 'en-GB', rate = 0.85) {
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u) } catch (e) {}
-}
+// Talaffuz: eng tabiiy native ovoz bilan (src/lib/voice.js — aksent va ovozni foydalanuvchi tanlaydi)
+export function speak(text) { voiceSpeak(text) }
 
 export function Logo({ kid = false, compact = false }) {
   return (

@@ -126,6 +126,9 @@ const demo = {
   // Imtihon
   async mocks() { const db = load(); return db.mocks.filter((m) => m.userId === localStorage.getItem(SESSION)) },
   async saveMock(m) { const db = load(); const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), ...m }; db.mocks.push(row); save(db); return row },
+  // IELTS / CEFR natijalari (Supabase rejimida — exam_results jadvali)
+  async examResults(exam) { const db = load(); const id = localStorage.getItem(SESSION); return (db.examResults || []).filter((r) => r.userId === id && (!exam || r.exam === exam)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50) },
+  async saveExamResult(r) { const db = load(); db.examResults = db.examResults || []; const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), details: {}, ...r }; db.examResults.push(row); save(db); return row },
   async aiReview(kind, payload) {
     const result = kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
     const db = load(); db.aiReviews.push({ id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), kind, input: payload.text, result, at: new Date().toISOString() }); save(db)
@@ -213,6 +216,15 @@ const live = {
   async resetDemo() {},
   async mocks() { return must(await sb.from('mock_results').select('*').eq('user_id', await uid())).map((m) => ({ ...camel(m), at: m.created_at })) },
   async saveMock(m) { return camel(must(await sb.from('mock_results').insert({ user_id: await uid(), ...m }).select().single())) },
+  async examResults(exam) {
+    let q = sb.from('exam_results').select('*').eq('user_id', await uid()).order('created_at', { ascending: false }).limit(50)
+    if (exam) q = q.eq('exam', exam)
+    return must(await q).map((r) => ({ ...camel(r), at: r.created_at }))
+  },
+  async saveExamResult({ exam, section, label, score = null, maxScore = null, band = null, level = null, details = {} }) {
+    const row = must(await sb.from('exam_results').insert({ exam, section, label, score, max_score: maxScore, band, level, details }).select().single())
+    return { ...camel(row), at: row.created_at }
+  },
   async aiReview(kind, payload) {
     const { data, error } = await sb.functions.invoke('ai-review', { body: { kind, ...payload } })
     if (error || !data || data.error) {
