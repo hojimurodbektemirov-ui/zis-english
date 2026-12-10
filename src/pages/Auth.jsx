@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, MODE } from '../lib/api.js'
 import { DEMO_ACCOUNTS } from '../lib/seed.js'
-import { useApp } from '../App.jsx'
+import { useApp, safeNext } from '../App.jsx'
 import { Logo } from '../components/ui.jsx'
 
 function Frame({ children, title, sub }) {
@@ -25,13 +25,15 @@ const Field = ({ label, ...p }) => <label className="flex flex-col gap-1.5 text-
 export function Login() {
   const { setUser, refresh } = useApp()
   const nav = useNavigate()
+  const [sp] = useSearchParams()
+  const next = safeNext(sp.get('next'))
   const [boot, setBoot] = useState(false)
   const [f, setF] = useState({ login: '', password: '', password2: '', fullName: '' })
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   useEffect(() => { api.needsBootstrap().then(setBoot).catch(() => {}) }, [])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
-  async function go(fn) { setBusy(true); setErr(''); try { const u = await fn(); setUser(u); await refresh(); nav('/app') } catch (e) { setErr(e.message) } finally { setBusy(false) } }
+  async function go(fn) { setBusy(true); setErr(''); try { const u = await fn(); setUser(u); await refresh(); nav(next, { replace: true }) } catch (e) { setErr(e.message) } finally { setBusy(false) } }
   function submit(e) {
     e.preventDefault()
     if (boot) {
@@ -41,7 +43,7 @@ export function Login() {
   }
 
   return (
-    <Frame title={boot ? 'Birinchi admin' : 'Kirish'} sub={boot ? 'Platformada hali admin yo‘q. Admin login va parolini o‘rnating — keyin boshqa hisoblarni admin panelidan ochasiz.' : 'Login va parolingizni kiriting. Hisobni admin beradi.'}>
+    <Frame title={boot ? 'Birinchi admin' : 'Kirish'} sub={boot ? 'Platformada hali admin yo‘q. Admin login va parolini o‘rnating — keyin boshqa hisoblarni admin panelidan ochasiz.' : next === '/ielts' || next === '/cefr' ? `${next === '/ielts' ? 'IELTS' : 'CEFR'} bo‘limi faqat login va parol bilan ochiladi. Hisobni admin beradi.` : 'Login va parolingizni kiriting. Hisobni admin beradi.'}>
       <form className="flex flex-col gap-4" onSubmit={submit}>
         {boot && <Field label="Ism" value={f.fullName} onChange={set('fullName')} autoComplete="name" />}
         <Field label="Login" value={f.login} onChange={set('login')} autoComplete="username" autoCapitalize="none" spellCheck={false} />
@@ -58,7 +60,7 @@ export function Login() {
           </div>
         </div>
       )}
-      {!boot && <p className="text-sm text-muted">Hisobingiz yo‘qmi? O‘qituvchingiz yoki maktab administratoriga murojaat qiling.</p>}
+      {!boot && <p className="text-sm text-muted">Hisobingiz yo‘qmi? O‘qituvchingiz yoki maktab administratoriga murojaat qiling. 1–11-sinf darslari esa <Link to="/" className="text-indigo font-semibold">login’siz ochiq</Link>.</p>}
     </Frame>
   )
 }

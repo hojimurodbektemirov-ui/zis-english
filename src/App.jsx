@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { Routes, Route, Navigate, NavLink, Link, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, NavLink, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, MODE } from './lib/api.js'
 import * as E from './lib/engine.js'
 import { Icon, Logo, RewardToast } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
+import Grade from './pages/Grade.jsx'
+import Ielts from './pages/Ielts.jsx'
+import Cefr from './pages/Cefr.jsx'
+import PublicLayout from './components/PublicLayout.jsx'
 import { Login } from './pages/Auth.jsx'
 import Home from './pages/Home.jsx'
 import Learn from './pages/Learn.jsx'
@@ -49,8 +53,14 @@ export default function App() {
   return (
     <Ctx.Provider value={value}>
       <Routes>
-        <Route path="/" element={user ? <Navigate to="/app" /> : <Landing />} />
-        <Route path="/login" element={user ? <Navigate to="/app" /> : <Login />} />
+        {/* Ochiq: 1–11-sinf darslari — login shart emas */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/class/:grade" element={<PublicLayout><Grade /></PublicLayout>} />
+        <Route path="/class/:grade/lesson/:kind/:id" element={<PublicLayout><Lesson /></PublicLayout>} />
+        {/* Yopiq: IELTS va CEFR — login va parol bilan */}
+        <Route path="/ielts" element={<RequireLogin><PublicLayout wide><Ielts /></PublicLayout></RequireLogin>} />
+        <Route path="/cefr" element={<RequireLogin><PublicLayout wide><Cefr /></PublicLayout></RequireLogin>} />
+        <Route path="/login" element={user ? <AfterLogin /> : <Login />} />
         <Route path="/register" element={<Navigate to="/login" />} />
         <Route path="/app/*" element={user ? <Shell /> : <Navigate to="/login" />} />
         <Route path="*" element={<Navigate to="/" />} />
@@ -59,6 +69,16 @@ export default function App() {
     </Ctx.Provider>
   )
 }
+
+// Login qilinmagan bo'lsa — kirish sahifasiga, kirgandan keyin shu sahifaga qaytadi
+function RequireLogin({ children }) {
+  const { user } = useApp()
+  const loc = useLocation()
+  return user ? children : <Navigate to={'/login?next=' + encodeURIComponent(loc.pathname)} replace />
+}
+// Faqat sayt ichidagi yo'lga qaytarish (ochiq redirect'ga yo'l qo'ymaslik)
+export const safeNext = (n) => (n && /^\/(?!\/)[\w\-/]*$/.test(n) ? n : '/app')
+function AfterLogin() { const [sp] = useSearchParams(); return <Navigate to={safeNext(sp.get('next'))} replace /> }
 
 const NAV = {
   student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
@@ -84,6 +104,9 @@ function Shell() {
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-4">
           <Link to="/app" aria-label="Bosh sahifa"><Logo kid={kid} compact={user.role === 'student'} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden md:inline-flex">Demo rejim</span>}
+          <nav aria-label="Ochiq bo‘limlar" className="hidden md:flex items-center gap-1">
+            {[['/', 'Darslar 1–11'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
+          </nav>
           <div className="flex-1" />
           {user.role === 'student' && (
             <div className="flex items-center gap-2">

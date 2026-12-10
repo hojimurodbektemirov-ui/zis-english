@@ -10,14 +10,14 @@ import { Icon, Bar } from '../components/ui.jsx'
 export default function Learn() {
   const { user } = useApp()
   const band = E.bandOf(user.grade)
-  const [grade, setGrade] = useState(band === 'middle' ? user.grade : 7)
+  const [grade, setGrade] = useState(BOOKS[user.grade] ? user.grade : 7)
   const [done, setDone] = useState({})
   useEffect(() => {
     // Tugatilgan darslar: faoliyat tarixidagi ref lar (demo: logs; supabase: daily ref_runs bilan cheklangan)
     api.daily().then((d) => setDone(d.refRuns || {}))
   }, [])
 
-  if (band === 'kids') return <KidsPath done={done} />
+  if (band === 'kids') return <KidsPath done={done} grade={user.grade} />
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,11 +41,11 @@ export default function Learn() {
               </Link>
             ))}
           </div>
-          <h2 className="text-2xl font-bold mt-2">Lug‘at (Prepare! 7-sinf mavzulari)</h2>
+          <h2 className="text-2xl font-bold mt-2">Lug‘at ({BOOKS[grade].book} mavzulari)</h2>
         </>
       )}
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
-        {middleUnits(band === 'exam' ? 7 : grade).map((u) => {
+        {middleUnits(grade).map((u) => {
           const runs = done['unit-' + u.id] || 0
           return (
             <Link key={u.id} to={`/app/lesson/unit/${u.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[170px] group">
@@ -62,13 +62,13 @@ export default function Learn() {
   )
 }
 
-function KidsPath({ done }) {
-  const lessons = useMemo(() => kidsLessons(), [])
+function KidsPath({ done, grade }) {
+  const lessons = useMemo(() => kidsLessons(grade), [grade])
   const offs = [0, 70, 110, 60, -30, -90, -50, 20]
   return (
     <div className="flex flex-col gap-6">
       <div className="bg-grass text-white rounded-3xl px-6 py-5 shadow-[0_5px_0_#0F5535] flex justify-between items-center flex-wrap gap-3">
-        <div><p className="text-sm font-bold uppercase tracking-wide text-green-100">Unit 1</p><h1 className="font-kid text-3xl font-bold">My World</h1></div>
+        <div><p className="text-sm font-bold uppercase tracking-wide text-green-100">{grade}-sinf</p><h1 className="font-kid text-3xl font-bold">My World</h1></div>
         <span className="font-kid font-semibold text-lg">{lessons.filter((l) => done['kids-' + l.id]).length} / {lessons.length} bugun</span>
       </div>
       <ol className="flex flex-col items-center gap-6 py-4">
