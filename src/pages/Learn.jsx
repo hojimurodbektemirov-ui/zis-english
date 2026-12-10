@@ -89,6 +89,7 @@ function KidsPath({ done, grade }) {
                   </Link>
                 )
               })}
+              {!u.review && <Link to={`/app/games/${u.id}`} title="O‘yinlar" aria-label={`${u.title}: o‘yinlar`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: '#FFC93C', boxShadow: '0 6px 0 #E0A800' }}>🎮</Link>}
             </div>
           </li>
         ))}

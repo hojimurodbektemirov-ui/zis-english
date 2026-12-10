@@ -37,3 +37,17 @@ test('mashqlar banki: har savolda to‘g‘ri javob variantlar ichida', () => {
   }
   assert.ok(GRAMMAR.middle.length >= 45 && GRAMMAR.exam.length >= 60)
 })
+
+test('1–4-sinf o‘yinlari: har unitda o‘yin uchun yetarli so‘z, yulduz hisobi to‘g‘ri', async () => {
+  const { PRIMARY } = await import('../src/data/primary/index.js')
+  const { GAMES, playable, singleWords, memoryStars, whackStars } = await import('../src/lib/kidgames.js')
+  for (const g of [1, 2, 3, 4]) for (const u of PRIMARY[g].units.filter((x) => !x.review)) {
+    assert.ok(u.words.length >= 6, `${u.id}: xotira o‘yini uchun 6 so‘z`)
+    assert.ok(u.words.every((w) => w.pic && w.en), `${u.id}: har so‘zda rasm`)
+    assert.ok(u.chant.length >= 2 && u.chant.every((l) => l.split(/\s+/).some((x) => x.replace(/[^a-z’']/gi, '').length >= 3)), `${u.id}: qo‘shiq savoli uchun so‘z`)
+    assert.ok(GAMES.filter(([x]) => playable(u, x)).length >= 5, `${u.id}: kamida 5 o‘yin`)
+    if (playable(u, 'letters')) assert.ok(singleWords(u.words).length >= 3)
+  }
+  assert.equal(memoryStars(6, 6), 3); assert.equal(memoryStars(12, 6), 2); assert.equal(memoryStars(20, 6), 1)
+  assert.equal(whackStars(10), 3); assert.equal(whackStars(6), 2); assert.equal(whackStars(1), 0)
+})
