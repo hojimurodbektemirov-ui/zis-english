@@ -14,13 +14,20 @@ function mcqFromWord(w, pool, mode, topic) {
   if (mode === 'picture') return { kind: 'picture', prompt: w.pic, sub: 'Bu nima?', options: opts.map((o) => ({ label: o.en })), answer, key: wordKey(w), say: w.en, topic: 'Vocabulary', explain: `${w.pic} — ${w.en}` }
 }
 
-export function kidsLessons() { return KIDS_UNITS.map((u) => ({ id: u.id, title: u.title, color: u.color, words: u.words })) }
+export function kidsLessons(grade) { return KIDS_UNITS.filter((u) => !grade || u.grade === grade).map((u) => ({ id: u.id, title: u.title, color: u.color, words: u.words, phrase: u.phrase, grade: u.grade })) }
 export function middleUnits(grade) { const b = BOOKS[grade] || BOOKS[7]; return b.units.map((u, i) => ({ id: `${grade}-${i + 1}`, n: i + 1, ...u, book: b.book })) }
 export function examTopics() { return [...new Set(GRAMMAR.exam.map((q) => q.topic))].map((t) => ({ id: t.replace(/[^a-z]/gi, '').toLowerCase(), title: t, count: GRAMMAR.exam.filter((q) => q.topic === t).length })) }
 
+// Ochiq darslar sahifasi uchun: sinfning barcha darslari bir xil ko'rinishda
+export function gradeLessons(grade) {
+  if (grade <= 4) return kidsLessons(grade).map((u, i) => ({ kind: 'kids', id: u.id, n: i + 1, title: u.title, color: u.color, phrase: u.phrase, words: u.words }))
+  if (!BOOKS[grade]) return []
+  return middleUnits(grade).map((u) => ({ kind: 'unit', id: u.id, n: u.n, title: u.title, topic: u.topic, words: u.words, book: u.book }))
+}
+
 export function allWordsFor(grade) {
   if (grade <= 4) return KIDS_UNITS.flatMap((u) => u.words.map((w) => ({ ...w, unit: u.title })))
-  const g = grade <= 7 ? grade : 7
+  const g = BOOKS[grade] ? grade : 7
   return BOOKS[g].units.flatMap((u, i) => u.words.map((w) => ({ ...w, unit: `Unit ${i + 1} · ${u.title}` })))
 }
 
@@ -38,7 +45,8 @@ export function buildLesson(kind, id, grade) {
   if (kind === 'unit') {
     const [g, n] = id.split('-').map(Number); const u = BOOKS[g]?.units[n - 1]; if (!u) return null
     const ws = shuffle(u.words)
-    const gram = shuffle(GRAMMAR.middle.filter((q) => q.topic === u.topic)).concat(shuffle(GRAMMAR.middle)).slice(0, 2)
+    const bank = g >= 8 ? GRAMMAR.exam : GRAMMAR.middle
+    const gram = shuffle(bank.filter((q) => q.topic === u.topic)).concat(shuffle(bank.filter((q) => q.topic !== u.topic))).slice(0, 2)
     const qs = [
       mcqFromWord(ws[0], u.words, 'en-uz', 'Vocabulary'), mcqFromWord(ws[1], u.words, 'listen'), mcqFromWord(ws[2], u.words, 'uz-en', 'Vocabulary'),
       { kind: 'spell', prompt: ws[3].uz, sub: 'Inglizcha yozing', answerText: ws[3].en, say: ws[3].en, key: wordKey(ws[3]), topic: 'Vocabulary', explain: `${ws[3].uz} — ${ws[3].en}` },
