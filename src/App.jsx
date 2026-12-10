@@ -8,6 +8,7 @@ import Grade from './pages/Grade.jsx'
 import Ielts from './pages/Ielts.jsx'
 import Cefr from './pages/Cefr.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
+import VoiceSettings from './components/VoiceSettings.jsx'
 import { Login } from './pages/Auth.jsx'
 import Home from './pages/Home.jsx'
 import Learn from './pages/Learn.jsx'
@@ -108,6 +109,7 @@ function Shell() {
             {[['/', 'Darslar 1–11'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
           </nav>
           <div className="flex-1" />
+          <VoiceSettings />
           {user.role === 'student' && (
             <div className="flex items-center gap-2">
               <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>

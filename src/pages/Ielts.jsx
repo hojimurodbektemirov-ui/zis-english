@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
-import { Tabs, QuizBlock, History, loadHistory, saveResult } from '../components/ExamKit.jsx'
+import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
 import { reviewWriting } from '../lib/localAi.js'
+import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
 
 const TABS = [['overview', 'Umumiy'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
@@ -11,26 +12,26 @@ const TABS = [['overview', 'Umumiy'], ['reading', 'Reading'], ['listening', 'Lis
 export default function Ielts() {
   const { user } = useApp()
   const [tab, setTab] = useState('overview')
-  const [hist, setHist] = useState(() => loadHistory(user.id))
-  const save = (row) => setHist(saveResult(user.id, { kind: 'ielts', ...row }))
+  const { rows, save, status, error } = useExamResults('ielts')
   return (
     <div className="flex flex-col gap-6">
       <div className="bg-[#E6F6F3] rounded-[28px] p-7 sm:p-9">
         <p className="eyebrow">Academic · tayyorgarlik</p>
         <h1 className="text-4xl sm:text-5xl font-bold"><span className="text-teal">IELTS</span> laboratoriyasi</h1>
-        <p className="text-ink/75 mt-2 max-w-2xl">Xush kelibsiz, {user.fullName || user.login}! To‘rt ko‘nikma bo‘yicha mashq qiling — natijalaringiz shu qurilmada saqlanadi.</p>
+        <p className="text-ink/75 mt-2 max-w-2xl">Xush kelibsiz, {user.fullName || user.login}! To‘rt ko‘nikma bo‘yicha mashq qiling — natijalaringiz hisobingizda saqlanadi.</p>
       </div>
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
-      {tab === 'overview' && <Overview hist={hist} />}
-      {tab === 'reading' && <Reading onDone={(s, t) => save({ label: 'Reading — ' + READING.title, value: `${s}/${t}` })} />}
-      {tab === 'listening' && <Listening onDone={(s, t) => save({ label: 'Listening — Section 1', value: `${s}/${t}` })} />}
-      {tab === 'writing' && <Writing onDone={(task, band) => save({ label: 'Writing ' + task, value: 'Band ' + band })} />}
+      <SaveStatus status={status} error={error} />
+      {tab === 'overview' && <Overview rows={rows} />}
+      {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
+      {tab === 'listening' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
+      {tab === 'writing' && <Writing onDone={(task, r, text, prompt) => save({ section: 'writing', label: 'Writing ' + task, band: r.overall, details: { task, prompt, text, criteria: r.criteria, words: r.stats.words } })} />}
       {tab === 'speaking' && <Speaking />}
     </div>
   )
 }
 
-function Overview({ hist }) {
+function Overview({ rows }) {
   const [raw, setRaw] = useState({ listening: 30, reading: 30, writing: 6, speaking: 6 })
   const lb = rawToBand(raw.listening, 'listening'), rb = rawToBand(raw.reading, 'reading')
   const overall = overallBand([lb, rb, +raw.writing, +raw.speaking])
@@ -65,7 +66,7 @@ function Overview({ hist }) {
           {USEFUL.map(([a, b]) => [<dt key={a} className="font-semibold">{a}</dt>, <dd key={a + 'd'} className="text-muted">{b}</dd>])}
         </dl>
       </div>
-      <History rows={hist} kind="ielts" />
+      <History rows={rows} />
     </div>
   )
 }
@@ -93,22 +94,10 @@ function Listening({ onDone }) {
   const [playing, setPlaying] = useState(false)
   const [plays, setPlays] = useState(0)
   const [showScript, setShowScript] = useState(false)
-  const ok = typeof window !== 'undefined' && 'speechSynthesis' in window
-  useEffect(() => () => { try { window.speechSynthesis.cancel() } catch (e) {} }, [])
-  function play() {
-    const ss = window.speechSynthesis; ss.cancel()
-    const voices = ss.getVoices().filter((v) => v.lang.startsWith('en'))
-    const [va, vb] = [voices[0], voices.find((v) => v !== voices[0]) || voices[0]]
-    LISTENING.script.forEach(([who, line], i) => {
-      const u = new SpeechSynthesisUtterance(line)
-      u.lang = 'en-GB'; u.rate = 0.9; u.pitch = who === 'A' ? 1 : 1.25
-      const v = who === 'A' ? va : vb; if (v) u.voice = v
-      if (i === LISTENING.script.length - 1) u.onend = () => setPlaying(false)
-      ss.speak(u)
-    })
-    setPlaying(true); setPlays((p) => p + 1)
-  }
-  function stop() { window.speechSynthesis.cancel(); setPlaying(false) }
+  const ok = ttsSupported()
+  useEffect(() => () => stopSpeaking(), [])
+  function play() { speakDialog(LISTENING.script, { onEnd: () => setPlaying(false) }); setPlaying(true); setPlays((p) => p + 1) }
+  function stop() { stopSpeaking(); setPlaying(false) }
   return (
     <div className="flex flex-col gap-5">
       <div className="card p-6 flex flex-wrap items-center gap-5">
@@ -136,7 +125,7 @@ function Writing({ onDone }) {
   const [res, setRes] = useState(null)
   const min = task === 't1' ? WRITING_T1.minWords : 250
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
-  function check() { const r = reviewWriting(text, min); setRes(r); onDone(task === 't1' ? 'Task 1' : 'Task 2', r.overall) }
+  function check() { const r = reviewWriting(text, min); setRes(r); onDone(task === 't1' ? 'Task 1' : 'Task 2', r, text, task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]) }
   function pick(k, i = 0) { setTask(k); setT2(i); setRes(null); setText('') }
   return (
     <div className="flex flex-col lg:flex-row gap-5 items-start">
