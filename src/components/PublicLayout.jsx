@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { Icon, Logo, ThemeToggle, ZisMark, ItMark } from './ui.jsx'
-import zisLogo from '../assets/zis-logo.svg'
+import zisLogo from '../assets/zis-school.webp'
 import VoiceSettings from './VoiceSettings.jsx'
 
 // Ochiq sahifalar (darslar, IELTS, CEFR) uchun umumiy sarlavha. Login shart emas.
@@ -30,10 +30,8 @@ export default function PublicLayout({ children, wide = false }) {
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
           <div className="flex flex-wrap items-center gap-4">
-            {/* Maktab logotipi to'q yashil — har ikkala rejimda ko'rinishi uchun doim oq fonda */}
-            <span className="h-16 px-2 rounded-2xl grid place-items-center border border-line" style={{ background: '#fff' }}>
-              <img src={zisLogo} alt="Zafar International School" className="h-14 w-auto" />
-            </span>
+            {/* Maktabning rasmiy logotipi o'z to'q yashil fonida — har uchala rejimda bir xil ko'rinadi */}
+            <img src={zisLogo} alt="Zafar International School" width="720" height="166" className="h-12 w-auto rounded-xl" />
             <span className="flex items-center gap-2"><ZisMark className="w-8 h-8" /><span className="font-display font-bold text-ink text-base">ZIS English</span></span>
             <span>© {new Date().getFullYear()} ZIS English. All rights reserved.</span>
           </div>

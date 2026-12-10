@@ -86,3 +86,12 @@ html[data-theme='sepia'] { color-scheme: light; }
 .zis-mark .zm-z { stroke: #D4FF3A; }
 [data-theme='dark'] .zis-mark .zm-b { fill: #D4FF3A; }
 [data-theme='dark'] .zis-mark .zm-z { stroke: #0B1020; }
+/* Dark: shaffof ink matn va yarim oq fonlar ham rejimga moslashadi */
+[data-theme='dark'] [class*='text-ink/'] { color: rgba(230, 233, 242, .85); }
+[data-theme='dark'] .bg-white\/60 { background-color: rgba(255, 255, 255, .05); }
+/* Dark: issiqlik xaritasi va natija kataklaridagi to'q matn ochroq bo'ladi (fon allaqachon to'qlashgan) */
+[data-theme='dark'] .text-\[\#1E3A8A\] { color: #bfdbfe; }
+[data-theme='dark'] .text-\[\#7C2D12\] { color: #fed7aa; }
+[data-theme='dark'] .text-\[\#78350F\] { color: #fde68a; }
+[data-theme='dark'] .text-\[\#14532D\] { color: #bbf7d0; }
+[data-theme='dark'] .text-\[\#1D4ED8\] { color: #93c5fd; }
