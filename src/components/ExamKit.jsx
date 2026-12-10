@@ -1,14 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from './ui.jsx'
+import { api, MODE } from '../lib/api.js'
 
-// IELTS/CEFR natijalari tarixi — har bir foydalanuvchi uchun brauzerda saqlanadi
-const KEY = (uid) => 'zis-exam-history-' + uid
-export function loadHistory(uid) { try { return JSON.parse(localStorage.getItem(KEY(uid)) || '[]') } catch (e) { return [] } }
-export function saveResult(uid, row) {
-  const list = [{ at: new Date().toISOString(), ...row }, ...loadHistory(uid)].slice(0, 30)
-  try { localStorage.setItem(KEY(uid), JSON.stringify(list)) } catch (e) {}
-  return list
+// IELTS/CEFR natijalari — serverda (Supabase: exam_results), demo rejimda brauzerda
+export function useExamResults(exam) {
+  const [rows, setRows] = useState([])
+  const [status, setStatus] = useState('loading') // loading | ready | saving | saved | error
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let alive = true
+    api.examResults(exam).then((r) => { if (alive) { setRows(r); setStatus('ready') } }).catch((e) => { if (alive) { setError(e.message); setStatus('error') } })
+    return () => { alive = false }
+  }, [exam])
+  async function save(row) {
+    setStatus('saving'); setError('')
+    try { const saved = await api.saveExamResult({ exam, ...row }); setRows((r) => [saved, ...r]); setStatus('saved') }
+    catch (e) { setError(e.message); setStatus('error') }
+  }
+  return { rows, save, status, error }
 }
+
+export function SaveStatus({ status, error }) {
+  if (status === 'saving') return <p role="status" className="text-sm text-muted">Natija saqlanmoqda…</p>
+  if (status === 'saved') return <p role="status" className="text-sm text-green-800 bg-green-50 rounded-xl px-3 py-2 self-start">✓ Natija saqlandi{MODE === 'supabase' ? ' (serverda — boshqa qurilmada ham ko‘rinadi)' : ' (demo rejim — brauzerda)'}.</p>
+  if (status === 'error') return <p role="alert" className="text-sm text-red-800 bg-red-50 rounded-xl px-3 py-2 self-start">Natija saqlanmadi: {error}</p>
+  return null
+}
+
+const resultValue = (r) => (r.band != null ? 'Band ' + r.band : r.level ? r.level : r.score != null ? `${r.score}/${r.maxScore}` : '—')
 
 export function Tabs({ tabs, value, onChange }) {
   return (
@@ -60,7 +79,7 @@ export function QuizBlock({ questions, onDone, startAt = 1 }) {
       </ol>
       <div className="flex flex-wrap items-center gap-3">
         {!checked
-          ? <button className="btn-dark" disabled={!filled} onClick={() => { setChecked(true); onDone?.(score, questions.length) }}><Icon name="check" />Tekshirish</button>
+          ? <button className="btn-dark" disabled={!filled} onClick={() => { setChecked(true); onDone?.(score, questions.length, questions.map((q, i) => ans[i] ?? null)) }}><Icon name="check" />Tekshirish</button>
           : <>
               <span className="font-display text-2xl font-bold">{score} / {questions.length}</span>
               <button className="btn-ghost" onClick={() => { setAns({}); setChecked(false) }}>Qayta ishlash</button>
@@ -75,17 +94,16 @@ function Opt({ label, sel, onClick, disabled }) {
   return <button type="button" onClick={onClick} disabled={disabled} aria-pressed={sel} className={`min-h-[44px] px-4 py-2 rounded-xl border-2 text-left font-semibold ${sel ? 'border-indigo bg-indigo-soft' : 'border-line bg-white hover:border-ink'} disabled:cursor-default`}>{label}</button>
 }
 
-export function History({ rows, kind }) {
-  const list = rows.filter((r) => r.kind === kind)
-  if (!list.length) return null
+export function History({ rows }) {
+  if (!rows.length) return null
   return (
     <div className="card p-5 flex flex-col gap-2">
       <h3 className="font-bold">Natijalarim</h3>
       <ul className="flex flex-col divide-y divide-line">
-        {list.slice(0, 8).map((r, i) => (
-          <li key={i} className="py-2 flex justify-between gap-3 text-[15px]">
+        {rows.slice(0, 10).map((r) => (
+          <li key={r.id} className="py-2 flex justify-between gap-3 text-[15px]">
             <span>{r.label}</span>
-            <span className="flex gap-3"><strong>{r.value}</strong><span className="text-muted">{new Date(r.at).toLocaleDateString('uz-UZ')}</span></span>
+            <span className="flex gap-3 shrink-0"><strong>{resultValue(r)}</strong><span className="text-muted">{new Date(r.at).toLocaleDateString('uz-UZ')}</span></span>
           </li>
         ))}
       </ul>
