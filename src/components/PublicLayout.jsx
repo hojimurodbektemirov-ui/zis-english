@@ -13,7 +13,7 @@ export default function PublicLayout({ children, wide = false }) {
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
           <Link to="/" aria-label="Bosh sahifa"><Logo compact /></Link>
           <nav aria-label="Bo‘limlar" className="flex items-center gap-1 ml-1 sm:ml-4">
-            <NavLink end to="/" className={link}>Darslar</NavLink>
+            <NavLink end to="/" className={(a) => `${link(a)} hidden sm:grid`}>Darslar</NavLink>
             <NavLink to="/ielts" className={link}>IELTS</NavLink>
             <NavLink to="/cefr" className={link}>CEFR</NavLink>
           </nav>
@@ -21,13 +21,13 @@ export default function PublicLayout({ children, wide = false }) {
           <VoiceSettings />
           {user
             ? <Link to="/app" className="btn-dark h-10 px-4"><Icon name="user" size={18} /><span className="hidden sm:inline">Kabinet</span></Link>
-            : <Link to="/login" className="btn-dark h-10 px-4">Kirish</Link>}
+            : <Link to="/login" className="btn-dark h-10 px-3 sm:px-4">Kirish</Link>}
         </div>
       </header>
       <main className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'}`}>{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap justify-between gap-3 text-sm text-muted">
-          <span>© ZIS English</span><span>1–11-sinf darslari ochiq · IELTS va CEFR — login bilan</span>
+          <span>© {new Date().getFullYear()} ZIS English. All rights reserved.</span><span>Developed by <b className="text-ink">IT Department</b></span>
         </div>
       </footer>
     </div>
