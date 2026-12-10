@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
-import { kidsLessons, middleUnits, examTopics } from '../lib/quiz.js'
+import { middleUnits, examTopics, KID_STEPS } from '../lib/quiz.js'
+import { PRIMARY } from '../data/primary/index.js'
 import { BOOKS } from '../data/content.js'
 import { Icon, Bar } from '../components/ui.jsx'
 
@@ -63,26 +64,34 @@ export default function Learn() {
 }
 
 function KidsPath({ done, grade }) {
-  const lessons = useMemo(() => kidsLessons(grade), [grade])
-  const offs = [0, 70, 110, 60, -30, -90, -50, 20]
+  const G = PRIMARY[grade] || PRIMARY[1]
+  const units = G.units
+  const steps = (u) => (u.review ? [['krev', 'Takror testi', '⭐']] : KID_STEPS)
+  const total = units.reduce((n, u) => n + steps(u).length, 0)
+  const doneN = units.reduce((n, u) => n + steps(u).filter(([k]) => done[`${k}-${u.id}`]).length, 0)
+  const offs = [0, 40, 60, 25, -20, -50, -25]
   return (
     <div className="flex flex-col gap-6">
       <div className="bg-grass text-white rounded-3xl px-6 py-5 shadow-[0_5px_0_#0F5535] flex justify-between items-center flex-wrap gap-3">
-        <div><p className="text-sm font-bold uppercase tracking-wide text-green-100">{grade}-sinf</p><h1 className="font-kid text-3xl font-bold">My World</h1></div>
-        <span className="font-kid font-semibold text-lg">{lessons.filter((l) => done['kids-' + l.id]).length} / {lessons.length} bugun</span>
+        <div><p className="text-sm font-bold uppercase tracking-wide text-green-100">{grade}-sinf · {G.level}</p><h1 className="font-kid text-3xl font-bold">My English path</h1></div>
+        <span className="font-kid font-semibold text-lg">{doneN} / {total} bugun</span>
       </div>
-      <ol className="flex flex-col items-center gap-6 py-4">
-        {lessons.map((l, i) => {
-          const ok = !!done['kids-' + l.id]
-          return (
-            <li key={l.id} className="flex flex-col items-center gap-2" style={{ transform: `translateX(${offs[i % offs.length]}px)` }}>
-              <Link to={`/app/lesson/kids/${l.id}`} aria-label={`${i + 1}-dars: ${l.title}`} className="w-[88px] h-[82px] rounded-full grid place-items-center transition hover:scale-105" style={{ background: ok ? '#FFC93C' : l.color, boxShadow: `0 7px 0 ${ok ? '#E0A800' : 'rgba(0,0,0,.25)'}` }}>
-                <Icon name={ok ? 'star' : 'arrow'} size={34} fill={ok ? '#fff' : 'none'} className="text-white" />
-              </Link>
-              <span className="font-kid font-semibold text-lg">{l.title}</span>
-            </li>
-          )
-        })}
+      <ol className="flex flex-col items-center gap-8 py-4 overflow-x-hidden">
+        {units.map((u, i) => (
+          <li key={u.id} className="flex flex-col items-center gap-3" style={{ transform: `translateX(${offs[i % offs.length]}px)` }}>
+            <span className="font-kid font-bold text-lg flex items-center gap-2"><span className="text-2xl">{u.emoji}</span>{u.review ? u.title : `${u.n ? `Unit ${u.n}` : 'Welcome'} · ${u.title}`}</span>
+            <div className="flex gap-3">
+              {steps(u).map(([kind, label, ic]) => {
+                const ok = !!done[`${kind}-${u.id}`]
+                return (
+                  <Link key={kind} to={`/app/lesson/${kind}/${u.id}`} title={label} aria-label={`${u.title}: ${label}${ok ? ' (bajarildi)' : ''}`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: ok ? '#FFC93C' : u.color, boxShadow: `0 6px 0 ${ok ? '#E0A800' : 'rgba(0,0,0,.25)'}` }}>
+                    {ok ? '⭐' : ic}
+                  </Link>
+                )
+              })}
+            </div>
+          </li>
+        ))}
       </ol>
     </div>
   )

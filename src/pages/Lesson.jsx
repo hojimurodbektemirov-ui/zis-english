@@ -5,6 +5,8 @@ import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
 import { buildLesson } from '../lib/quiz.js'
 import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
+import { speakDialog, stopSpeaking } from '../lib/voice.js'
+import { speakerGender } from '../data/primary/index.js'
 import Koko from '../components/Koko.jsx'
 
 export default function Lesson() {
@@ -26,6 +28,7 @@ export default function Lesson() {
   const [score, setScore] = useState(0)
   const [result, setResult] = useState(null)
   const [text, setText] = useState('')
+  const [built, setBuilt] = useState([])
   const [matchState, setMatchState] = useState({ sel: null, done: [], wrong: null, mistakes: 0 })
   const startedAt = useRef(Date.now())
 
@@ -34,16 +37,17 @@ export default function Lesson() {
   if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to={back}>Darslarga qaytish</Link></div>
   const total = lesson.questions.length
 
-  const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : picked === q.answer
+  const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : q.kind === 'order' ? built.map((k) => q.tiles[k]).join(' ') === q.answerText : picked === q.answer
   async function check() {
     const ok = isRight()
     setChecked(true)
     if (ok) setScore((s) => s + 1)
     if (q.key && isStudent) api.reviewWord(q.key, ok)
-    if (q.say && ok) speak(q.say)
+    if ((q.sayOk || q.say) && ok) speak(q.sayOk || q.say)
   }
   async function next() {
-    if (i + 1 < total) { setI(i + 1); setPicked(null); setChecked(false); setText(''); setMatchState({ sel: null, done: [], wrong: null, mistakes: 0 }); return }
+    stopSpeaking()
+    if (i + 1 < total) { setI(i + 1); setPicked(null); setChecked(false); setText(''); setBuilt([]); setMatchState({ sel: null, done: [], wrong: null, mistakes: 0 }); return }
     const acc = Math.round((score / total) * 100) / 100
     if (!isStudent) { setResult({ ok: false, guest: true, acc }); return }
     const r = await award({ activity: 'lesson', accuracy: acc, ref: lesson.ref, topic: lesson.topic })
@@ -70,7 +74,7 @@ export default function Lesson() {
     )
   }
 
-  const canCheck = q.kind === 'spell' ? text.trim().length > 0 : q.kind === 'match' ? matchState.done.length === q.pairs.length : picked !== null
+  const canCheck = q.kind === 'order' ? built.length === q.tiles.length : q.kind === 'spell' ? text.trim().length > 0 : q.kind === 'match' ? matchState.done.length === q.pairs.length : picked !== null
   const ok = checked && (q.kind === 'match' ? true : isRight())
 
   return (
@@ -94,7 +98,9 @@ export default function Lesson() {
             {q.say && q.kind === 'mcq' && <button onClick={() => speak(q.say)} className="mt-3 text-indigo font-semibold inline-flex items-center gap-2"><Icon name="speaker" size={18} />Tinglash</button>}
           </div>
         )}
-        {q.kind !== 'mcq' && q.kind !== 'spell' && q.kind !== 'match' && <p className="text-center text-muted font-semibold">{q.sub || q.prompt}</p>}
+        {q.passage && <StoryPanel key={i} passage={q.passage} />}
+        {q.kind === 'order' && <OrderTask q={q} built={built} setBuilt={setBuilt} checked={checked} />}
+        {q.kind !== 'mcq' && q.kind !== 'spell' && q.kind !== 'match' && q.kind !== 'order' && <p className="text-center text-muted font-semibold">{q.sub || q.prompt}</p>}
 
         {q.options && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup">
@@ -126,6 +132,45 @@ export default function Lesson() {
         {!checked
           ? <button className={kid ? 'kid-btn bg-grass text-white h-14 px-8 text-lg' : 'btn-dark h-14 px-8'} disabled={!canCheck} onClick={() => { if (q.kind === 'match') { setChecked(true); setScore((s) => s + (matchState.mistakes === 0 ? 1 : 0.5)) } else check() }}>Tekshirish</button>
           : <button autoFocus className={kid ? 'kid-btn bg-sun text-ink h-14 px-8 text-lg' : 'btn-indigo h-14 px-8'} onClick={next}>{i + 1 < total ? 'Davom etish' : 'Yakunlash'}</button>}
+      </div>
+    </div>
+  )
+}
+
+// Hikoya paneli: matn + diktor ovozida tinglash (birinchi savolda ochiq)
+function StoryPanel({ passage }) {
+  const [open, setOpen] = useState(!!passage.open)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => () => stopSpeaking(), [])
+  const names = [...new Set(passage.lines.map(([w]) => w))]
+  function play() {
+    if (playing) { stopSpeaking(); setPlaying(false); return }
+    setPlaying(true)
+    speakDialog(passage.lines.map(([w, t]) => [speakerGender(w), t]), { onEnd: () => setPlaying(false) })
+  }
+  return (
+    <div className="rounded-2xl bg-[#FFF7E8] p-4 flex flex-col gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
+        <button onClick={play} className="w-12 h-12 rounded-full bg-sky text-white grid place-items-center shrink-0" aria-label={playing ? 'To‘xtatish' : 'Hikoyani tinglash'}><Icon name={playing ? 'x' : 'speaker'} size={24} /></button>
+        <strong className="flex-1 text-lg">📖 {passage.title}</strong>
+        <button className="text-indigo font-semibold text-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Matnni yashirish' : 'Matnni ko‘rsatish'}</button>
+      </div>
+      {open && <div className="flex flex-col gap-1.5 text-[16px] leading-relaxed">{passage.lines.map(([w, t], k) => <p key={k}><strong className="mr-1.5" style={{ color: ['#1D4ED8', '#B91C1C', '#15803D', '#7C3AED', '#B45309'][names.indexOf(w) % 5] }}>{w}:</strong>{t}</p>)}</div>}
+    </div>
+  )
+}
+
+// So'zlardan gap tuzish (Duolingo uslubida): pastdagi so'zlarni bosib tartib bilan qo'yish
+function OrderTask({ q, built, setBuilt, checked }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-center text-muted font-semibold">{q.prompt}</p>
+      <div className="min-h-[64px] rounded-2xl border-2 border-dashed border-line p-3 flex flex-wrap gap-2 items-center" aria-label="Tuzilgan gap">
+        {built.map((k, j) => <button key={j} disabled={checked} onClick={() => setBuilt(built.filter((_, x) => x !== j))} className="h-12 px-4 rounded-xl bg-indigo-soft font-semibold text-lg">{q.tiles[k]}</button>)}
+        {!built.length && <span className="text-muted">So‘zlarni bosing…</span>}
+      </div>
+      <div className="flex flex-wrap gap-2 justify-center">
+        {q.tiles.map((t, k) => <button key={k} disabled={checked || built.includes(k)} onClick={() => { speak(t); setBuilt([...built, k]) }} className="h-12 px-4 rounded-xl border-2 border-line bg-white font-semibold text-lg disabled:opacity-30">{t}</button>)}
       </div>
     </div>
   )

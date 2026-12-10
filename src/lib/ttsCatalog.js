@@ -4,12 +4,22 @@ import { KIDS_UNITS, BOOKS, SPEAKING as SPEAK_LAB } from '../data/content.js'
 import { LISTENING, SPEAKING } from '../data/exams.js'
 import { LISTENING_TEST } from '../data/ieltsTest1.js'
 import { VOICE_SAMPLE, normText } from './voice.js'
+import { PRIMARY, speakerGender } from '../data/primary/index.js'
 
 // → [{ text, g: 'f' | 'm', sample? }]
 export function ttsCatalog() {
   const out = new Map()
   const add = (text, g = 'f') => { if (text) out.set(g + '|' + normText(text), { text: normText(text), g }) }
   KIDS_UNITS.forEach((u) => { add(u.phrase); u.words.forEach((w) => add(w.en)) })
+  // 1–4-sinf: grammatika misollari, gaplar, chant, fonika, hikoyalar (qahramon jinsiga qarab)
+  Object.values(PRIMARY).forEach((G) => G.units.filter((u) => !u.review).forEach((u) => {
+    u.grammar.forEach((x) => x.ex.forEach((e) => add(e)))
+    u.quiz.forEach(([p, o, a]) => add(p.replace('___', o[a])))
+    u.order.forEach((o) => add(o + '.'))
+    add(u.chant.join(' '))
+    u.phonics.words.forEach((w) => add(w.split(' — ')[0]))
+    u.story.text.forEach(([w, t]) => add(t, speakerGender(w) === 'F' ? 'f' : 'm'))
+  }))
   Object.values(BOOKS).forEach((b) => b.units.forEach((u) => u.words.forEach((w) => { add(w.en); add(w.example) })))
   SPEAK_LAB.forEach((s) => add(s.text))
   ;[LISTENING, ...LISTENING_TEST].forEach((sec) => sec.script.forEach(([who, t]) => add(t, who === 'M' ? 'm' : 'f')))

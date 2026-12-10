@@ -37,3 +37,45 @@ test('CEFR daraja testi: 24 savol, to‘g‘ri javob variantlar ichida', () => {
   assert.equal(PLACEMENT.length, 24)
   PLACEMENT.forEach((q) => assert.ok(q.options.includes(q.answer)))
 })
+
+import { PRIMARY, lessonPlans, KIDS_UNITS } from '../src/data/primary/index.js'
+
+test('1–4-sinf o‘quv dasturi: unitlar to‘liq va to‘g‘ri', () => {
+  const ids = new Set()
+  for (const g of [1, 2, 3, 4]) {
+    const G = PRIMARY[g]
+    assert.equal(G.week.length, 7, `${g}-sinf: haftada 7 dars`)
+    const content = G.units.filter((u) => !u.review)
+    assert.equal(content.length, g === 1 ? 7 : 10, `${g}-sinf unitlar soni`)
+    for (const u of G.units) {
+      assert.ok(!ids.has(u.id), `takroriy id ${u.id}`); ids.add(u.id)
+      assert.ok(u.weeks.length >= 1)
+      if (u.review) { assert.ok(u.sources.length >= 2, `${u.id}: manbalar`); continue }
+      assert.ok(u.words.length >= 6 && u.words.every((w) => w.en && w.uz && w.pic), `${u.id}: so‘zlar`)
+      assert.equal(new Set(u.words.map((w) => w.pic)).size, u.words.length, `${u.id}: rasmlar takrorlanmasin`)
+      assert.ok(u.grammar.length >= 1 && u.grammar.every((x) => x.t && x.uz && x.ex.length))
+      u.quiz.forEach(([p, o, a], k) => { assert.ok(p.includes('___'), `${u.id} quiz ${k}`); assert.ok(a >= 0 && a < o.length) })
+      u.story.q.forEach(([q, o, a]) => assert.ok(a >= 0 && a < o.length, `${u.id}: ${q}`))
+      assert.ok(u.order.length >= 3 && u.order.every((s) => s.split(' ').length >= 3), `${u.id}: gap tuzish`)
+      assert.ok(u.chant.length >= 4 && u.story.text.length >= 5 && u.project)
+    }
+  }
+  assert.equal(KIDS_UNITS.length, 37)
+})
+
+test('Dars ishlanmalari: har hafta 7 dars, har dars 45 daqiqa', () => {
+  let weeks = 0
+  for (const g of [1, 2, 3, 4]) for (const u of PRIMARY[g].units) {
+    const plans = lessonPlans(g, u.id)
+    assert.equal(plans.length, u.weeks.length)
+    for (const p of plans) {
+      weeks++
+      assert.equal(p.lessons.length, 7)
+      p.lessons.forEach((l) => {
+        assert.equal(l.stages.reduce((a, s) => a + s.min, 0), 45, `${u.id} ${p.week} ${l.n}-dars`)
+        assert.ok(l.aims.length && l.materials.length && l.hw && l.assess)
+      })
+    }
+  }
+  assert.equal(weeks, 16 + 34 * 3) // 1-sinf: 16 hafta (dek–mart), 2–4-sinf: 34 haftadan
+})
