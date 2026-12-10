@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, MODE } from '../lib/api.js'
 import { useApp } from '../App.jsx'
 import { Icon, Stat } from '../components/ui.jsx'
+import TtsGenerator from '../components/TtsGenerator.jsx'
 
 const ROLES = [['student', 'O‘quvchi'], ['teacher', 'O‘qituvchi'], ['parent', 'Ota-ona'], ['admin', 'Admin']]
 const EMPTY = { fullName: '', login: '', password: '', role: 'student', grade: 7, classId: '' }
@@ -92,6 +93,7 @@ export default function Admin() {
           </form>
         </div>
       )}
+      <TtsGenerator />
     </div>
   )
 }
