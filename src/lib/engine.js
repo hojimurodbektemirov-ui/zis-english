@@ -207,3 +207,13 @@ export function predictScore(results, exam = 'ielts') {
   return exam === 'ielts' ? Math.round(v * 2) / 2 : Math.round(v)
 }
 export const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+
+// Jonli duel natijalar jadvali: ko'p to'g'ri javob, teng bo'lsa — tezroq tugatgan
+export function duelRanking(peers, scores) {
+  const ids = new Set([...peers.map((p) => p.id), ...Object.keys(scores)])
+  return [...ids].map((id) => {
+    const p = peers.find((x) => x.id === id) || scores[id] || {}
+    const s = scores[id] || {}
+    return { id, name: p.name || s.name || '—', role: p.role || s.role || 'student', score: s.score || 0, answered: s.answered || 0, ms: s.ms ?? Infinity }
+  }).sort((a, b) => b.score - a.score || a.ms - b.ms)
+}

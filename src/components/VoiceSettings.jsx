@@ -27,8 +27,8 @@ export default function VoiceSettings() {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title="Ovoz va aksent" className="h-10 px-3 rounded-xl flex items-center gap-1.5 font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">
-        <Icon name="speaker" size={18} /><span>{p.accent === 'en-GB' ? 'UK' : 'US'}</span>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title="Ovoz va aksent" className="h-10 px-2.5 sm:px-3 rounded-xl flex items-center gap-1.5 font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">
+        <Icon name="speaker" size={18} /><span className="hidden sm:inline">{p.accent === 'en-GB' ? 'UK' : 'US'}</span>
       </button>
       {open && (
         <div role="dialog" aria-label="Ovoz sozlamalari" className="absolute right-0 top-12 z-40 w-[min(340px,90vw)] card p-5 shadow-2xl flex flex-col gap-4">

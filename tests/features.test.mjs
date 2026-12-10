@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { duelRanking } from '../src/lib/engine.js'
+import { baseForms, cleanWord } from '../src/lib/dict.js'
+import { currentLevel, nextSteps, ROAD } from '../src/lib/roadmap.js'
+import { GRAMMAR } from '../src/data/content.js'
+import { MOCK_PASSAGES, MOCK_LISTEN } from '../src/data/mockBank.js'
+
+test('jonli duel: ko‘p ball yutadi, teng bo‘lsa — tezroq tugatgan', () => {
+  const peers = [{ id: 'a', name: 'Ali', role: 'student' }, { id: 'b', name: 'Ustoz', role: 'teacher' }, { id: 'c', name: 'Vali', role: 'student' }]
+  const r = duelRanking(peers, { a: { score: 7, ms: 50000 }, b: { score: 7, ms: 42000 }, c: { score: 3, ms: 30000 } })
+  assert.deepEqual(r.map((x) => x.id), ['b', 'a', 'c'])
+  assert.equal(duelRanking(peers, {}).every((x) => x.score === 0), true) // hali javob yo'q
+})
+
+test('lug‘at: so‘z tozalanadi va asos shakllar topiladi', () => {
+  assert.equal(cleanWord('“Habits,'), 'habits')
+  assert.equal(cleanWord('people’s'), 'people')
+  assert.ok(baseForms('studies').includes('study'))
+  assert.ok(baseForms('stopped').includes('stop'))
+  assert.ok(baseForms('making').includes('make'))
+})
+
+test('roadmap: daraja testi bo‘lmasa sinfdan taxmin, shartlar to‘g‘ri hisoblanadi', () => {
+  assert.deepEqual(currentLevel(null, 9), { lvl: 'A2', sure: false })
+  assert.deepEqual(currentLevel({ level: 'B2' }, 5), { lvl: 'B2', sure: true })
+  const { next, steps } = nextSteps({ cur: 'B1', placement: { level: 'B2' }, learned: 500, bestBand: 5.5, streak: 7 })
+  assert.equal(next.lvl, 'B2')
+  assert.equal(steps.every((s) => s.ok), true)
+  assert.equal(nextSteps({ cur: 'C2', placement: null, learned: 0, bestBand: null, streak: 0 }).next, null)
+  assert.ok(ROAD.every((r, i) => i === 0 || r.hours > ROAD[i - 1].hours))
+})
+
+test('mashqlar banki: har savolda to‘g‘ri javob variantlar ichida', () => {
+  for (const q of [...GRAMMAR.middle, ...GRAMMAR.exam, ...MOCK_LISTEN, ...MOCK_PASSAGES.flatMap((p) => p.qs)]) {
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, q.prompt)
+  }
+  assert.ok(GRAMMAR.middle.length >= 45 && GRAMMAR.exam.length >= 60)
+})

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { Routes, Route, Navigate, NavLink, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, MODE } from './lib/api.js'
 import * as E from './lib/engine.js'
-import { Icon, Logo, RewardToast } from './components/ui.jsx'
+import { Icon, Logo, RewardToast, ThemeToggle } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
 import Grade from './pages/Grade.jsx'
 import { YearPlan, UnitPlan } from './pages/Primary.jsx'
@@ -86,9 +86,9 @@ function AfterLogin() { const [sp] = useSearchParams(); return <Navigate to={saf
 
 const NAV = {
   student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
-  teacher: [['', 'chart', 'Sinflarim'], ['profile', 'user', 'Profil']],
+  teacher: [['', 'chart', 'Sinflarim'], ['duel', 'swords', 'Duel'], ['profile', 'user', 'Profil']],
   parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
-  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['profile', 'user', 'Profil']],
+  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['duel', 'swords', 'Duel'], ['profile', 'user', 'Profil']],
 }
 
 function Shell() {
@@ -105,18 +105,19 @@ function Shell() {
   return (
     <div className={`min-h-screen ${kid ? 'bg-[#FFF7E8]' : 'bg-paper'}`}>
       <header className={`bg-white border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-4">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
           <Link to="/app" aria-label="Bosh sahifa"><Logo kid={kid} compact={user.role === 'student'} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
           <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1">
             {[['/', 'Darslar 1–11'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
           </nav>
           <div className="flex-1" />
+          <ThemeToggle />
           <VoiceSettings />
           {user.role === 'student' && (
             <div className="flex items-center gap-2">
-              <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
-              <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
+              <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-2.5 sm:px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
+              <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-2.5 sm:px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
               <Link to="/app/league" className="chip h-10 px-3 text-[15px] hidden sm:inline-flex" style={{ background: tier.color + '22', color: '#0B1020' }} title="Liga"><Icon name="trophy" size={18} />{tier.name}</Link>
               <Link to="/app/profile" className="hidden lg:flex items-center gap-2 h-10 pl-1 pr-3 rounded-full bg-indigo-soft" title={`Daraja ${lp.level}`}>
                 <span className="w-8 h-8 rounded-full bg-indigo text-white grid place-items-center text-sm font-bold">{lp.level}</span>

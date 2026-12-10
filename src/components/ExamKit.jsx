@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from './ui.jsx'
 import { api, MODE } from '../lib/api.js'
 
@@ -112,4 +112,112 @@ export function History({ rows }) {
       </ul>
     </div>
   )
+}
+
+// ───────── Imtihon vaqti (deadline) va qat'iy mock rejimi ─────────
+
+// Teskari sanoq: running bo'lganda totalSec dan 0 gacha; 0 da onEnd bir marta chaqiriladi
+export function useCountdown(totalSec, running, onEnd) {
+  const [left, setLeft] = useState(totalSec)
+  const end = useRef(onEnd); end.current = onEnd
+  useEffect(() => {
+    if (!running || !totalSec) return
+    const t0 = Date.now(); setLeft(totalSec)
+    const t = setInterval(() => {
+      const l = totalSec - Math.floor((Date.now() - t0) / 1000)
+      setLeft(Math.max(0, l))
+      if (l <= 0) { clearInterval(t); end.current() }
+    }, 250)
+    return () => clearInterval(t)
+  }, [running, totalSec])
+  return left
+}
+
+// Qat'iy rejim: to'liq ekran; boshqa oyna/ilovaga o'tish yoki to'liq ekrandan chiqish — test yakunlanadi.
+// Brauzer boshqa saytga o'tishni to'liq taqiqlay olmaydi, shuning uchun chiqib ketish aniqlanib, test darhol yopiladi.
+export function useStrictExam(active, onViolation) {
+  const cb = useRef(onViolation); cb.current = onViolation
+  useEffect(() => {
+    if (!active) return
+    let alive = true, fired = false
+    const fire = (why) => { if (!alive || fired) return; fired = true; cb.current(why) }
+    const el = document.documentElement
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {})
+    const vis = () => { if (document.hidden) fire('Boshqa oyna yoki ilovaga o‘tildi') }
+    const fs = () => { if (!document.fullscreenElement) fire('To‘liq ekran rejimidan chiqildi') }
+    const blur = () => setTimeout(() => { if (!document.hasFocus()) fire('Imtihon oynasidan chiqildi') }, 300)
+    const block = (e) => e.preventDefault()
+    const unload = (e) => { e.preventDefault(); e.returnValue = '' }
+    document.addEventListener('visibilitychange', vis)
+    document.addEventListener('fullscreenchange', fs)
+    window.addEventListener('blur', blur)
+    window.addEventListener('beforeunload', unload)
+    const blocked = ['copy', 'cut', 'paste', 'contextmenu']
+    blocked.forEach((t) => document.addEventListener(t, block))
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', vis)
+      document.removeEventListener('fullscreenchange', fs)
+      window.removeEventListener('blur', blur)
+      window.removeEventListener('beforeunload', unload)
+      blocked.forEach((t) => document.removeEventListener(t, block))
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {})
+    }
+  }, [active])
+}
+
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+export function TimerBadge({ left, total }) {
+  const low = left <= Math.min(300, total * 0.15)
+  return (
+    <span role="timer" aria-label={`Qolgan vaqt ${fmtTime(left)}`} className={`inline-flex items-center gap-2 h-11 px-4 rounded-2xl font-display text-2xl font-bold tabular-nums ${low ? 'bg-red-100 text-red-700' : 'bg-white border border-line'}`}>
+      <Icon name="clock" size={20} />{fmtTime(left)}
+    </span>
+  )
+}
+
+export function StrictBadge() {
+  return <span className="chip h-9 bg-red-50 text-red-800"><Icon name="lock" size={15} />Qat’iy rejim: oynadan chiqsangiz test yakunlanadi</span>
+}
+
+// Ikki bosqichli tasdiq (confirm() oynasi qat'iy rejimni buzmasligi uchun)
+export function ConfirmButton({ children, confirmText = 'Rostdan yakunlaysizmi? Yana bosing', onConfirm, className = 'btn-dark', disabled }) {
+  const [ask, setAsk] = useState(false)
+  useEffect(() => { if (!ask) return; const t = setTimeout(() => setAsk(false), 4000); return () => clearTimeout(t) }, [ask])
+  return <button disabled={disabled} className={ask ? 'btn h-12 bg-red-700 text-white' : className} onClick={() => (ask ? (setAsk(false), onConfirm()) : setAsk(true))}>{ask ? confirmText : children}</button>
+}
+
+// Boshlashdan oldingi sozlamalar: ixtiyoriy deadline va qat'iy rejim
+export function ExamSetup({ title, children, minutes, setMinutes, choices = [10, 15, 20, 30, 40, 60], strict, setStrict, onStart, startLabel = 'Boshlash', disabled }) {
+  return (
+    <div className="card p-6 sm:p-8 flex flex-col gap-5 max-w-2xl">
+      <h3 className="text-2xl font-bold">{title}</h3>
+      {children}
+      <fieldset className="flex flex-col gap-3 rounded-2xl bg-paper p-4">
+        <legend className="sr-only">Imtihon sozlamalari</legend>
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" className="mt-1 w-5 h-5 accent-indigo" checked={minutes > 0} onChange={(e) => setMinutes(e.target.checked ? (choices.includes(20) ? 20 : choices[0]) : 0)} />
+          <span className="flex-1"><span className="font-semibold block">Deadline — vaqt chegarasi</span><span className="text-sm text-muted">Vaqt tugashi bilan test avtomatik yakunlanadi va baholanadi.</span></span>
+          {minutes > 0 && (
+            <select aria-label="Daqiqalar" value={minutes} onChange={(e) => setMinutes(+e.target.value)} className="input h-10 w-auto">
+              {choices.map((m) => <option key={m} value={m}>{m} daqiqa</option>)}
+            </select>
+          )}
+        </label>
+        {setStrict && (
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" className="mt-1 w-5 h-5 accent-indigo" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
+            <span className="flex-1"><span className="font-semibold block">Qat’iy mock rejimi — haqiqiy imtihon muhiti</span><span className="text-sm text-muted">Sahifa to‘liq ekranga o‘tadi. Boshqa sayt, oyna yoki ilovaga o‘tsangiz yoki to‘liq ekrandan chiqsangiz, test shu zahoti yakunlanadi va ishlagan javoblaringiz baholanadi. Nusxa olish, joylash va lug‘at ochiq emas.</span></span>
+          </label>
+        )}
+      </fieldset>
+      <button className="btn-dark self-start" onClick={onStart} disabled={disabled}><Icon name="clock" />{startLabel}</button>
+    </div>
+  )
+}
+
+export function ViolationNote({ why }) {
+  if (!why) return null
+  return <p role="alert" className="text-[15px] font-semibold text-red-800 bg-red-50 rounded-2xl px-4 py-3">Test avtomatik yakunlandi: {why}.</p>
 }

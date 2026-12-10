@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useApp } from '../App.jsx'
-import { Icon, Logo } from './ui.jsx'
+import { Icon, Logo, ThemeToggle } from './ui.jsx'
 import VoiceSettings from './VoiceSettings.jsx'
 
 // Ochiq sahifalar (darslar, IELTS, CEFR) uchun umumiy sarlavha. Login shart emas.
@@ -18,6 +18,7 @@ export default function PublicLayout({ children, wide = false }) {
             <NavLink to="/cefr" className={link}>CEFR</NavLink>
           </nav>
           <div className="flex-1" />
+          <ThemeToggle />
           <VoiceSettings />
           {user
             ? <Link to="/app" className="btn-dark h-10 px-4"><Icon name="user" size={18} /><span className="hidden sm:inline">Kabinet</span></Link>

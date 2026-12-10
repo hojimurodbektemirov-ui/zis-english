@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { api, MODE } from '../lib/api.js'
 import * as E from '../lib/engine.js'
 import { Stat } from '../components/ui.jsx'
+import Roadmap from '../components/Roadmap.jsx'
 
 const BADGES = { streak30: '30 kunlik zanjir', streak100: '100 kunlik zanjir', diamond_top3: 'Olmos ligasi Top-3' }
 
@@ -26,6 +27,7 @@ export default function Profile() {
             <Stat label="Tangalar" value={user.coins} />
             <Stat label="Liga" value={E.TIERS[user.leagueTier - 1].name} />
           </div>
+          <Roadmap user={user} />
           <section className="card p-6 flex flex-col gap-3">
             <h2 className="text-xl font-bold">Ota-ona uchun kod</h2>
             <p className="text-muted">Ota-onangiz shu kodni o‘z hisobida kiritsa, haftalik hisobotlaringizni ko‘radi.</p>

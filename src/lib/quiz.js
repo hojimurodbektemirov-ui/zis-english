@@ -102,19 +102,22 @@ export function buildLesson(kind, id, grade) {
     const [g, n] = id.split('-').map(Number); const u = BOOKS[g]?.units[n - 1]; if (!u) return null
     const ws = shuffle(u.words)
     const bank = g >= 8 ? GRAMMAR.exam : GRAMMAR.middle
-    const gram = shuffle(bank.filter((q) => q.topic === u.topic)).concat(shuffle(bank.filter((q) => q.topic !== u.topic))).slice(0, 2)
+    // Unit mavzusidagi grammatika birinchi, yetmasa — boshqa mavzulardan (jami 4 ta)
+    const gram = shuffle(bank.filter((q) => q.topic === u.topic)).slice(0, 3).concat(shuffle(bank.filter((q) => q.topic !== u.topic))).slice(0, 4)
+    const spell = (w) => ({ kind: 'spell', prompt: w.uz, sub: 'Inglizcha yozing', answerText: w.en, say: w.en, key: wordKey(w), topic: 'Vocabulary', explain: `${w.uz} — ${w.en}` })
+    const gq = gram.map((q) => ({ kind: 'mcq', prompt: q.prompt, sub: 'Bo‘sh joyni to‘ldiring', options: q.options.map((o) => ({ label: o })), answer: q.answer, topic: q.topic, explain: q.explain }))
     const qs = [
       mcqFromWord(ws[0], u.words, 'en-uz', 'Vocabulary'), mcqFromWord(ws[1], u.words, 'listen'), mcqFromWord(ws[2], u.words, 'uz-en', 'Vocabulary'),
-      { kind: 'spell', prompt: ws[3].uz, sub: 'Inglizcha yozing', answerText: ws[3].en, say: ws[3].en, key: wordKey(ws[3]), topic: 'Vocabulary', explain: `${ws[3].uz} — ${ws[3].en}` },
-      ...gram.map((q) => ({ kind: 'mcq', prompt: q.prompt, sub: 'Bo‘sh joyni to‘ldiring', options: q.options.map((o) => ({ label: o })), answer: q.answer, topic: q.topic, explain: q.explain })),
-      mcqFromWord(ws[4] || ws[0], u.words, 'en-uz', 'Vocabulary'),
-    ]
+      spell(ws[3]), gq[0], gq[1],
+      mcqFromWord(ws[4] || ws[0], u.words, 'en-uz', 'Vocabulary'), mcqFromWord(ws[5] || ws[1], u.words, 'listen'),
+      gq[2], spell(ws[6] || ws[2]), gq[3], mcqFromWord(ws[7] || ws[3], u.words, 'uz-en', 'Vocabulary'),
+    ].filter(Boolean)
     return { title: `Unit ${n} · ${u.title}`, ref: 'unit-' + id, topic: u.topic, questions: qs, words: u.words }
   }
   if (kind === 'grammar') {
     const t = examTopics().find((x) => x.id === id); if (!t) return null
     const own = GRAMMAR.exam.filter((q) => q.topic === t.title)
-    const qs = shuffle([...own, ...shuffle(GRAMMAR.exam.filter((q) => q.topic !== t.title)).slice(0, Math.max(0, 6 - own.length))]).slice(0, 6)
+    const qs = shuffle([...own, ...shuffle(GRAMMAR.exam.filter((q) => q.topic !== t.title)).slice(0, Math.max(0, 8 - own.length))]).slice(0, 8)
       .map((q) => ({ kind: 'mcq', prompt: q.prompt, sub: q.topic, options: q.options.map((o) => ({ label: o })), answer: q.answer, topic: q.topic, explain: q.explain }))
     return { title: t.title, ref: 'gram-' + id, topic: t.title, questions: qs }
   }
