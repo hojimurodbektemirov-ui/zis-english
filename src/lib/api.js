@@ -1,0 +1,226 @@
+// Ma'lumotlar qatlami. VITE_SUPABASE_URL va VITE_SUPABASE_ANON_KEY berilsa — Supabase (haqiqiy backend),
+// aks holda — brauzerdagi oflayn demo (localStorage). Ikkalasi ham bir xil interfeysga ega.
+import { createClient } from '@supabase/supabase-js'
+import * as E from './engine.js'
+import { buildSeed, DEMO_PASSWORD } from './seed.js'
+import { reviewWriting } from './localAi.js'
+
+const URL_ = import.meta.env.VITE_SUPABASE_URL
+const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const MODE = URL_ && KEY_ ? 'supabase' : 'demo'
+
+// ───────────────────────── Oflayn demo ─────────────────────────
+const LS = 'coolenglish-db-v1'
+const SESSION = 'coolenglish-session'
+function load() {
+  try { const raw = localStorage.getItem(LS); if (raw) return JSON.parse(raw) } catch (e) {}
+  const db = buildSeed(); save(db); return db
+}
+function save(db) { try { localStorage.setItem(LS, JSON.stringify(db)) } catch (e) {} }
+const pub = (u) => { if (!u) return null; const { password, ...rest } = u; return rest }
+
+// Liga botlari: guruhni 30 kishigacha to'ldiradi, XP haftaning kuniga qarab o'sadi (barqaror)
+const BOT_NAMES = ['Ali', 'Bekzod', 'Charos', 'Diyor', 'Elyor', 'Farida', 'G‘ayrat', 'Hilola', 'Iroda', 'Javohir', 'Komil', 'Laylo', 'Mirjalol', 'Nodira', 'Oybek', 'Parizoda', 'Qodir', 'Rayhona', 'Sanjar', 'Tohir', 'Umida', 'Vohid', 'Xurshida', 'Yusuf', 'Zilola', 'Asal', 'Behruz', 'Dildora', 'Eldor', 'Fazliddin']
+function botXp(seed, week, tier, daysIn) {
+  let s = 0; for (const c of seed + week + tier) s = (s * 31 + c.charCodeAt(0)) % 100000
+  const daily = 15 + (s % 70) * (0.6 + tier * 0.15)
+  return Math.round(daily * daysIn * (0.8 + ((s >> 3) % 40) / 100))
+}
+
+function localLeague(db, me, week = E.weekStart(E.dayOf())) {
+  const band = E.bandOf(me.grade)
+  const daysIn = Math.min(7, E.dayDiff(E.dayOf(), week) + 1)
+  const real = db.users.filter((u) => u.role === 'student' && E.bandOf(u.grade) === band && u.leagueTier === me.leagueTier)
+    .map((u) => ({ id: u.id, name: u.fullName, xp: u.weekKey === week ? u.weekXp : 0, me: u.id === me.id, frame: u.frame }))
+  const bots = BOT_NAMES.slice(0, Math.max(0, E.LEAGUE_SIZE - real.length)).map((n, i) => ({ id: 'bot' + i, name: n, xp: botXp(n, week, String(me.leagueTier), daysIn), bot: true }))
+  return [...real, ...bots].sort((a, b) => b.xp - a.xp).slice(0, E.LEAGUE_SIZE).map((r, i) => ({ ...r, rank: i + 1, zone: E.zoneOf(me.leagueTier, i + 1) }))
+}
+
+const demo = {
+  async session() { const id = localStorage.getItem(SESSION); if (!id) return null; const db = load(); return pub(this._tick(db, id)) },
+  _tick(db, id) {
+    // Kirishda: streakni sinxronlash va o'tgan hafta ligasini yakunlash
+    const i = db.users.findIndex((u) => u.id === id); if (i < 0) return null
+    let u = E.syncStreak(db.users[i], E.dayOf())
+    const wk = E.weekStart(E.dayOf())
+    if (u.role === 'student' && u.weekKey && u.weekKey !== wk) {
+      const board = localLeague(db, u, u.weekKey).map((r) => (r.me ? r : { ...r, xp: r.bot ? botXp(r.name, u.weekKey, String(u.leagueTier), 7) : r.xp }))
+      board.sort((a, b) => b.xp - a.xp)
+      const rank = board.findIndex((r) => r.me) + 1
+      const s = E.settleWeek(u, rank)
+      u = { ...s.profile, weekKey: wk, weekXp: 0, lastWeek: { rank, zone: s.zone, reward: s.reward, tier: db.users[i].leagueTier } }
+    }
+    db.users[i] = u; save(db); return u
+  },
+  async signIn(login, password) {
+    const db = load(); const l = login.trim().toLowerCase()
+    const u = db.users.find((x) => (x.login || x.email.split('@')[0]).toLowerCase() === l || x.email.toLowerCase() === l)
+    if (!u || u.password !== password) throw new Error('Login yoki parol noto‘g‘ri')
+    localStorage.setItem(SESSION, u.id); return pub(this._tick(db, u.id))
+  },
+  async demoSignIn(email) { return this.signIn(email, DEMO_PASSWORD) },
+  async needsBootstrap() { return false },
+  async bootstrapAdmin() { throw new Error('Demo rejimda admin bor') },
+  async adminCreateUser({ login, password, fullName, role, grade, classId }) {
+    const db = load(); const l = login.trim().toLowerCase()
+    if (!/^[a-z0-9._-]{3,32}$/.test(l)) throw new Error('Login 3–32 belgi: lotin harflari, raqam, . _ -')
+    if (password.length < 6) throw new Error('Parol kamida 6 belgi')
+    if (db.users.some((x) => (x.login || x.email.split('@')[0]).toLowerCase() === l)) throw new Error('Bu login band')
+    const cls = db.classes.find((c) => c.id === classId)
+    const u = { id: crypto.randomUUID(), login: l, email: l + '@zis.local', password, fullName, role, grade: role === 'student' ? (cls ? cls.grade : +grade) : null, classId: cls ? cls.id : null, xp: 0, coins: 0, level: 0, streakCount: 0, streakLastDay: null, streakFreezes: 0, leagueTier: 1, frame: 'none', badges: [], weekKey: null, weekXp: 0, parentCode: Math.random().toString(36).slice(2, 10).toUpperCase(), createdAt: new Date().toISOString() }
+    db.users.push(u); save(db); return { ok: true, id: u.id }
+  },
+  async adminSetPassword(uid, password) { if (password.length < 6) throw new Error('Parol kamida 6 belgi'); const db = load(); db.users.find((x) => x.id === uid).password = password; save(db) },
+  async adminDeleteUser(uid) { const db = load(); if (uid === localStorage.getItem(SESSION)) throw new Error('O‘zingizni o‘chira olmaysiz'); db.users = db.users.filter((x) => x.id !== uid); save(db) },
+  async signOut() { localStorage.removeItem(SESSION) },
+  async updateProfile(patch) { const db = load(); const id = localStorage.getItem(SESSION); const u = db.users.find((x) => x.id === id); Object.assign(u, { fullName: patch.fullName ?? u.fullName }); save(db); return pub(u) },
+  async daily() { const db = load(); const id = localStorage.getItem(SESSION); const d = db.daily[id]; return d && d.day === E.dayOf() ? d : E.newDaily(E.dayOf()) },
+  async award(input) {
+    const db = load(); const id = localStorage.getItem(SESSION); const i = db.users.findIndex((u) => u.id === id)
+    if (db.users[i].role !== 'student') return { ok: false, reason: 'Faqat o‘quvchilar ball yig‘adi' }
+    const out = E.award(db.users[i], db.daily[id], input)
+    db.users[i] = out.profile; db.daily[id] = out.daily
+    if (out.result.ok) db.logs.push({ id: crypto.randomUUID(), userId: id, activity: input.activity, topic: input.topic || null, ref: input.ref || null, accuracy: input.accuracy ?? 1, xp: out.result.xp, coins: out.result.coins, at: new Date().toISOString() })
+    save(db); return { ...out.result, profile: pub(out.profile) }
+  },
+  async reviewWord(key, correct) { const db = load(); const id = localStorage.getItem(SESSION); db.reviews[id] = db.reviews[id] || {}; db.reviews[id][key] = E.srsNext(db.reviews[id][key], correct, E.dayOf()); save(db) },
+  async reviews() { const db = load(); return db.reviews[localStorage.getItem(SESSION)] || {} },
+  async buy(itemId) {
+    const db = load(); const id = localStorage.getItem(SESSION); const i = db.users.findIndex((u) => u.id === id)
+    const r = E.buy(db.users[i], db.purchases.filter((p) => p.userId === id), itemId)
+    if (r.error) return { ok: false, reason: r.error }
+    db.users[i] = r.profile; db.purchases.push(r.purchase); save(db); return { ok: true, status: r.purchase.status, profile: pub(r.profile) }
+  },
+  async purchases() { const db = load(); const id = localStorage.getItem(SESSION); return db.purchases.filter((p) => p.userId === id) },
+  async repairStreak() { const db = load(); const id = localStorage.getItem(SESSION); const i = db.users.findIndex((u) => u.id === id); const r = E.repairStreak(db.users[i]); if (r.error) return { ok: false, reason: r.error }; db.users[i] = r.profile; save(db); return { ok: true, profile: pub(r.profile) } },
+  async league() { const db = load(); const me = db.users.find((u) => u.id === localStorage.getItem(SESSION)); return { tier: me.leagueTier, rows: localLeague(db, me), weekStart: E.weekStart(E.dayOf()) } },
+  async joinClass(code) { const db = load(); const c = db.classes.find((x) => x.joinCode === code.trim().toUpperCase()); if (!c) return { ok: false, reason: 'Kod topilmadi' }; const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); u.classId = c.id; u.grade = c.grade; save(db); return { ok: true, class: c.name, profile: pub(u) } },
+  async linkChild(code) { const db = load(); const s = db.users.find((x) => x.role === 'student' && x.parentCode === code.trim().toUpperCase()); if (!s) return { ok: false, reason: 'Kod topilmadi' }; const pid = localStorage.getItem(SESSION); if (!db.links.some((l) => l.parentId === pid && l.studentId === s.id)) db.links.push({ parentId: pid, studentId: s.id }); save(db); return { ok: true, name: s.fullName } },
+  async myClass() { const db = load(); const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); return db.classes.find((c) => c.id === u.classId) || null },
+  async homeworkForMe() { const db = load(); const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); return db.homework.filter((h) => h.classId === u.classId).map((h) => ({ ...h, done: db.submissions.find((s) => s.homeworkId === h.id && s.userId === u.id) })) },
+  async submitHomework(hid, score) { const db = load(); const uid = localStorage.getItem(SESSION); if (!db.submissions.some((s) => s.homeworkId === hid && s.userId === uid)) db.submissions.push({ homeworkId: hid, userId: uid, score, at: new Date().toISOString() }); save(db) },
+  // O'qituvchi
+  async teacherClasses() { const db = load(); const me = localStorage.getItem(SESSION); const meU = db.users.find((u) => u.id === me); return db.classes.filter((c) => c.teacherId === me || meU.role === 'admin').map((c) => ({ ...c, students: db.users.filter((u) => u.classId === c.id).length })) },
+  async classData(classId) {
+    const db = load(); const students = db.users.filter((u) => u.classId === classId)
+    const ids = new Set(students.map((s) => s.id)); const logs = db.logs.filter((l) => ids.has(l.userId))
+    const today = E.dayOf()
+    return {
+      students: students.map((s) => ({ ...pub(s), activeToday: logs.some((l) => l.userId === s.id && E.dayOf(new Date(l.at)) === today) })),
+      logs, homework: db.homework.filter((h) => h.classId === classId), submissions: db.submissions.filter((s) => ids.has(s.userId)),
+      pending: db.purchases.filter((p) => ids.has(p.userId) && p.status === 'pending').map((p) => ({ ...p, studentName: students.find((s) => s.id === p.userId)?.fullName })),
+    }
+  },
+  async createHomework(h) { const db = load(); const row = { id: crypto.randomUUID(), createdBy: localStorage.getItem(SESSION), createdAt: new Date().toISOString(), ...h }; db.homework.push(row); save(db); return row },
+  async decidePurchase(pid, approve) { const db = load(); const p = db.purchases.find((x) => x.id === pid); if (!p || p.status !== 'pending') return; p.status = approve ? 'approved' : 'rejected'; if (!approve) { const u = db.users.find((x) => x.id === p.userId); u.coins += p.price } save(db) },
+  async createClass({ name, grade }) { const db = load(); const c = { id: crypto.randomUUID(), name, grade: +grade, teacherId: localStorage.getItem(SESSION), joinCode: Math.random().toString(36).slice(2, 8).toUpperCase() }; db.classes.push(c); save(db); return c },
+  // Ota-ona
+  async children() { const db = load(); const pid = localStorage.getItem(SESSION); return db.links.filter((l) => l.parentId === pid).map((l) => pub(db.users.find((u) => u.id === l.studentId))).filter(Boolean) },
+  async childReport(cid) { const db = load(); const c = db.users.find((u) => u.id === cid); return { child: pub(c), logs: db.logs.filter((l) => l.userId === cid), homework: db.homework.filter((h) => h.classId === c.classId).map((h) => ({ ...h, done: db.submissions.find((s) => s.homeworkId === h.id && s.userId === cid) })), mocks: db.mocks.filter((m) => m.userId === cid) } },
+  // Admin
+  async allUsers() { return load().users.map(pub) },
+  async setRole(uid, role) { const db = load(); db.users.find((u) => u.id === uid).role = role; save(db) },
+  async allClasses() { return load().classes },
+  async stats() { const db = load(); const today = E.dayOf(); return { users: db.users.length, students: db.users.filter((u) => u.role === 'student').length, activeToday: new Set(db.logs.filter((l) => E.dayOf(new Date(l.at)) === today).map((l) => l.userId)).size, lessons: db.logs.length, pending: db.purchases.filter((p) => p.status === 'pending').length } },
+  async resetDemo() { localStorage.removeItem(LS); localStorage.removeItem(SESSION) },
+  // Imtihon
+  async mocks() { const db = load(); return db.mocks.filter((m) => m.userId === localStorage.getItem(SESSION)) },
+  async saveMock(m) { const db = load(); const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), ...m }; db.mocks.push(row); save(db); return row },
+  async aiReview(kind, payload) {
+    const result = kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
+    const db = load(); db.aiReviews.push({ id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), kind, input: payload.text, result, at: new Date().toISOString() }); save(db)
+    return result
+  },
+}
+
+// ───────────────────────── Supabase ─────────────────────────
+const sb = MODE === 'supabase' ? createClient(URL_, KEY_) : null
+const camel = (o) => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()), v]))
+const must = ({ data, error }) => { if (error) throw new Error(error.message); return data }
+async function uid() { const { data } = await sb.auth.getUser(); return data.user?.id }
+async function me() { const id = await uid(); if (!id) return null; const p = must(await sb.from('profiles').select('*').eq('id', id).single()); return { ...camel(p), streakLost: p.streak_lost_count } }
+
+const live = {
+  async session() { return me() },
+  async signIn(login, password) {
+    const l = login.trim().toLowerCase()
+    const { error } = await sb.auth.signInWithPassword({ email: l.includes('@') ? l : l + '@zis.local', password })
+    if (error) throw new Error(error.message.includes('Invalid') ? 'Login yoki parol noto‘g‘ri' : error.message)
+    return me()
+  },
+  async demoSignIn() { throw new Error('Supabase rejimida demo hisoblar yo‘q') },
+  async needsBootstrap() { const { data } = await sb.rpc('needs_bootstrap'); return !!data },
+  async bootstrapAdmin({ login, password, fullName }) {
+    const r = must(await sb.rpc('bootstrap_admin', { p_login: login, p_password: password, p_name: fullName }))
+    if (!r.ok) throw new Error(r.reason)
+    return this.signIn(login, password)
+  },
+  async adminCreateUser({ login, password, fullName, role, grade, classId }) {
+    return must(await sb.rpc('admin_create_user', { p_login: login, p_password: password, p_name: fullName, p_role: role, p_grade: role === 'student' && grade ? +grade : null, p_class: classId || null }))
+  },
+  async adminSetPassword(uid, password) { must(await sb.rpc('admin_set_password', { p_user: uid, p_password: password })) },
+  async adminDeleteUser(uid) { must(await sb.rpc('admin_delete_user', { p_user: uid })) },
+  async signOut() { await sb.auth.signOut() },
+  async updateProfile(patch) { must(await sb.from('profiles').update({ full_name: patch.fullName }).eq('id', await uid())); return me() },
+  async daily() { const d = (await sb.from('daily_stats').select('*').eq('user_id', await uid()).eq('day', E.dayOf()).maybeSingle()).data; return d ? { day: d.day, xp: d.xp, coins: d.coins, counts: d.counts, refRuns: d.ref_runs, questsClaimed: d.quests_claimed } : E.newDaily(E.dayOf()) },
+  async award({ activity, accuracy = 1, ref, topic }) { const r = must(await sb.rpc('award_activity', { p_activity: activity, p_accuracy: accuracy, p_ref: ref, p_topic: topic })); return { ...r, profile: await me() } },
+  async reviewWord(key, correct) { must(await sb.rpc('review_word', { p_key: key, p_correct: correct })) },
+  async reviews() { const rows = must(await sb.from('word_reviews').select('*').eq('user_id', await uid())); return Object.fromEntries(rows.map((r) => [r.word_key, { box: r.box, due: r.due, wrong: r.wrong_count }])) },
+  async buy(itemId) { const r = must(await sb.rpc('buy_item', { p_item: itemId })); return { ...r, profile: await me() } },
+  async purchases() { return must(await sb.from('purchases').select('*').eq('user_id', await uid())).map((p) => ({ ...camel(p), at: p.created_at })) },
+  async repairStreak() { const r = must(await sb.rpc('repair_streak')); return { ...r, profile: await me() } },
+  async league() {
+    const p = await me(); const wk = E.weekStart(E.dayOf())
+    const mine = (await sb.from('league_weeks').select('group_no').eq('week_start', wk).eq('user_id', p.id).maybeSingle()).data
+    const rows = must(await sb.from('league_board').select('*').eq('week_start', wk).eq('band', E.bandOf(p.grade)).eq('tier', p.leagueTier).eq('group_no', mine?.group_no || 1).order('xp', { ascending: false }).limit(30))
+    return { tier: p.leagueTier, weekStart: wk, rows: rows.map((r, i) => ({ id: r.user_id, name: r.full_name, xp: r.xp, me: r.user_id === p.id, frame: r.frame, rank: i + 1, zone: E.zoneOf(p.leagueTier, i + 1) })) }
+  },
+  async joinClass(code) { const r = must(await sb.rpc('join_class', { p_code: code })); return { ...r, profile: await me() } },
+  async linkChild(code) { return must(await sb.rpc('link_child', { p_code: code })) },
+  async myClass() { const p = await me(); if (!p.classId) return null; return camel(must(await sb.from('classes').select('*').eq('id', p.classId).single())) },
+  async homeworkForMe() { const p = await me(); if (!p.classId) return []; const hw = must(await sb.from('homework').select('*').eq('class_id', p.classId)); const subs = must(await sb.from('homework_submissions').select('*').eq('user_id', p.id)); return hw.map((h) => ({ ...camel(h), done: subs.find((s) => s.homework_id === h.id) })) },
+  async submitHomework(hid, score) { must(await sb.from('homework_submissions').upsert({ homework_id: hid, user_id: await uid(), score })) },
+  async teacherClasses() { const p = await me(); let q = sb.from('classes').select('*, profiles!profiles_class_id_fkey(count)'); if (p.role !== 'admin') q = q.eq('teacher_id', p.id); return must(await q).map((c) => ({ ...camel(c), students: c.profiles?.[0]?.count || 0 })) },
+  async classData(classId) {
+    const students = must(await sb.from('profiles').select('*').eq('class_id', classId)).map(camel)
+    const ids = students.map((s) => s.id)
+    const logs = ids.length ? must(await sb.from('activity_log').select('*').in('user_id', ids).gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString())).map((l) => ({ ...camel(l), at: l.created_at })) : []
+    const homework = must(await sb.from('homework').select('*').eq('class_id', classId)).map(camel)
+    const submissions = ids.length ? must(await sb.from('homework_submissions').select('*').in('user_id', ids)).map(camel) : []
+    const pending = ids.length ? must(await sb.from('purchases').select('*').in('user_id', ids).eq('status', 'pending')).map((p) => ({ ...camel(p), studentName: students.find((s) => s.id === p.user_id)?.fullName })) : []
+    const today = E.dayOf()
+    return { students: students.map((s) => ({ ...s, activeToday: logs.some((l) => l.userId === s.id && E.dayOf(new Date(l.at)) === today) })), logs, homework, submissions, pending }
+  },
+  async createHomework(h) { return camel(must(await sb.from('homework').insert({ class_id: h.classId, title: h.title, topic: h.topic, due: h.due, auto: !!h.auto, created_by: await uid() }).select().single())) },
+  async decidePurchase(pid, approve) { must(await sb.rpc('decide_purchase', { p_id: pid, p_approve: approve })) },
+  async createClass({ name, grade }) { return camel(must(await sb.from('classes').insert({ name, grade: +grade, teacher_id: await uid() }).select().single())) },
+  async children() { const links = must(await sb.from('parent_links').select('student_id').eq('parent_id', await uid())); if (!links.length) return []; return must(await sb.from('profiles').select('*').in('id', links.map((l) => l.student_id))).map(camel) },
+  async childReport(cid) {
+    const child = camel(must(await sb.from('profiles').select('*').eq('id', cid).single()))
+    const logs = must(await sb.from('activity_log').select('*').eq('user_id', cid).gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString())).map((l) => ({ ...camel(l), at: l.created_at }))
+    const hw = child.classId ? must(await sb.from('homework').select('*').eq('class_id', child.classId)) : []
+    const subs = must(await sb.from('homework_submissions').select('*').eq('user_id', cid))
+    const mocks = must(await sb.from('mock_results').select('*').eq('user_id', cid)).map((m) => ({ ...camel(m), at: m.created_at }))
+    return { child, logs, homework: hw.map((h) => ({ ...camel(h), done: subs.find((s) => s.homework_id === h.id) })), mocks }
+  },
+  async allUsers() { return must(await sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(500)).map(camel) },
+  async setRole(u, role) { must(await sb.rpc('set_role', { p_user: u, p_role: role })) },
+  async allClasses() { return must(await sb.from('classes').select('*')).map(camel) },
+  async stats() {
+    const c = async (t, f) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count || 0 }
+    return { users: await c('profiles'), students: await c('profiles', (q) => q.eq('role', 'student')), activeToday: await c('daily_stats', (q) => q.eq('day', E.dayOf())), lessons: await c('activity_log'), pending: await c('purchases', (q) => q.eq('status', 'pending')) }
+  },
+  async resetDemo() {},
+  async mocks() { return must(await sb.from('mock_results').select('*').eq('user_id', await uid())).map((m) => ({ ...camel(m), at: m.created_at })) },
+  async saveMock(m) { return camel(must(await sb.from('mock_results').insert({ user_id: await uid(), ...m }).select().single())) },
+  async aiReview(kind, payload) {
+    const { data, error } = await sb.functions.invoke('ai-review', { body: { kind, ...payload } })
+    if (error || !data || data.error) {
+      // AI kaliti sozlanmagan bo'lsa — oflayn baholovchi
+      return kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
+    }
+    return data
+  },
+}
+
+export const api = MODE === 'supabase' ? live : demo

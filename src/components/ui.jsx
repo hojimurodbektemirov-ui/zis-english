@@ -1,0 +1,104 @@
+import { useEffect } from 'react'
+
+const P = {
+  flame: 'M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
+  coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.5-2.5 1.8-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.8 2.5-1.8',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  home: 'M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  book: 'M3 5h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v14h-7a2 2 0 0 0-2 1 2 2 0 0 0-2-1H3z',
+  cards: 'M3 7h13v13H3zM8 3h13v13',
+  swords: 'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5 14 2h3v3l-4.5 4.5M5 14l-2 2 2 2 2-2',
+  trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4',
+  bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+  mic: 'M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 11a2.5 2.5 0 1 0 0-5M17 14a4 4 0 0 1 4 6',
+  chart: 'M4 20h16M7 16V9M12 16V5M17 16v-4',
+  check: 'M5 12l5 5L20 7',
+  x: 'M6 6l12 12M18 6 6 18',
+  speaker: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  lock: 'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3',
+  star: 'M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z',
+  snow: 'M12 2v20M4 6l16 12M20 6 4 18',
+  shield: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z',
+  logout: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3',
+  gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 8 4s0 3 4 3c4 0 6-2 4-3s-4 3-4 3',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  plus: 'M12 5v14M5 12h14',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+}
+export function Icon({ name, size = 20, stroke = 2, className = '', fill = 'none' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d={P[name]} />
+    </svg>
+  )
+}
+
+export function speak(text, lang = 'en-GB', rate = 0.85) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u) } catch (e) {}
+}
+
+export function Logo({ kid = false, compact = false }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className={`w-10 h-10 shrink-0 rounded-xl bg-ink text-lime flex items-center justify-center font-bold text-lg ${kid ? 'font-kid' : 'font-display'}`}>Z</span>
+      <span className={`font-bold text-[21px] tracking-tight ${kid ? 'font-kid' : 'font-display'} ${compact ? 'hidden sm:inline' : ''}`}>ZIS English</span>
+    </span>
+  )
+}
+
+export function Bar({ pct, color = '#4338CA', track = '#EEF0F7', h = 10 }) {
+  return (
+    <div className="rounded-full overflow-hidden" style={{ background: track, height: h }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full transition-all duration-500" style={{ width: Math.max(0, Math.min(100, pct)) + '%', background: color }} />
+    </div>
+  )
+}
+
+// Mukofot oynasi: XP, tanga, daraja, streak xabarlari
+export function RewardToast({ result, onClose }) {
+  useEffect(() => { if (!result) return; const t = setTimeout(onClose, result.levelUp || result.questsDone ? 5200 : 3200); return () => clearTimeout(t) }, [result, onClose])
+  if (!result) return null
+  if (!result.ok) return (
+    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pop bg-ink text-white rounded-2xl px-5 py-4 shadow-2xl max-w-[92vw]">{result.reason}</div>
+  )
+  return (
+    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pop bg-ink text-white rounded-3xl px-6 py-5 shadow-2xl w-[min(420px,92vw)]">
+      <div className="flex items-center gap-5">
+        <div className="font-display text-4xl font-bold text-lime">+{result.xp} XP</div>
+        <div className="flex items-center gap-1.5 text-sun font-bold text-lg"><Icon name="coin" />+{result.coins}</div>
+        {result.boosted && <span className="chip bg-lime text-ink">2x</span>}
+      </div>
+      <div className="text-[13px] text-white/60 mt-1">aniqlik ×{result.factors?.accuracy?.toFixed(2)} · streak ×{result.factors?.streak?.toFixed(2)} · takror ×{result.factors?.repeat}</div>
+      {result.streakUp && <div className="mt-2 flex items-center gap-2 text-[15px] font-semibold"><Icon name="flame" className="text-orange-400" />Zanjir: {result.streak} kun</div>}
+      {result.messages?.map((m) => <div key={m} className="mt-1.5 text-[15px] font-semibold text-lime">{m}</div>)}
+    </div>
+  )
+}
+
+export function Empty({ title, text, action }) {
+  return (
+    <div className="card p-10 text-center flex flex-col items-center gap-3">
+      <h3 className="text-xl font-bold">{title}</h3>
+      <p className="text-muted max-w-md">{text}</p>
+      {action}
+    </div>
+  )
+}
+
+export function Stat({ label, value, sub, tone }) {
+  return (
+    <div className="card p-5 flex flex-col gap-1">
+      <span className="text-sm text-muted">{label}</span>
+      <span className={`font-display text-3xl font-bold ${tone || ''}`}>{value}</span>
+      {sub && <span className="text-[13px] text-muted">{sub}</span>}
+    </div>
+  )
+}
+
+export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }

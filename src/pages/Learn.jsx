@@ -1,0 +1,89 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useApp } from '../App.jsx'
+import { api } from '../lib/api.js'
+import * as E from '../lib/engine.js'
+import { kidsLessons, middleUnits, examTopics } from '../lib/quiz.js'
+import { BOOKS } from '../data/content.js'
+import { Icon, Bar } from '../components/ui.jsx'
+
+export default function Learn() {
+  const { user } = useApp()
+  const band = E.bandOf(user.grade)
+  const [grade, setGrade] = useState(band === 'middle' ? user.grade : 7)
+  const [done, setDone] = useState({})
+  useEffect(() => {
+    // Tugatilgan darslar: faoliyat tarixidagi ref lar (demo: logs; supabase: daily ref_runs bilan cheklangan)
+    api.daily().then((d) => setDone(d.refRuns || {}))
+  }, [])
+
+  if (band === 'kids') return <KidsPath done={done} />
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap justify-between items-end gap-4">
+        <div><p className="eyebrow">{band === 'exam' ? 'Grammatika va lug‘at' : `${BOOKS[grade].book} · O‘zbekiston nashri`}</p><h1 className="text-4xl font-bold">Mikro-darslar</h1></div>
+        {band === 'middle' && (
+          <div role="tablist" aria-label="Sinf" className="flex gap-1 p-1 bg-white border border-line rounded-2xl">
+            {[5, 6, 7].map((g) => <button key={g} role="tab" aria-selected={g === grade} onClick={() => setGrade(g)} className={`h-10 px-4 rounded-xl font-semibold ${g === grade ? 'bg-ink text-white' : 'text-muted'}`}>{g}-sinf</button>)}
+          </div>
+        )}
+      </div>
+      {band === 'exam' && (
+        <>
+          <h2 className="text-2xl font-bold">Grammatika (imtihon darajasi)</h2>
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+            {examTopics().map((t) => (
+              <Link key={t.id} to={`/app/lesson/grammar/${t.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[140px]">
+                <span className="text-[13px] font-bold text-muted">{t.count} savol · ~5 daqiqa</span>
+                <span className="font-display text-xl font-bold">{t.title}</span>
+                <span className="mt-auto text-indigo font-semibold text-sm flex items-center gap-1">Boshlash <Icon name="arrow" size={16} /></span>
+              </Link>
+            ))}
+          </div>
+          <h2 className="text-2xl font-bold mt-2">Lug‘at (Prepare! 7-sinf mavzulari)</h2>
+        </>
+      )}
+      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+        {middleUnits(band === 'exam' ? 7 : grade).map((u) => {
+          const runs = done['unit-' + u.id] || 0
+          return (
+            <Link key={u.id} to={`/app/lesson/unit/${u.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[170px] group">
+              <div className="flex justify-between text-[13px] font-bold text-muted"><span>UNIT {u.n}</span><span>{u.words.length} so‘z</span></div>
+              <span className="font-display text-xl font-bold leading-tight">{u.title}</span>
+              <span className="text-sm text-muted">Grammatika: {u.topic}</span>
+              <div className="mt-auto flex items-center gap-2"><div className="flex-1"><Bar pct={runs ? 100 : 0} color="#15803D" h={6} /></div>{runs > 0 && <span className="text-[13px] text-green-700 font-semibold">bugun ✓</span>}</div>
+            </Link>
+          )
+        })}
+      </div>
+      <p className="text-[13px] text-muted">Bir darsni bir kunda qayta ishlash: 2-marta ×0.5, 3-martadan ×0.1 XP (anti-farming).</p>
+    </div>
+  )
+}
+
+function KidsPath({ done }) {
+  const lessons = useMemo(() => kidsLessons(), [])
+  const offs = [0, 70, 110, 60, -30, -90, -50, 20]
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="bg-grass text-white rounded-3xl px-6 py-5 shadow-[0_5px_0_#0F5535] flex justify-between items-center flex-wrap gap-3">
+        <div><p className="text-sm font-bold uppercase tracking-wide text-green-100">Unit 1</p><h1 className="font-kid text-3xl font-bold">My World</h1></div>
+        <span className="font-kid font-semibold text-lg">{lessons.filter((l) => done['kids-' + l.id]).length} / {lessons.length} bugun</span>
+      </div>
+      <ol className="flex flex-col items-center gap-6 py-4">
+        {lessons.map((l, i) => {
+          const ok = !!done['kids-' + l.id]
+          return (
+            <li key={l.id} className="flex flex-col items-center gap-2" style={{ transform: `translateX(${offs[i % offs.length]}px)` }}>
+              <Link to={`/app/lesson/kids/${l.id}`} aria-label={`${i + 1}-dars: ${l.title}`} className="w-[88px] h-[82px] rounded-full grid place-items-center transition hover:scale-105" style={{ background: ok ? '#FFC93C' : l.color, boxShadow: `0 7px 0 ${ok ? '#E0A800' : 'rgba(0,0,0,.25)'}` }}>
+                <Icon name={ok ? 'star' : 'arrow'} size={34} fill={ok ? '#fff' : 'none'} className="text-white" />
+              </Link>
+              <span className="font-kid font-semibold text-lg">{l.title}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
