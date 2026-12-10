@@ -45,7 +45,7 @@ export default function League() {
                   {idx > 0 && data.rows[idx - 1].zone === 'up' && r.zone !== 'up' && <p className="text-[12px] font-bold text-green-700 px-3 py-1">↑ O‘tish zonasi</p>}
                   {r.zone === 'down' && data.rows[idx - 1]?.zone !== 'down' && <p className="text-[12px] font-bold text-red-700 px-3 py-1">↓ Tushish zonasi</p>}
                   <div className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl ${r.me ? 'bg-indigo-soft ring-2 ring-indigo' : zoneStyle[r.zone]}`}>
-                    <span className={`w-8 h-8 rounded-lg grid place-items-center font-display font-bold ${r.rank <= 3 ? 'text-ink' : 'text-muted'}`} style={r.rank <= 3 ? { background: ['#FFCD1F', '#C9CED9', '#E3A06A'][r.rank - 1] } : {}}>{r.rank}</span>
+                    <span className={`w-8 h-8 rounded-lg grid place-items-center font-display font-bold ${r.rank <= 3 ? 'text-[#0B1020]' : 'text-muted'}`} style={r.rank <= 3 ? { background: ['#FFCD1F', '#C9CED9', '#E3A06A'][r.rank - 1] } : {}}>{r.rank}</span>
                     <span className={`w-9 h-9 rounded-full grid place-items-center font-bold text-sm ${r.frame === 'epic' ? 'ring-2 ring-offset-2 ring-fuchsia-500' : r.frame === 'basic' ? 'ring-2 ring-indigo' : ''} bg-paper`}>{r.name.slice(0, 2).toUpperCase()}</span>
                     <span className="flex-1 min-w-0 truncate font-semibold">{r.me ? `${r.name} (siz)` : r.name}</span>
                     <span className="font-display font-bold">{r.xp} XP</span>

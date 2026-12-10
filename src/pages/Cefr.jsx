@@ -31,7 +31,7 @@ function Levels() {
       {CEFR_LEVELS.map((l) => (
         <div key={l.id} className="card overflow-hidden">
           <button onClick={() => setOpen(open === l.id ? null : l.id)} aria-expanded={open === l.id} className="w-full p-5 flex items-center gap-4 text-left">
-            <span className="w-14 h-14 rounded-2xl grid place-items-center font-display text-xl font-bold text-white shrink-0" style={{ background: l.color }}>{l.id}</span>
+            <span className="w-14 h-14 rounded-2xl grid place-items-center font-display text-xl font-bold shrink-0" style={{ background: l.color, color: l.id === 'B2' ? '#0B1020' : '#fff' }}>{l.id}</span>
             <span className="flex-1"><span className="block font-bold text-lg">{l.name}</span><span className="block text-muted text-[15px]">{l.desc}</span></span>
             <Icon name="arrow" className={`transition shrink-0 ${open === l.id ? 'rotate-90' : ''}`} />
           </button>
