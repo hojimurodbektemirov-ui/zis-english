@@ -40,12 +40,26 @@ npm run build      # dist/ — istalgan statik xostingga (Vercel, Netlify)
 - **Do‘kon**: 7 mahsulot, cheklovlar serverda; kuponlar o‘qituvchi tasdig‘i bilan, rad etilsa tanga qaytadi.
 - **Xavfsizlik**: RLS — o‘quvchi faqat o‘zini, o‘qituvchi o‘z sinfini, ota-ona bog‘langan farzandini ko‘radi; ball ustunlarini to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi.
 
+## Sahifalar va kirish huquqi
+
+| Yo‘l | Kim uchun |
+|---|---|
+| `/` | Ochiq — bosh sahifa: 1–11-sinf ENGLISH lessons, pastda IELTS va CEFR |
+| `/class/1` … `/class/11` | Ochiq — sinf darslari, so‘zlar (bosib eshitish), mashqlar. Login shart emas |
+| `/ielts`, `/cefr` | **Login + parol** bilan. Kirilmagan bo‘lsa `/login?next=…` ga yuboradi, kirgach qaytaradi |
+| `/app/*` | Hisob egalari: o‘quvchi (XP, liga, duel), o‘qituvchi, ota-ona, admin |
+
+Ochiq darsni mehmon ishlasa — natija saqlanmaydi; kirgan o‘quvchiga XP va tanga yoziladi.
+IELTS/CEFR natijalari tarixi hozircha brauzerda (localStorage) saqlanadi.
+
 ## Kontent
 
-`src/data/content.js`: 1–4-sinf (8 mavzu), 5–6-sinf Guess What! 5/6 va 7-sinf Prepare! unitlari (O‘zbekiston nashri, 2021), grammatika banki, insho va nutq topshiriqlari. 7-sinfda Unit 2 dan boshqa so‘zlar platforma tomonidan mavzuga mos tanlangan.
+- `src/data/content.js`: 1–4-sinf (har sinfga 6 tadan rasmli unit, `KIDS_UNITS`), 5–6-sinf Guess What! 5/6 va 7-sinf Prepare! unitlari (O‘zbekiston nashri, 2021), 8–11-sinf — ZIS dasturi (har sinfga 6 unit, so‘zlar platforma tomonidan tanlangan), grammatika banki, insho va nutq topshiriqlari.
+- `src/data/exams.js`: IELTS (format, Reading passage, Listening skripti, Writing Task 1/2, Speaking Part 1–3, band jadvali) va CEFR (A1–C2 tavsifi, 24 savollik daraja testi, Multilevel shkalasi).
 
 ## Hali qilinmagan
 
 - Sinfdoshlar bilan real vaqtli duel (hozir — darajaga moslashtirilgan sparring-raqib). Supabase Realtime bilan qo‘shish mumkin.
 - Kontentni admin panelidan tahrirlash (jadvallar `units`/`words`/`questions` tayyor, UI yo‘q).
-- 1–4 va 8–11-sinf darsliklarining rasmiy unitlari.
+- 1–4 va 8–11-sinf darsliklarining rasmiy unitlari (hozir — platforma tanlagan mavzular).
+- IELTS/CEFR natijalarini Supabase jadvaliga saqlash (hozir — brauzerda).

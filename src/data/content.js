@@ -1,19 +1,40 @@
-// O'quv kontenti. 5–6-sinf: Guess What! 5/6, 7-sinf: Prepare! — O'zbekiston nashri (2021) mundarijasi.
+// O'quv kontenti. 1–4-sinf: KIDS_UNITS (sinf bo'yicha), 8–11-sinf: ZIS dasturi. 5–6-sinf: Guess What! 5/6, 7-sinf: Prepare! — O'zbekiston nashri (2021) mundarijasi.
 // 5–6-sinf so'zlari darslik mundarijasidagi lug'at ro'yxatlaridan; 7-sinfda Unit 2 dan tashqari
 // so'zlar platforma tomonidan mavzuga mos tanlangan. Admin panelidan qo'shish/o'zgartirish mumkin.
 
 const w = (list) => list.map(([en, uz, pic, example]) => ({ en, uz, pic, example }))
 
-// ── 1–4-sinf (Kids) ──
+// ── 1–4-sinf (Kids) ── har bir unitda: sinf, rangi, so'zlar (rasm-emoji bilan) va namunaviy ibora
+const K = (id, grade, title, color, phrase, list) => ({ id, grade, title, color, phrase, words: w(list) })
 export const KIDS_UNITS = [
-  { id: 'k1', title: 'Hello!', color: '#FFC93C', words: w([['hello', 'salom', '👋'], ['goodbye', 'xayr', '🙋'], ['boy', 'o‘g‘il bola', '👦'], ['girl', 'qiz bola', '👧'], ['teacher', 'o‘qituvchi', '🧑‍🏫'], ['friend', 'do‘st', '🤝']]) },
-  { id: 'k2', title: 'Colours', color: '#F25C54', words: w([['red', 'qizil', '🔴'], ['blue', 'ko‘k', '🔵'], ['yellow', 'sariq', '🟡'], ['green', 'yashil', '🟢'], ['orange', 'to‘q sariq', '🟠'], ['purple', 'binafsha', '🟣']]) },
-  { id: 'k3', title: 'Numbers', color: '#2F7BF6', words: w([['one', 'bir', '1️⃣'], ['two', 'ikki', '2️⃣'], ['three', 'uch', '3️⃣'], ['four', 'to‘rt', '4️⃣'], ['five', 'besh', '5️⃣'], ['ten', 'o‘n', '🔟']]) },
-  { id: 'k4', title: 'Animals', color: '#18794E', words: w([['cat', 'mushuk', '🐱'], ['dog', 'it', '🐶'], ['fish', 'baliq', '🐟'], ['bird', 'qush', '🐦'], ['horse', 'ot', '🐴'], ['rabbit', 'quyon', '🐰']]) },
-  { id: 'k5', title: 'My family', color: '#8B5CF6', words: w([['mum', 'oyi', '👩'], ['dad', 'dada', '👨'], ['sister', 'opa / singil', '👧'], ['brother', 'aka / uka', '👦'], ['grandma', 'buvi', '👵'], ['grandpa', 'bobo', '👴']]) },
-  { id: 'k6', title: 'Food', color: '#FF7A3D', words: w([['apple', 'olma', '🍎'], ['bread', 'non', '🍞'], ['milk', 'sut', '🥛'], ['egg', 'tuxum', '🥚'], ['banana', 'banan', '🍌'], ['water', 'suv', '💧']]) },
-  { id: 'k7', title: 'My body', color: '#E0A800', words: w([['head', 'bosh', '🙂'], ['eye', 'ko‘z', '👁️'], ['ear', 'quloq', '👂'], ['nose', 'burun', '👃'], ['hand', 'qo‘l', '✋'], ['foot', 'oyoq', '🦶']]) },
-  { id: 'k8', title: 'Toys', color: '#3AA7B8', words: w([['ball', 'to‘p', '⚽'], ['doll', 'qo‘g‘irchoq', '🪆'], ['car', 'mashina', '🚗'], ['kite', 'varrak', '🪁'], ['robot', 'robot', '🤖'], ['teddy bear', 'ayiqcha', '🧸']]) },
+  // 1-sinf
+  K('k1', 1, 'Hello!', '#FFC93C', 'Hello! I’m Koko. What’s your name?', [['hello', 'salom', '👋'], ['goodbye', 'xayr', '🙋'], ['boy', 'o‘g‘il bola', '👦'], ['girl', 'qiz bola', '👧'], ['teacher', 'o‘qituvchi', '🧑‍🏫'], ['friend', 'do‘st', '🤝']]),
+  K('k2', 1, 'Colours', '#F25C54', 'My ball is red.', [['red', 'qizil', '🔴'], ['blue', 'ko‘k', '🔵'], ['yellow', 'sariq', '🟡'], ['green', 'yashil', '🟢'], ['orange', 'to‘q sariq', '🟠'], ['purple', 'binafsha', '🟣']]),
+  K('k3', 1, 'Numbers', '#2F7BF6', 'I’m seven. How old are you?', [['one', 'bir', '1️⃣'], ['two', 'ikki', '2️⃣'], ['three', 'uch', '3️⃣'], ['four', 'to‘rt', '4️⃣'], ['five', 'besh', '5️⃣'], ['ten', 'o‘n', '🔟']]),
+  K('k8', 1, 'Toys', '#3AA7B8', 'I’ve got a kite.', [['ball', 'to‘p', '⚽'], ['doll', 'qo‘g‘irchoq', '🪆'], ['car', 'mashina', '🚗'], ['kite', 'varrak', '🪁'], ['robot', 'robot', '🤖'], ['teddy bear', 'ayiqcha', '🧸']]),
+  K('k9', 1, 'Shapes', '#E0A800', 'It’s a big star.', [['circle', 'doira', '⚪'], ['square', 'kvadrat', '⬛'], ['triangle', 'uchburchak', '🔺'], ['star', 'yulduz', '⭐'], ['heart', 'yurak', '❤️'], ['diamond', 'romb', '🔷']]),
+  K('k10', 1, 'My classroom', '#8B5CF6', 'This is my pencil.', [['pen', 'ruchka', '🖊️'], ['pencil', 'qalam', '✏️'], ['book', 'kitob', '📕'], ['bag', 'sumka', '🎒'], ['ruler', 'chizg‘ich', '📏'], ['scissors', 'qaychi', '✂️']]),
+  // 2-sinf
+  K('k4', 2, 'Animals', '#18794E', 'I like cats. A dog can run.', [['cat', 'mushuk', '🐱'], ['dog', 'it', '🐶'], ['fish', 'baliq', '🐟'], ['bird', 'qush', '🐦'], ['horse', 'ot', '🐴'], ['rabbit', 'quyon', '🐰']]),
+  K('k5', 2, 'My family', '#8B5CF6', 'This is my mum. She’s kind.', [['mum', 'oyi', '👩'], ['dad', 'dada', '👨'], ['sister', 'opa / singil', '👧'], ['brother', 'aka / uka', '👦'], ['grandma', 'buvi', '👵'], ['grandpa', 'bobo', '👴']]),
+  K('k6', 2, 'Food', '#FF7A3D', 'I like bread. I don’t like eggs.', [['apple', 'olma', '🍎'], ['bread', 'non', '🍞'], ['milk', 'sut', '🥛'], ['egg', 'tuxum', '🥚'], ['banana', 'banan', '🍌'], ['water', 'suv', '💧']]),
+  K('k7', 2, 'My body', '#E0A800', 'I’ve got two eyes and one nose.', [['head', 'bosh', '🙂'], ['eye', 'ko‘z', '👁️'], ['ear', 'quloq', '👂'], ['nose', 'burun', '👃'], ['hand', 'qo‘l', '✋'], ['foot', 'oyoq', '🦶']]),
+  K('k11', 2, 'Fruit', '#F25C54', 'Can I have a pear, please?', [['grapes', 'uzum', '🍇'], ['melon', 'qovun', '🍈'], ['cherry', 'gilos', '🍒'], ['strawberry', 'qulupnay', '🍓'], ['pear', 'nok', '🍐'], ['lemon', 'limon', '🍋']]),
+  K('k12', 2, 'Weather', '#2F7BF6', 'What’s the weather like? It’s sunny.', [['sunny', 'quyoshli', '☀️'], ['rainy', 'yomg‘irli', '🌧️'], ['snowy', 'qorli', '❄️'], ['windy', 'shamolli', '💨'], ['cloudy', 'bulutli', '☁️'], ['rainbow', 'kamalak', '🌈']]),
+  // 3-sinf
+  K('k13', 3, 'Clothes', '#3AA7B8', 'I’m wearing a blue shirt.', [['hat', 'shlyapa', '🎩'], ['shirt', 'ko‘ylak', '👕'], ['dress', 'ko‘ylak (qizlar)', '👗'], ['shoes', 'poyabzal', '👟'], ['socks', 'paypoq', '🧦'], ['coat', 'palto', '🧥']]),
+  K('k14', 3, 'My house', '#FF7A3D', 'There is a bed in my room.', [['house', 'uy', '🏠'], ['bed', 'karavot', '🛏️'], ['chair', 'stul', '🪑'], ['door', 'eshik', '🚪'], ['window', 'deraza', '🪟'], ['bath', 'vanna', '🛁']]),
+  K('k15', 3, 'Transport', '#2F7BF6', 'I go to school by bus.', [['bus', 'avtobus', '🚌'], ['train', 'poyezd', '🚆'], ['plane', 'samolyot', '✈️'], ['bike', 'velosiped', '🚲'], ['boat', 'qayiq', '⛵'], ['taxi', 'taksi', '🚕']]),
+  K('k16', 3, 'On the farm', '#18794E', 'The cow says “moo”.', [['cow', 'sigir', '🐄'], ['sheep', 'qo‘y', '🐑'], ['chicken', 'tovuq', '🐔'], ['goat', 'echki', '🐐'], ['duck', 'o‘rdak', '🦆'], ['donkey', 'eshak', '🫏']]),
+  K('k17', 3, 'Seasons', '#E0A800', 'In winter it’s cold. I like summer.', [['spring', 'bahor', '🌸'], ['summer', 'yoz', '🏖️'], ['autumn', 'kuz', '🍂'], ['winter', 'qish', '⛄'], ['sun', 'quyosh', '☀️'], ['moon', 'oy', '🌙']]),
+  K('k18', 3, 'Feelings', '#F25C54', 'I’m happy today!', [['happy', 'xursand', '😀'], ['sad', 'xafa', '😢'], ['angry', 'jahldor', '😠'], ['tired', 'charchagan', '😴'], ['scared', 'qo‘rqqan', '😨'], ['surprised', 'hayron', '😲']]),
+  // 4-sinf
+  K('k19', 4, 'Jobs', '#8B5CF6', 'My dad is a doctor. He works in a hospital.', [['doctor', 'shifokor', '🧑‍⚕️'], ['farmer', 'fermer', '🧑‍🌾'], ['cook', 'oshpaz', '🧑‍🍳'], ['pilot', 'uchuvchi', '🧑‍✈️'], ['police officer', 'politsiyachi', '👮'], ['firefighter', 'o‘t o‘chiruvchi', '🧑‍🚒']]),
+  K('k20', 4, 'In town', '#3AA7B8', 'Where is the park? It’s next to the school.', [['school', 'maktab', '🏫'], ['hospital', 'kasalxona', '🏥'], ['shop', 'do‘kon', '🏪'], ['park', 'bog‘', '🏞️'], ['bank', 'bank', '🏦'], ['library', 'kutubxona', '📚']]),
+  K('k21', 4, 'Sports', '#18794E', 'I can swim, but I can’t play tennis.', [['football', 'futbol', '⚽'], ['basketball', 'basketbol', '🏀'], ['tennis', 'tennis', '🎾'], ['swimming', 'suzish', '🏊'], ['running', 'yugurish', '🏃'], ['boxing', 'boks', '🥊']]),
+  K('k22', 4, 'Vegetables', '#FF7A3D', 'There are some carrots. There aren’t any onions.', [['carrot', 'sabzi', '🥕'], ['potato', 'kartoshka', '🥔'], ['tomato', 'pomidor', '🍅'], ['onion', 'piyoz', '🧅'], ['cucumber', 'bodring', '🥒'], ['corn', 'makkajo‘xori', '🌽']]),
+  K('k23', 4, 'Wild animals', '#E0A800', 'Elephants are bigger than lions.', [['lion', 'sher', '🦁'], ['tiger', 'yo‘lbars', '🐯'], ['elephant', 'fil', '🐘'], ['monkey', 'maymun', '🐒'], ['bear', 'ayiq', '🐻'], ['giraffe', 'jirafa', '🦒']]),
+  K('k24', 4, 'Hobbies', '#F25C54', 'I like drawing. She likes singing.', [['reading', 'kitob o‘qish', '📖'], ['drawing', 'rasm chizish', '🎨'], ['singing', 'qo‘shiq aytish', '🎤'], ['dancing', 'raqs', '💃'], ['cooking', 'ovqat pishirish', '🍳'], ['gaming', 'o‘yin o‘ynash', '🎮']]),
 ]
 
 // ── 5–7-sinf ──
@@ -50,6 +71,39 @@ export const BOOKS = {
     { title: 'Clothes and fashion', topic: 'Comparatives', words: w([['boots', 'etik'], ['dress', 'ko‘ylak (ayollar)'], ['jacket', 'kurtka'], ['jeans', 'jinsi shim'], ['scarf', 'sharf'], ['sweater', 'sviter'], ['trainers', 'krossovka'], ['T-shirt', 'futbolka']]) },
     { title: 'Buying things', topic: 'Countable / uncountable', words: w([['bargain', 'arzon xarid'], ['cash', 'naqd pul'], ['change', 'qaytim'], ['discount', 'chegirma'], ['price', 'narx'], ['receipt', 'chek'], ['sale', 'sotuv / aksiya'], ['customer', 'xaridor']]) },
   ] },
+  // ── 8–11-sinf: ZIS dasturi (mavzular maktab o'quv rejasiga yaqin, so'zlar platforma tomonidan tanlangan) ──
+  8: { book: 'ZIS English 8', units: [
+    { title: 'Friendship', topic: 'Present Perfect', words: w([['loyal', 'sadoqatli'], ['trust', 'ishonch'], ['argue', 'bahslashmoq'], ['support', 'qo‘llab-quvvatlamoq'], ['apologise', 'kechirim so‘ramoq'], ['get on well', 'yaxshi chiqishmoq'], ['rely on', 'tayanmoq'], ['share', 'baham ko‘rmoq']]) },
+    { title: 'Healthy lifestyle', topic: 'Modal verbs', words: w([['diet', 'parhez / ovqatlanish tartibi'], ['exercise', 'jismoniy mashq'], ['habit', 'odat'], ['vitamins', 'vitaminlar'], ['stress', 'stress'], ['junk food', 'zararli ovqat'], ['fit', 'baquvvat'], ['balanced', 'muvozanatli']]) },
+    { title: 'Great inventions', topic: 'Passive', words: w([['invention', 'ixtiro'], ['inventor', 'ixtirochi'], ['device', 'qurilma'], ['discover', 'kashf qilmoq'], ['wheel', 'g‘ildirak'], ['printing press', 'bosmaxona'], ['telescope', 'teleskop'], ['patent', 'patent']]) },
+    { title: 'Travel and tourism', topic: 'Future forms', words: w([['destination', 'borish manzili'], ['sightseeing', 'diqqatga sazovor joylarni ko‘rish'], ['accommodation', 'turar joy'], ['book', 'band qilmoq'], ['abroad', 'chet elda'], ['souvenir', 'esdalik sovg‘a'], ['currency', 'valyuta'], ['itinerary', 'sayohat rejasi']]) },
+    { title: 'The Great Silk Road', topic: 'Past Continuous', words: w([['caravan', 'karvon'], ['merchant', 'savdogar'], ['trade', 'savdo'], ['silk', 'ipak'], ['spices', 'ziravorlar'], ['route', 'yo‘nalish'], ['ancient city', 'qadimiy shahar'], ['heritage', 'meros']]) },
+    { title: 'Media and news', topic: 'Articles', words: w([['headline', 'sarlavha'], ['article', 'maqola'], ['channel', 'kanal'], ['advertisement', 'reklama'], ['audience', 'tomoshabinlar'], ['broadcast', 'efirga uzatmoq'], ['reporter', 'muxbir'], ['podcast', 'podkast']]) },
+  ] },
+  9: { book: 'ZIS English 9', units: [
+    { title: 'Education', topic: 'Conditionals', words: w([['subject', 'fan'], ['exam', 'imtihon'], ['mark', 'baho'], ['graduate', 'bitirmoq'], ['scholarship', 'grant / stipendiya'], ['lecture', 'ma’ruza'], ['knowledge', 'bilim'], ['revise', 'takrorlamoq']]) },
+    { title: 'Our planet', topic: 'Passive', words: w([['pollution', 'ifloslanish'], ['recycle', 'qayta ishlamoq'], ['climate change', 'iqlim o‘zgarishi'], ['endangered', 'yo‘qolib ketish xavfidagi'], ['drought', 'qurg‘oqchilik'], ['waste', 'chiqindi'], ['renewable', 'qayta tiklanadigan'], ['protect', 'himoya qilmoq']]) },
+    { title: 'Careers', topic: 'Gerund / Infinitive', words: w([['career', 'kasb yo‘li'], ['salary', 'maosh'], ['employer', 'ish beruvchi'], ['interview', 'suhbat (ishga)'], ['skill', 'ko‘nikma'], ['experience', 'tajriba'], ['apply', 'ariza bermoq'], ['colleague', 'hamkasb']]) },
+    { title: 'Technology', topic: 'Relative clauses', words: w([['software', 'dasturiy ta’minot'], ['app', 'ilova'], ['download', 'yuklab olmoq'], ['password', 'parol'], ['artificial intelligence', 'sun’iy intellekt'], ['data', 'ma’lumotlar'], ['screen', 'ekran'], ['update', 'yangilamoq']]) },
+    { title: 'Sport and competition', topic: 'Prepositions', words: w([['athlete', 'sportchi'], ['champion', 'chempion'], ['coach', 'murabbiy'], ['tournament', 'turnir'], ['medal', 'medal'], ['referee', 'hakam'], ['score', 'gol urmoq / hisob'], ['opponent', 'raqib']]) },
+    { title: 'Culture and traditions', topic: 'Used to', words: w([['tradition', 'an’ana'], ['custom', 'urf-odat'], ['celebrate', 'nishonlamoq'], ['wedding', 'to‘y'], ['hospitality', 'mehmondo‘stlik'], ['generation', 'avlod'], ['national dress', 'milliy kiyim'], ['craft', 'hunarmandchilik']]) },
+  ] },
+  10: { book: 'ZIS English 10', units: [
+    { title: 'Global issues', topic: 'Conditionals', words: w([['poverty', 'qashshoqlik'], ['hunger', 'ochlik'], ['unemployment', 'ishsizlik'], ['charity', 'xayriya'], ['volunteer', 'ko‘ngilli'], ['inequality', 'tengsizlik'], ['solution', 'yechim'], ['crisis', 'inqiroz']]) },
+    { title: 'Science and discovery', topic: 'Passive', words: w([['experiment', 'tajriba'], ['research', 'tadqiqot'], ['laboratory', 'laboratoriya'], ['theory', 'nazariya'], ['evidence', 'dalil'], ['scientist', 'olim'], ['hypothesis', 'gipoteza'], ['breakthrough', 'katta kashfiyot']]) },
+    { title: 'Health and medicine', topic: 'Modal verbs', words: w([['symptom', 'kasallik belgisi'], ['treatment', 'davolash'], ['prescription', 'retsept'], ['vaccine', 'vaksina'], ['disease', 'kasallik'], ['recover', 'tuzalmoq'], ['surgeon', 'jarroh'], ['prevention', 'oldini olish']]) },
+    { title: 'Money and economy', topic: 'Reported speech', words: w([['income', 'daromad'], ['expense', 'xarajat'], ['loan', 'kredit / qarz'], ['invest', 'sarmoya kiritmoq'], ['profit', 'foyda'], ['tax', 'soliq'], ['budget', 'byudjet'], ['savings', 'jamg‘arma']]) },
+    { title: 'City life', topic: 'Relative clauses', words: w([['urban', 'shaharga oid'], ['rural', 'qishloqqa oid'], ['population', 'aholi'], ['traffic jam', 'tirbandlik'], ['infrastructure', 'infratuzilma'], ['suburb', 'shahar chekkasi'], ['skyscraper', 'osmono‘par bino'], ['public transport', 'jamoat transporti']]) },
+    { title: 'Art and literature', topic: 'Linking words', words: w([['novel', 'roman'], ['poet', 'shoir'], ['masterpiece', 'durdona asar'], ['exhibition', 'ko‘rgazma'], ['character', 'qahramon (asarda)'], ['plot', 'syujet'], ['author', 'muallif'], ['critic', 'tanqidchi']]) },
+  ] },
+  11: { book: 'ZIS English 11', units: [
+    { title: 'University and the future', topic: 'Future forms', words: w([['degree', 'ilmiy daraja / diplom'], ['faculty', 'fakultet'], ['entrance exam', 'kirish imtihoni'], ['tuition fee', 'o‘qish to‘lovi'], ['major', 'mutaxassislik'], ['campus', 'kampus'], ['deadline', 'oxirgi muddat'], ['ambition', 'maqsad-intilish']]) },
+    { title: 'Globalisation', topic: 'Linking words', words: w([['globalisation', 'globallashuv'], ['multinational', 'transmilliy'], ['influence', 'ta’sir'], ['migration', 'migratsiya'], ['cultural identity', 'madaniy o‘zlik'], ['export', 'eksport'], ['import', 'import'], ['interdependence', 'o‘zaro bog‘liqlik']]) },
+    { title: 'Media literacy', topic: 'Reported speech', words: w([['fake news', 'soxta yangilik'], ['source', 'manba'], ['bias', 'xolis emaslik'], ['reliable', 'ishonchli'], ['fact-check', 'faktni tekshirmoq'], ['misleading', 'chalg‘ituvchi'], ['privacy', 'shaxsiy daxlsizlik'], ['influencer', 'influenser']]) },
+    { title: 'Work and society', topic: 'Gerund / Infinitive', words: w([['remote work', 'masofaviy ish'], ['work-life balance', 'ish va hayot muvozanati'], ['promotion', 'lavozim ko‘tarilishi'], ['entrepreneur', 'tadbirkor'], ['startup', 'startap'], ['productivity', 'samaradorlik'], ['teamwork', 'jamoaviy ish'], ['leadership', 'yetakchilik']]) },
+    { title: 'Energy and environment', topic: 'Conditionals', words: w([['sustainable', 'barqaror'], ['carbon footprint', 'uglerod izi'], ['fossil fuels', 'qazilma yoqilg‘i'], ['emissions', 'zararli chiqindilar'], ['solar panel', 'quyosh paneli'], ['conservation', 'muhofaza qilish'], ['biodiversity', 'biologik xilma-xillik'], ['deforestation', 'o‘rmonlarni kesish']]) },
+    { title: 'Academic English', topic: 'Vocabulary', words: w([['analyse', 'tahlil qilmoq'], ['significant', 'muhim'], ['approach', 'yondashuv'], ['consequence', 'oqibat'], ['illustrate', 'misol bilan ko‘rsatmoq'], ['indicate', 'ko‘rsatmoq / dalolat bermoq'], ['assume', 'taxmin qilmoq'], ['whereas', 'holbuki']]) },
+  ] },
 }
 
 // ── Grammatika savollari (duel va darslar uchun) ──
@@ -84,6 +138,21 @@ export const GRAMMAR = {
     q('Linking words', '___ it was raining, we went out.', ['Because', 'Although', 'So', 'Despite'], 1, 'Qarama-qarshilik: although + gap.'),
     q('Vocabulary', 'The government should ___ more money in education.', ['spend', 'invest', 'pay', 'give'], 1, 'invest in — sarmoya kiritmoq (akademik uslub).'),
     q('Vocabulary', 'Pollution has a negative ___ on health.', ['affect', 'effect', 'reason', 'result'], 1, 'Ot: effect; fe’l: affect.'),
+    q('Articles', '___ Amu Darya is a long river.', ['A', 'An', 'The', '—'], 2, 'Daryo nomlari oldidan: the.'),
+    q('Modal verbs', 'You ___ wear a seatbelt. It’s the law.', ['must', 'might', 'could', 'would'], 0, 'Qonun / majburiyat: must.'),
+    q('Modal verbs', 'Her car is outside, so she ___ be at home.', ['must', 'can’t', 'mustn’t', 'needn’t'], 0, 'Mantiqiy xulosa (ishonch bilan): must be.'),
+    q('Modal verbs', 'You ___ eat so much sugar. It’s bad for you.', ['shouldn’t', 'mustn’t to', 'don’t should', 'needn’t to'], 0, 'Maslahat: should / shouldn’t + V.'),
+    q('Gerund / Infinitive', 'I really enjoy ___ detective stories.', ['read', 'to read', 'reading', 'reads'], 2, 'enjoy + V-ing.'),
+    q('Gerund / Infinitive', 'She decided ___ medicine at university.', ['study', 'studying', 'to study', 'studied'], 2, 'decide + to V.'),
+    q('Gerund / Infinitive', 'He is very good at ___.', ['swim', 'swimming', 'to swim', 'swims'], 1, 'Predlogdan keyin V-ing.'),
+    q('Relative clauses', 'The man ___ lives next door is a doctor.', ['which', 'who', 'whose', 'where'], 1, 'Odam haqida: who.'),
+    q('Relative clauses', 'This is the town ___ I was born.', ['which', 'where', 'who', 'when'], 1, 'Joy haqida: where.'),
+    q('Relative clauses', 'The girl ___ phone was stolen called the police.', ['who', 'whose', 'which', 'that'], 1, 'Egalik: whose.'),
+    q('Future forms', 'Look at those clouds! It ___ rain.', ['is going to', 'will', 'rains', 'is raining'], 0, 'Ko‘rinib turgan dalil asosida bashorat: going to.'),
+    q('Future forms', 'I think robots ___ do most jobs in the future.', ['will', 'are going', 'do', 'are doing'], 0, 'Fikr / taxmin: will.'),
+    q('Future forms', 'The train ___ at 7:30 tomorrow morning.', ['leaves', 'will leaving', 'is leave', 'leave'], 0, 'Jadval bo‘yicha kelajak: Present Simple.'),
+    q('Used to', 'When I was a child, I ___ play in the street every day.', ['used to', 'use to', 'was used to', 'am used to'], 0, 'O‘tmishdagi odat: used to + V.'),
+    q('Used to', 'Did you ___ live in Bukhara?', ['used to', 'use to', 'using to', 'uses to'], 1, 'Did bilan: use to (d siz).'),
   ],
 }
 

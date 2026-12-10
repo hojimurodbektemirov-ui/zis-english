@@ -8,13 +8,18 @@ import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
 import Koko from '../components/Koko.jsx'
 
 export default function Lesson() {
-  const { kind, id } = useParams()
+  const { kind, id, grade: gradeParam } = useParams()
   const [sp] = useSearchParams()
   const hwId = sp.get('hw')
   const { user, award } = useApp()
   const nav = useNavigate()
-  const kid = E.bandOf(user.grade) === 'kids'
-  const lesson = useMemo(() => buildLesson(kind, id, user.grade), [kind, id, user.grade])
+  // Ochiq dars (/class/:grade/...) — login shart emas; XP faqat kirgan o'quvchiga yoziladi
+  const open = !!gradeParam
+  const grade = open ? +gradeParam : user.grade
+  const back = open ? `/class/${grade}` : '/app/learn'
+  const isStudent = user?.role === 'student'
+  const kid = E.bandOf(grade) === 'kids'
+  const lesson = useMemo(() => buildLesson(kind, id, grade), [kind, id, grade])
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState(null)
   const [checked, setChecked] = useState(false)
@@ -26,7 +31,7 @@ export default function Lesson() {
 
   const q = lesson?.questions[i]
   useEffect(() => { if (q?.say && q.kind === 'listen') setTimeout(() => speak(q.say), 250) }, [i]) // eslint-disable-line
-  if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to="/app/learn">Darslarga qaytish</Link></div>
+  if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to={back}>Darslarga qaytish</Link></div>
   const total = lesson.questions.length
 
   const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : picked === q.answer
@@ -34,12 +39,13 @@ export default function Lesson() {
     const ok = isRight()
     setChecked(true)
     if (ok) setScore((s) => s + 1)
-    if (q.key) api.reviewWord(q.key, ok)
+    if (q.key && isStudent) api.reviewWord(q.key, ok)
     if (q.say && ok) speak(q.say)
   }
   async function next() {
     if (i + 1 < total) { setI(i + 1); setPicked(null); setChecked(false); setText(''); setMatchState({ sel: null, done: [], wrong: null, mistakes: 0 }); return }
     const acc = Math.round((score / total) * 100) / 100
+    if (!isStudent) { setResult({ ok: false, guest: true, acc }); return }
     const r = await award({ activity: 'lesson', accuracy: acc, ref: lesson.ref, topic: lesson.topic })
     if (hwId) await api.submitHomework(hwId, Math.round(acc * 100))
     setResult({ ...r, acc })
@@ -52,11 +58,13 @@ export default function Lesson() {
         {kid ? <Koko size={150} mood={pct >= 60 ? 'wow' : 'sad'} className="pop" /> : <span className="w-20 h-20 rounded-full bg-lime grid place-items-center pop"><Icon name="check" size={40} /></span>}
         <h1 className="text-4xl font-bold">{pct === 100 ? 'Mukammal!' : pct >= 60 ? 'Barakalla!' : 'Yaxshi urinish!'}</h1>
         <p className="text-muted text-lg">{score} / {total} to‘g‘ri · {pct}% · {Math.round((Date.now() - startedAt.current) / 1000)} soniya</p>
-        {result.ok ? <p className="font-display text-3xl font-bold">+{result.xp} XP · +{result.coins} tanga</p> : <p className="text-muted">{result.reason}</p>}
+        {result.guest
+          ? <p className="text-muted max-w-md">Bu ochiq dars — natija saqlanmaydi. XP, tanga va reyting uchun <Link to="/login" className="text-indigo font-semibold">o‘quvchi hisobi bilan kiring</Link>.</p>
+          : result.ok ? <p className="font-display text-3xl font-bold">+{result.xp} XP · +{result.coins} tanga</p> : <p className="text-muted">{result.reason}</p>}
         {hwId && <p className="chip bg-green-100 text-green-800">Uy vazifasi topshirildi</p>}
         <div className="flex flex-wrap gap-3 justify-center mt-2">
           <button className="btn-ghost" onClick={() => window.location.reload()}>Qayta ishlash</button>
-          <button className="btn-dark" onClick={() => nav('/app/learn')}>Keyingi dars</button>
+          <button className="btn-dark" onClick={() => nav(back)}>Keyingi dars</button>
         </div>
       </div>
     )
@@ -68,7 +76,7 @@ export default function Lesson() {
   return (
     <div className={`flex flex-col gap-6 max-w-[760px] mx-auto ${kid ? 'font-kid' : ''}`}>
       <div className="flex items-center gap-4">
-        <Link to="/app/learn" aria-label="Darsdan chiqish" className="w-11 h-11 rounded-full grid place-items-center hover:bg-white"><Icon name="x" /></Link>
+        <Link to={back} aria-label="Darsdan chiqish" className="w-11 h-11 rounded-full grid place-items-center hover:bg-white"><Icon name="x" /></Link>
         <div className="flex-1"><Bar pct={(i / total) * 100} color={kid ? '#18794E' : '#4338CA'} h={14} /></div>
         <span className="font-semibold text-muted">{i + 1}/{total}</span>
       </div>
