@@ -131,6 +131,15 @@ const demo = {
   // IELTS / CEFR natijalari (Supabase rejimida — exam_results jadvali)
   async examResults(exam) { const db = load(); const id = localStorage.getItem(SESSION); return (db.examResults || []).filter((r) => r.userId === id && (!exam || r.exam === exam)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50) },
   async saveExamResult(r) { const db = load(); db.examResults = db.examResults || []; const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), details: {}, ...r }; db.examResults.push(row); save(db); return row },
+  // Shaxsiy lug'at: o'qish paytida belgilangan so'zlar
+  async myWords() { const db = load(); return ((db.myWords || {})[localStorage.getItem(SESSION)] || []) },
+  async addMyWords(list) {
+    const db = load(); const id = localStorage.getItem(SESSION); if (!id) throw new Error('Lug‘atga yozish uchun hisobga kiring')
+    db.myWords = db.myWords || {}; const mine = db.myWords[id] = db.myWords[id] || []
+    for (const w of list) { const en = w.en.trim().toLowerCase(); if (en && !mine.some((x) => x.en === en)) mine.push({ en, uz: w.uz || '', def: w.def || '', at: new Date().toISOString() }) }
+    save(db); return mine
+  },
+  async removeMyWord(en) { const db = load(); const id = localStorage.getItem(SESSION); db.myWords = db.myWords || {}; db.myWords[id] = (db.myWords?.[id] || []).filter((x) => x.en !== en); save(db) },
   async aiReview(kind, payload) {
     const result = kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
     const db = load(); db.aiReviews.push({ id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), kind, input: payload.text, result, at: new Date().toISOString() }); save(db)
@@ -139,7 +148,7 @@ const demo = {
 }
 
 // ───────────────────────── Supabase ─────────────────────────
-const sb = MODE === 'supabase' ? createClient(URL_, KEY_) : null
+export const sb = MODE === 'supabase' ? createClient(URL_, KEY_) : null
 const camel = (o) => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()), v]))
 const must = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 async function uid() { const { data } = await sb.auth.getUser(); return data.user?.id }
@@ -238,6 +247,13 @@ const live = {
     const row = must(await sb.from('exam_results').insert({ exam, section, label, score, max_score: maxScore, band, level, details }).select().single())
     return { ...camel(row), at: row.created_at }
   },
+  async myWords() { const id = await uid(); if (!id) return []; return must(await sb.from('user_words').select('en, uz, def, created_at').eq('user_id', id).order('created_at', { ascending: false })).map((r) => ({ ...r, at: r.created_at })) },
+  async addMyWords(list) {
+    const id = await uid(); if (!id) throw new Error('Lug‘atga yozish uchun hisobga kiring')
+    const rows = list.map((w) => ({ user_id: id, en: w.en.trim().toLowerCase(), uz: w.uz || '', def: w.def || '' })).filter((r) => r.en)
+    must(await sb.from('user_words').upsert(rows, { onConflict: 'user_id,en', ignoreDuplicates: true }))
+  },
+  async removeMyWord(en) { must(await sb.from('user_words').delete().eq('user_id', await uid()).eq('en', en)) },
   async aiReview(kind, payload) {
     const { data, error } = await sb.functions.invoke('ai-review', { body: { kind, ...payload } })
     if (error || !data || data.error) {

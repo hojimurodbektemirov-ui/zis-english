@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/ui.jsx'
-import { Tabs, QuizBlock, isRight } from '../components/ExamKit.jsx'
+import { Tabs, QuizBlock, isRight, ExamSetup, useCountdown, useStrictExam, TimerBadge, StrictBadge, ConfirmButton, ViolationNote } from '../components/ExamKit.jsx'
+import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
 import { READING_TEST, LISTENING_TEST } from '../data/ieltsTest1.js'
 import { rawToBand } from '../data/exams.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
@@ -43,75 +44,74 @@ function Result({ raw, band, skill }) {
 }
 
 function FullReading({ save }) {
-  const LIMIT = 60 * 60
+  const [minutes, setMinutes] = useState(60)
+  const [strict, setStrict] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [done, setDone] = useState(null)
+  const [why, setWhy] = useState('')
   const [part, setPart] = useState(0)
   const [answers, onChange] = useAnswers(READING_TEST)
-  const [started, setStarted] = useState(null)
-  const [left, setLeft] = useState(LIMIT)
-  const [done, setDone] = useState(null)
+  const t0 = useRef(0)
   const st = starts(READING_TEST)
-  const finishRef = useRef(null)
 
-  function finish(auto = false) {
+  function finish(auto = '') {
     if (done) return
-    const filled = countFilled(answers)
-    if (!auto && filled < 40 && !confirm(`${40 - filled} ta savol javobsiz. Testni yakunlaysizmi?`)) return
     const raw = countRight(READING_TEST, answers), band = rawToBand(raw, 'reading')
-    setDone({ raw, band })
-    save({ section: 'reading', label: 'Mock Reading — Practice Test 1', score: raw, maxScore: 40, band, details: { test: 1, answers, seconds: LIMIT - left, auto } })
+    setDone({ raw, band }); setWhy(auto && auto !== 'time' ? auto : '')
+    save({ section: 'reading', label: 'Mock Reading — Practice Test 1' + (strict ? ' (qat’iy)' : ''), score: raw, maxScore: 40, band,
+      details: { test: 1, answers, seconds: Math.round((Date.now() - t0.current) / 1000), deadline: minutes || null, strict, auto: auto || null } })
   }
-  finishRef.current = finish
-  useEffect(() => {
-    if (!started || done) return
-    const t = setInterval(() => {
-      const l = LIMIT - Math.round((Date.now() - started) / 1000)
-      setLeft(Math.max(0, l))
-      if (l <= 0) { clearInterval(t); finishRef.current(true) }
-    }, 1000)
-    return () => clearInterval(t)
-  }, [started, done]) // eslint-disable-line
+  const left = useCountdown(minutes * 60, started && !done, () => finish('time'))
+  useStrictExam(strict && started && !done, (w) => finish(w))
 
   if (!started) return (
-    <div className="card p-8 flex flex-col gap-4 max-w-2xl">
-      <h3 className="text-2xl font-bold">Reading · 3 matn · 40 savol · 60 daqiqa</h3>
+    <ExamSetup title="Reading · 3 matn · 40 savol" minutes={minutes} setMinutes={setMinutes} choices={[20, 40, 60, 80]} strict={strict} setStrict={setStrict}
+      onStart={() => { t0.current = Date.now(); setStarted(true) }} startLabel="Testni boshlash">
       <ul className="list-disc pl-5 text-[15px] text-muted flex flex-col gap-1">
-        <li>Matnlar orasida erkin o‘tishingiz mumkin. Vaqt tugasa, test avtomatik yakunlanadi.</li>
+        <li>Haqiqiy imtihonda 60 daqiqa beriladi. Deadline’ni o‘chirib, vaqtsiz mashq ham qilishingiz mumkin.</li>
+        <li>Notanish so‘zni bosing — tarjimasi chiqadi va so‘z qizil bilan belgilanadi. Test oxirida ularni lug‘atingizga yozib olasiz.</li>
         <li>Bo‘sh joyga so‘zni matndagidek yozing (katta-kichik harf ahamiyatsiz).</li>
-        <li>Har bir matnga ~20 daqiqa ajrating.</li>
       </ul>
-      <button className="btn-dark self-start" onClick={() => setStarted(Date.now())}><Icon name="clock" />Testni boshlash</button>
-    </div>
+    </ExamSetup>
   )
 
   const P = READING_TEST[part]
+  const filled = countFilled(answers)
   return (
-    <div className="flex flex-col gap-4">
-      {done && <Result raw={done.raw} band={done.band} skill="Reading" />}
-      <div className="flex flex-wrap items-center gap-3 sticky top-[68px] z-20 bg-paper py-2">
-        <Tabs tabs={READING_TEST.map((p, k) => [k, `Passage ${k + 1}`])} value={part} onChange={setPart} />
-        <span className="text-sm text-muted">Javob berildi: {countFilled(answers)}/40</span>
-        <div className="flex-1" />
-        {!done && <span className={`font-display text-2xl font-bold ${left < 300 ? 'text-red-700' : ''}`} aria-live="off">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>}
-        {!done && <button className="btn-dark" onClick={() => finish(false)}>Yakunlash</button>}
-      </div>
-      <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <article className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[130px] lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto">
-          <p className="eyebrow mb-1">Reading Passage {part + 1}</p>
-          <h3 className="text-3xl font-bold mb-4">{P.title}</h3>
-          {P.paragraphs.map(([k, t]) => <p key={k} className="leading-relaxed mb-4"><strong className="mr-2 text-teal">{k}</strong>{t}</p>)}
-        </article>
-        <div className="lg:w-[480px] w-full flex flex-col gap-3">
-          <p className="font-semibold">{P.intro}</p>
-          <p className="text-[13px] text-muted">TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q</p>
-          <QuizBlock questions={P.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
-          {part < 2 && <button className="btn-ghost self-end" onClick={() => { setPart(part + 1); window.scrollTo(0, 0) }}>Keyingi matn <Icon name="arrow" size={18} /></button>}
+    <LookupProvider reveal={!strict || !!done}>
+      <div className="flex flex-col gap-4">
+        {done && <><ViolationNote why={why} /><Result raw={done.raw} band={done.band} skill="Reading" /><MarkedWords /></>}
+        <div className="flex flex-wrap items-center gap-3 sticky top-[68px] z-20 bg-paper py-2">
+          <Tabs tabs={READING_TEST.map((p, k) => [k, `Passage ${k + 1}`])} value={part} onChange={setPart} />
+          <span className="text-sm text-muted">Javob berildi: {filled}/40</span>
+          {strict && !done && <StrictBadge />}
+          <div className="flex-1" />
+          {!done && minutes > 0 && <TimerBadge left={left} total={minutes * 60} />}
+          {!done && <ConfirmButton onConfirm={() => finish('')} confirmText={filled < 40 ? `${40 - filled} ta javobsiz. Yakunlash?` : 'Yakunlash — yana bosing'}>Yakunlash</ConfirmButton>}
+        </div>
+        <div className="flex flex-col lg:flex-row gap-5 items-start">
+          <article className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[130px] lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto">
+            <p className="eyebrow mb-1">Reading Passage {part + 1}{!done ? (strict ? ' · notanish so‘zni bosib belgilang' : ' · notanish so‘zni bosing') : ''}</p>
+            <h3 className="text-3xl font-bold mb-4">{P.title}</h3>
+            {P.paragraphs.map(([k, t]) => <p key={k} className="leading-relaxed mb-4"><strong className="mr-2 text-teal">{k}</strong><LookupText text={t} /></p>)}
+          </article>
+          <div className="lg:w-[480px] w-full flex flex-col gap-3">
+            <p className="font-semibold">{P.intro}</p>
+            <p className="text-[13px] text-muted">TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q</p>
+            <QuizBlock questions={P.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
+            {part < 2 && <button className="btn-ghost self-end" onClick={() => { setPart(part + 1); window.scrollTo(0, 0) }}>Keyingi matn <Icon name="arrow" size={18} /></button>}
+          </div>
         </div>
       </div>
-    </div>
+    </LookupProvider>
   )
 }
 
 function FullListening({ save }) {
+  const [minutes, setMinutes] = useState(0)
+  const [strict, setStrict] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [why, setWhy] = useState('')
   const [part, setPart] = useState(0)
   const [answers, onChange] = useAnswers(LISTENING_TEST)
   const [playing, setPlaying] = useState(null)
@@ -125,23 +125,35 @@ function FullListening({ save }) {
     setPlaying(k); setPlays((p) => p.map((n, j) => (j === k ? n + 1 : n)))
     speakDialog(LISTENING_TEST[k].script, { onEnd: () => setPlaying(null) })
   }
-  function finish() {
-    const filled = countFilled(answers)
-    if (filled < 40 && !confirm(`${40 - filled} ta savol javobsiz. Testni yakunlaysizmi?`)) return
+  function finish(auto = '') {
+    if (done) return
     stopSpeaking(); setPlaying(null)
     const raw = countRight(LISTENING_TEST, answers), band = rawToBand(raw, 'listening')
-    setDone({ raw, band })
-    save({ section: 'listening', label: 'Mock Listening — Practice Test 1', score: raw, maxScore: 40, band, details: { test: 1, answers, plays } })
+    setDone({ raw, band }); setWhy(auto && auto !== 'time' ? auto : '')
+    save({ section: 'listening', label: 'Mock Listening — Practice Test 1' + (strict ? ' (qat’iy)' : ''), score: raw, maxScore: 40, band, details: { test: 1, answers, plays, deadline: minutes || null, strict, auto: auto || null } })
   }
+  const left = useCountdown(minutes * 60, started && !done, () => finish('time'))
+  useStrictExam(strict && started && !done, (w) => finish(w))
+  if (!started) return (
+    <ExamSetup title="Listening · 4 qism · 40 savol" minutes={minutes} setMinutes={setMinutes} choices={[30, 40, 60]} strict={strict} setStrict={setStrict} onStart={() => setStarted(true)} startLabel="Testni boshlash">
+      <ul className="list-disc pl-5 text-[15px] text-muted flex flex-col gap-1">
+        <li>Haqiqiy imtihonda audio bir marta eshittiriladi, javoblar uchun ~30 daqiqa + 10 daqiqa ko‘chirish vaqti.</li>
+        <li>Har bir qismda avval savollarni o‘qing, keyin audioni yoqing.</li>
+      </ul>
+    </ExamSetup>
+  )
+  const filled = countFilled(answers)
   const S = LISTENING_TEST[part]
   return (
     <div className="flex flex-col gap-4">
-      {done && <Result raw={done.raw} band={done.band} skill="Listening" />}
-      <div className="flex flex-wrap items-center gap-3">
+      {done && <><ViolationNote why={why} /><Result raw={done.raw} band={done.band} skill="Listening" /></>}
+      <div className="flex flex-wrap items-center gap-3 sticky top-[68px] z-20 bg-paper py-2">
         <Tabs tabs={LISTENING_TEST.map((s, k) => [k, `Part ${k + 1}`])} value={part} onChange={(k) => { stopSpeaking(); setPlaying(null); setPart(k) }} />
-        <span className="text-sm text-muted">Javob berildi: {countFilled(answers)}/40</span>
+        <span className="text-sm text-muted">Javob berildi: {filled}/40</span>
+        {strict && !done && <StrictBadge />}
         <div className="flex-1" />
-        {!done && <button className="btn-dark" onClick={finish}>Yakunlash</button>}
+        {!done && minutes > 0 && <TimerBadge left={left} total={minutes * 60} />}
+        {!done && <ConfirmButton onConfirm={() => finish('')} confirmText={filled < 40 ? `${40 - filled} ta javobsiz. Yakunlash?` : 'Yakunlash — yana bosing'}>Yakunlash</ConfirmButton>}
       </div>
       <div className="card p-6 flex flex-wrap items-center gap-5">
         <button onClick={() => play(part)} disabled={!ttsSupported()} className="w-20 h-20 rounded-full bg-teal text-white grid place-items-center shadow-chunk disabled:opacity-40" aria-label={playing === part ? 'To‘xtatish' : 'Audioni eshitish'}>

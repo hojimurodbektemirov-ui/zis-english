@@ -5,14 +5,19 @@ import * as E from '../lib/engine.js'
 import { allWordsFor, wordKey } from '../lib/quiz.js'
 import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
 
+const MY_UNIT = 'Mening so‘zlarim (o‘qishdan)'
+
 // Lug'at: kartochkalar + Smart Review (xato qilingan so'zlar ertasi kuni qaytadi). 10 ta so'z = 1 lug'at mashqi.
 export default function Words() {
   const { user, award } = useApp()
-  const all = useMemo(() => allWordsFor(user.grade), [user.grade])
+  const [mine, setMine] = useState([])
+  useEffect(() => { api.myWords().then(setMine).catch(() => {}) }, [])
+  const all = useMemo(() => [...allWordsFor(user.grade), ...mine.map((w) => ({ en: w.en, uz: w.uz || '—', example: w.def, unit: MY_UNIT }))], [user.grade, mine])
   const units = useMemo(() => [...new Set(all.map((w) => w.unit))], [all])
   const [reviews, setReviews] = useState({})
   const [mode, setMode] = useState('review')
   const [unit, setUnit] = useState(units[0])
+  useEffect(() => { if (!units.includes(unit)) setUnit(units[0]) }, [units.join('|')]) // eslint-disable-line
   const [deck, setDeck] = useState([])
   const [i, setI] = useState(0); const [flip, setFlip] = useState(false); const [marks, setMarks] = useState({}); const [finished, setFinished] = useState(null)
 
@@ -47,6 +52,7 @@ export default function Words() {
         <div className="flex gap-2 flex-wrap">
           <span className="chip bg-orange-50 text-flame h-9">Takrorlash: {due.length}</span>
           <span className="chip bg-green-50 text-green-800 h-9">Yodlangan: {learned}/{all.length}</span>
+          {mine.length > 0 && <button onClick={() => { setUnit(MY_UNIT); start('unit', MY_UNIT) }} className="chip bg-red-50 text-red-800 h-9">Mening so‘zlarim: {mine.length}</button>}
         </div>
       </div>
 

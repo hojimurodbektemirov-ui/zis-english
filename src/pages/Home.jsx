@@ -6,6 +6,7 @@ import * as E from '../lib/engine.js'
 import { kidsLessons, middleUnits, examTopics } from '../lib/quiz.js'
 import { Icon, Bar } from '../components/ui.jsx'
 import Koko from '../components/Koko.jsx'
+import Roadmap from '../components/Roadmap.jsx'
 
 export default function Home() {
   const { user, setUser, daily, toast } = useApp()
@@ -57,6 +58,8 @@ export default function Home() {
           <p className="text-sm opacity-85">{streakSafe ? 'Zanjir bugun saqlandi!' : `Zanjirni saqlash uchun yana ${Math.max(0, E.STREAK_MIN_XP - todayXp)} XP`}</p>
         </div>
       </section>
+
+      {!kid && <Roadmap user={user} />}
 
       <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
         <section className="card p-6 flex flex-col gap-4" aria-labelledby="streak-h">

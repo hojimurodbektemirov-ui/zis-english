@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { speak as voiceSpeak } from '../lib/voice.js'
 
 const P = {
@@ -30,6 +30,11 @@ const P = {
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   plus: 'M12 5v14M5 12h14',
+  sun: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+  door: 'M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01',
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 }
 export function Icon({ name, size = 20, stroke = 2, className = '', fill = 'none' }) {
@@ -102,3 +107,19 @@ export function Stat({ label, value, sub, tone }) {
 }
 
 export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
+
+// Rejim: oddiy · ko'zni asrash (sepiya, o'qish uchun) · qorong'i. Tanlov brauzerda saqlanadi.
+const THEMES = [['light', 'sun', 'Oddiy rejim'], ['sepia', 'eye', 'Ko‘zni asrash rejimi'], ['dark', 'moon', 'Qorong‘i rejim']]
+export function getTheme() { try { return localStorage.getItem('zis-theme') || 'light' } catch (e) { return 'light' } }
+export function applyTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('zis-theme', t) } catch (e) {} }
+export function ThemeToggle() {
+  const [t, setT] = useState(getTheme)
+  const i = Math.max(0, THEMES.findIndex(([k]) => k === t))
+  const next = THEMES[(i + 1) % THEMES.length]
+  function cycle() { applyTheme(next[0]); setT(next[0]) }
+  return (
+    <button onClick={cycle} title={`${THEMES[i][2]} — bosing: ${next[2]}`} aria-label={`${THEMES[i][2]}. ${next[2]}ga o‘tish`} className="w-10 h-10 rounded-xl grid place-items-center text-muted hover:text-ink hover:bg-paper shrink-0">
+      <Icon name={THEMES[i][1]} size={20} />
+    </button>
+  )
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
+import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
@@ -78,17 +79,21 @@ function Reading({ onDone }) {
   const [sec, setSec] = useState(0)
   useEffect(() => { const t = setInterval(() => setSec(Math.round((Date.now() - start) / 1000)), 1000); return () => clearInterval(t) }, [start])
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start">
-      <article className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
-        <p className="eyebrow mb-1">Reading passage · tavsiya: 20 daqiqa · {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</p>
-        <h2 className="text-3xl font-bold mb-4">{READING.title}</h2>
-        {READING.paragraphs.map(([k, p]) => <p key={k} className="leading-relaxed mb-4 text-[16px]"><strong className="mr-2 text-teal">{k}</strong>{p}</p>)}
-      </article>
-      <div className="lg:w-[460px] w-full flex flex-col gap-3">
-        <p className="text-sm text-muted">1–5: TRUE — matnga mos, FALSE — matnga zid, NOT GIVEN — matnda ma’lumot yo‘q.</p>
-        <QuizBlock questions={READING.questions} onDone={onDone} />
+    <LookupProvider>
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
+        <article className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
+          <p className="eyebrow mb-1">Reading passage · tavsiya: 20 daqiqa · {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</p>
+          <h2 className="text-3xl font-bold mb-1">{READING.title}</h2>
+          <p className="text-sm text-muted mb-4">Notanish so‘zni bosing — tarjimasi chiqadi va so‘z qizil bilan belgilanadi.</p>
+          {READING.paragraphs.map(([k, p]) => <p key={k} className="leading-relaxed mb-4 text-[16px]"><strong className="mr-2 text-teal">{k}</strong><LookupText text={p} /></p>)}
+        </article>
+        <div className="lg:w-[460px] w-full flex flex-col gap-3">
+          <p className="text-sm text-muted">1–5: TRUE — matnga mos, FALSE — matnga zid, NOT GIVEN — matnda ma’lumot yo‘q.</p>
+          <QuizBlock questions={READING.questions} onDone={onDone} />
+          <MarkedWords />
+        </div>
       </div>
-    </div>
+    </LookupProvider>
   )
 }
 
