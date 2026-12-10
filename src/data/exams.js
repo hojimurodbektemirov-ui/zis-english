@@ -29,21 +29,22 @@ export const READING = {
   ],
 }
 
-// Tinglash: brauzer ovozi (speechSynthesis) bilan o'qiladi. who: 'A' | 'B' — turli ohang
+// Tinglash: diktor yozuvi (bo'lmasa brauzer ovozi). 'M' — erkak, 'F' — ayol ovozi
 export const LISTENING = {
   title: 'Section 1 · Joining a library',
+  names: { M: 'Librarian', F: 'Laura' },
   script: [
-    ['A', 'Good morning, City Library. How can I help you?'],
-    ['B', 'Hi. I’d like to join the library, please.'],
-    ['A', 'Of course. Can I have your surname?'],
-    ['B', 'Yes, it’s Kimball. That’s K, I, M, B, A, L, L.'],
-    ['A', 'Thank you. And what’s your address?'],
-    ['B', 'Forty-two Riverside Road.'],
-    ['A', 'What kind of membership would you like? Standard membership is free. Premium membership costs twelve pounds a year, and you can also borrow DVDs and use the study rooms.'],
-    ['B', 'I’ll take premium, please. I need the study rooms for my exams.'],
-    ['A', 'Great. We’re open from nine until eight on weekdays, but on Saturdays we close at five.'],
-    ['B', 'And on Sundays?'],
-    ['A', 'I’m afraid we’re closed on Sundays. Members can borrow up to eight books at a time, for three weeks.'],
+    ['M', 'Good morning, City Library. How can I help you?'],
+    ['F', 'Hi. I’d like to join the library, please.'],
+    ['M', 'Of course. Can I have your surname?'],
+    ['F', 'Yes, it’s Kimball. That’s K, I, M, B, A, L, L.'],
+    ['M', 'Thank you. And what’s your address?'],
+    ['F', 'Forty-two Riverside Road.'],
+    ['M', 'What kind of membership would you like? Standard membership is free. Premium membership costs twelve pounds a year, and you can also borrow DVDs and use the study rooms.'],
+    ['F', 'I’ll take premium, please. I need the study rooms for my exams.'],
+    ['M', 'Great. We’re open from nine until eight on weekdays, but on Saturdays we close at five.'],
+    ['F', 'And on Sundays?'],
+    ['M', 'I’m afraid we’re closed on Sundays. Members can borrow up to eight books at a time, for three weeks.'],
   ],
   questions: [
     { type: 'gap', text: 'Surname: ________', accept: ['kimball'], explain: 'K-I-M-B-A-L-L.' },

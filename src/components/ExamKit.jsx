@@ -38,15 +38,18 @@ export function Tabs({ tabs, value, onChange }) {
 }
 
 const norm = (s) => s.trim().toLowerCase().replace(/[.’'"]/g, '').replace(/\s+/g, ' ')
-const isRight = (q, a) => (q.type === 'gap' ? q.accept.includes(norm(a || '')) : q.type === 'tfng' ? a === q.answer : a === q.answer)
+export const isRight = (q, a) => (q.type === 'gap' ? q.accept.includes(norm(a || '')) : a === q.answer)
 
 // Savollar bloki: TRUE/FALSE/NOT GIVEN, test (mcq) va bo'sh joy (gap). Hammasini to'ldirib, bir martada tekshiriladi.
-export function QuizBlock({ questions, onDone, startAt = 1 }) {
-  const [ans, setAns] = useState({})
-  const [checked, setChecked] = useState(false)
+// Boshqariladigan rejim (to'liq test): value / onChange / checked tashqaridan beriladi, hideSubmit — umumiy tugma tashqarida
+export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, checked: extChecked, hideSubmit }) {
+  const [own, setAns] = useState({})
+  const [ownChecked, setChecked] = useState(false)
+  const ans = value ?? own
+  const checked = extChecked ?? ownChecked
   const score = questions.filter((q, i) => isRight(q, ans[i])).length
   const filled = questions.every((q, i) => ans[i] !== undefined && ans[i] !== '')
-  const set = (i, v) => !checked && setAns((a) => ({ ...a, [i]: v }))
+  const set = (i, v) => { if (checked) return; if (onChange) onChange(i, v); else setAns((a) => ({ ...a, [i]: v })) }
   return (
     <div className="flex flex-col gap-4">
       <ol className="flex flex-col gap-4">
@@ -77,7 +80,7 @@ export function QuizBlock({ questions, onDone, startAt = 1 }) {
           )
         })}
       </ol>
-      <div className="flex flex-wrap items-center gap-3">
+      {!hideSubmit && <div className="flex flex-wrap items-center gap-3">
         {!checked
           ? <button className="btn-dark" disabled={!filled} onClick={() => { setChecked(true); onDone?.(score, questions.length, questions.map((q, i) => ans[i] ?? null)) }}><Icon name="check" />Tekshirish</button>
           : <>
@@ -85,7 +88,7 @@ export function QuizBlock({ questions, onDone, startAt = 1 }) {
               <button className="btn-ghost" onClick={() => { setAns({}); setChecked(false) }}>Qayta ishlash</button>
             </>}
         {!filled && !checked && <span className="text-sm text-muted">Barcha savollarga javob bering.</span>}
-      </div>
+      </div>}
     </div>
   )
 }
