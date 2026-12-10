@@ -5,7 +5,7 @@ import { useApp } from '../App.jsx'
 import { Icon, Stat, Bar, Empty } from '../components/ui.jsx'
 import ClassExamResults from '../components/ClassExamResults.jsx'
 
-const cellStyle = (v) => v == null ? 'bg-paper text-gray-400' : v < 50 ? 'bg-[#C2410C] text-white' : v < 70 ? 'bg-[#FED7AA] text-[#7C2D12]' : v < 85 ? 'bg-[#BFDBFE] text-[#1E3A8A]' : 'bg-[#1D4ED8] text-white'
+const cellStyle = (v) => v == null ? 'bg-paper text-gray-500' : v < 50 ? 'bg-[#C2410C] text-white' : v < 70 ? 'bg-[#FED7AA] text-[#7C2D12]' : v < 85 ? 'bg-[#BFDBFE] text-[#1E3A8A]' : 'bg-[#1D4ED8] text-white'
 
 export default function Teacher() {
   const { toast } = useApp()
