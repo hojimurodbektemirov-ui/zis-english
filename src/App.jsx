@@ -1,0 +1,134 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { Routes, Route, Navigate, NavLink, Link, useNavigate } from 'react-router-dom'
+import { api, MODE } from './lib/api.js'
+import * as E from './lib/engine.js'
+import { Icon, Logo, RewardToast } from './components/ui.jsx'
+import Landing from './pages/Landing.jsx'
+import { Login } from './pages/Auth.jsx'
+import Home from './pages/Home.jsx'
+import Learn from './pages/Learn.jsx'
+import Lesson from './pages/Lesson.jsx'
+import Words from './pages/Words.jsx'
+import Duel from './pages/Duel.jsx'
+import League from './pages/League.jsx'
+import Shop from './pages/Shop.jsx'
+import Exam from './pages/Exam.jsx'
+import Profile from './pages/Profile.jsx'
+import Teacher from './pages/Teacher.jsx'
+import Parent from './pages/Parent.jsx'
+import Admin from './pages/Admin.jsx'
+
+const Ctx = createContext(null)
+export const useApp = () => useContext(Ctx)
+
+export default function App() {
+  const [user, setUser] = useState(undefined)
+  const [daily, setDaily] = useState(null)
+  const [toast, setToast] = useState(null)
+
+  const refresh = useCallback(async () => {
+    const u = await api.session().catch(() => null)
+    setUser(u)
+    if (u && u.role === 'student') setDaily(await api.daily())
+    return u
+  }, [])
+  useEffect(() => { refresh() }, [refresh])
+
+  // Faoliyat yakunlanganda: serverga yuborish, profil va mukofotni yangilash
+  const award = useCallback(async (input) => {
+    const r = await api.award(input)
+    if (r.profile) setUser(r.profile)
+    setDaily(await api.daily())
+    setToast(r)
+    return r
+  }, [])
+
+  const value = { user, setUser, refresh, daily, setDaily, award, toast: setToast }
+  if (user === undefined) return <div className="min-h-screen grid place-items-center text-muted">Yuklanmoqda…</div>
+
+  return (
+    <Ctx.Provider value={value}>
+      <Routes>
+        <Route path="/" element={user ? <Navigate to="/app" /> : <Landing />} />
+        <Route path="/login" element={user ? <Navigate to="/app" /> : <Login />} />
+        <Route path="/register" element={<Navigate to="/login" />} />
+        <Route path="/app/*" element={user ? <Shell /> : <Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+      <RewardToast result={toast} onClose={() => setToast(null)} />
+    </Ctx.Provider>
+  )
+}
+
+const NAV = {
+  student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
+  teacher: [['', 'chart', 'Sinflarim'], ['profile', 'user', 'Profil']],
+  parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
+  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['profile', 'user', 'Profil']],
+}
+
+function Shell() {
+  const { user, setUser } = useApp()
+  const nav = useNavigate()
+  const band = user.role === 'student' ? E.bandOf(user.grade) : null
+  const items = (NAV[user.role] || []).filter(([k]) => !(k === 'exam' && band !== 'exam') && !(k === 'duel' && band === 'kids'))
+  const kid = band === 'kids'
+  const lp = E.levelProgress(user.xp || 0)
+  const tier = E.TIERS[(user.leagueTier || 1) - 1]
+
+  async function logout() { await api.signOut(); setUser(null); nav('/') }
+
+  return (
+    <div className={`min-h-screen ${kid ? 'bg-[#FFF7E8]' : 'bg-paper'}`}>
+      <header className={`bg-white border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-4">
+          <Link to="/app" aria-label="Bosh sahifa"><Logo kid={kid} compact={user.role === 'student'} /></Link>
+          {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden md:inline-flex">Demo rejim</span>}
+          <div className="flex-1" />
+          {user.role === 'student' && (
+            <div className="flex items-center gap-2">
+              <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
+              <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
+              <Link to="/app/league" className="chip h-10 px-3 text-[15px] hidden sm:inline-flex" style={{ background: tier.color + '22', color: '#0B1020' }} title="Liga"><Icon name="trophy" size={18} />{tier.name}</Link>
+              <Link to="/app/profile" className="hidden md:flex items-center gap-2 h-10 pl-1 pr-3 rounded-full bg-indigo-soft" title={`Daraja ${lp.level}`}>
+                <span className="w-8 h-8 rounded-full bg-indigo text-white grid place-items-center text-sm font-bold">{lp.level}</span>
+                <span className="w-16"><span className="block h-1.5 rounded-full bg-white overflow-hidden"><span className="block h-full bg-indigo" style={{ width: lp.pct + '%' }} /></span></span>
+              </Link>
+            </div>
+          )}
+          <button onClick={logout} className="w-10 h-10 rounded-full grid place-items-center hover:bg-paper" aria-label="Chiqish"><Icon name="logout" /></button>
+        </div>
+      </header>
+
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+        <nav aria-label="Asosiy menyu" className="lg:w-[220px] shrink-0">
+          <ul className="flex lg:flex-col gap-1 overflow-x-auto lg:sticky lg:top-[92px] pb-1">
+            {items.map(([k, icon, label]) => (
+              <li key={k} className="shrink-0">
+                <NavLink end to={'/app' + (k ? '/' + k : '')} className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] transition ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'} ${kid ? 'font-kid text-base' : ''}`}>
+                  <Icon name={icon} />{label}
+                </NavLink>
+              </li>
+            ))}
+            {user.role === 'student' && <li className="shrink-0"><NavLink to="/app/profile" className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'}`}><Icon name="user" />Profil</NavLink></li>}
+          </ul>
+        </nav>
+        <main className="flex-1 min-w-0">
+          <Routes>
+            <Route index element={user.role === 'teacher' ? <Teacher /> : user.role === 'parent' ? <Parent /> : user.role === 'admin' ? <Admin /> : <Home />} />
+            <Route path="learn" element={<Learn />} />
+            <Route path="lesson/:kind/:id" element={<Lesson />} />
+            <Route path="words" element={<Words />} />
+            <Route path="duel" element={<Duel />} />
+            <Route path="league" element={<League />} />
+            <Route path="shop" element={<Shop />} />
+            <Route path="exam" element={<Exam />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="teacher" element={<Teacher />} />
+            <Route path="*" element={<Navigate to="/app" />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  )
+}

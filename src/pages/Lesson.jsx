@@ -1,0 +1,158 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useApp } from '../App.jsx'
+import { api } from '../lib/api.js'
+import * as E from '../lib/engine.js'
+import { buildLesson } from '../lib/quiz.js'
+import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
+import Koko from '../components/Koko.jsx'
+
+export default function Lesson() {
+  const { kind, id } = useParams()
+  const [sp] = useSearchParams()
+  const hwId = sp.get('hw')
+  const { user, award } = useApp()
+  const nav = useNavigate()
+  const kid = E.bandOf(user.grade) === 'kids'
+  const lesson = useMemo(() => buildLesson(kind, id, user.grade), [kind, id, user.grade])
+  const [i, setI] = useState(0)
+  const [picked, setPicked] = useState(null)
+  const [checked, setChecked] = useState(false)
+  const [score, setScore] = useState(0)
+  const [result, setResult] = useState(null)
+  const [text, setText] = useState('')
+  const [matchState, setMatchState] = useState({ sel: null, done: [], wrong: null, mistakes: 0 })
+  const startedAt = useRef(Date.now())
+
+  const q = lesson?.questions[i]
+  useEffect(() => { if (q?.say && q.kind === 'listen') setTimeout(() => speak(q.say), 250) }, [i]) // eslint-disable-line
+  if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to="/app/learn">Darslarga qaytish</Link></div>
+  const total = lesson.questions.length
+
+  const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : picked === q.answer
+  async function check() {
+    const ok = isRight()
+    setChecked(true)
+    if (ok) setScore((s) => s + 1)
+    if (q.key) api.reviewWord(q.key, ok)
+    if (q.say && ok) speak(q.say)
+  }
+  async function next() {
+    if (i + 1 < total) { setI(i + 1); setPicked(null); setChecked(false); setText(''); setMatchState({ sel: null, done: [], wrong: null, mistakes: 0 }); return }
+    const acc = Math.round((score / total) * 100) / 100
+    const r = await award({ activity: 'lesson', accuracy: acc, ref: lesson.ref, topic: lesson.topic })
+    if (hwId) await api.submitHomework(hwId, Math.round(acc * 100))
+    setResult({ ...r, acc })
+  }
+
+  if (result) {
+    const pct = Math.round(result.acc * 100)
+    return (
+      <div className={`card p-8 sm:p-12 flex flex-col items-center text-center gap-4 ${kid ? 'font-kid' : ''}`}>
+        {kid ? <Koko size={150} mood={pct >= 60 ? 'wow' : 'sad'} className="pop" /> : <span className="w-20 h-20 rounded-full bg-lime grid place-items-center pop"><Icon name="check" size={40} /></span>}
+        <h1 className="text-4xl font-bold">{pct === 100 ? 'Mukammal!' : pct >= 60 ? 'Barakalla!' : 'Yaxshi urinish!'}</h1>
+        <p className="text-muted text-lg">{score} / {total} to‘g‘ri · {pct}% · {Math.round((Date.now() - startedAt.current) / 1000)} soniya</p>
+        {result.ok ? <p className="font-display text-3xl font-bold">+{result.xp} XP · +{result.coins} tanga</p> : <p className="text-muted">{result.reason}</p>}
+        {hwId && <p className="chip bg-green-100 text-green-800">Uy vazifasi topshirildi</p>}
+        <div className="flex flex-wrap gap-3 justify-center mt-2">
+          <button className="btn-ghost" onClick={() => window.location.reload()}>Qayta ishlash</button>
+          <button className="btn-dark" onClick={() => nav('/app/learn')}>Keyingi dars</button>
+        </div>
+      </div>
+    )
+  }
+
+  const canCheck = q.kind === 'spell' ? text.trim().length > 0 : q.kind === 'match' ? matchState.done.length === q.pairs.length : picked !== null
+  const ok = checked && (q.kind === 'match' ? true : isRight())
+
+  return (
+    <div className={`flex flex-col gap-6 max-w-[760px] mx-auto ${kid ? 'font-kid' : ''}`}>
+      <div className="flex items-center gap-4">
+        <Link to="/app/learn" aria-label="Darsdan chiqish" className="w-11 h-11 rounded-full grid place-items-center hover:bg-white"><Icon name="x" /></Link>
+        <div className="flex-1"><Bar pct={(i / total) * 100} color={kid ? '#18794E' : '#4338CA'} h={14} /></div>
+        <span className="font-semibold text-muted">{i + 1}/{total}</span>
+      </div>
+      <p className="text-muted font-semibold">{lesson.title}</p>
+
+      <div className="card p-6 sm:p-8 flex flex-col gap-6">
+        {q.kind === 'picture' && <div className="text-[96px] leading-none text-center" aria-label="rasm">{q.prompt}</div>}
+        {q.kind === 'listen' && (
+          <button onClick={() => speak(q.say)} className="self-center w-28 h-28 rounded-full bg-sky text-white grid place-items-center shadow-[0_6px_0_#1D5FD1] active:translate-y-1" aria-label="Qayta tinglash"><Icon name="speaker" size={48} /></button>
+        )}
+        {(q.kind === 'mcq' || q.kind === 'spell') && (
+          <div className="text-center">
+            {q.sub && <p className="text-muted font-semibold mb-2">{q.sub}</p>}
+            <p className="font-display text-3xl sm:text-4xl font-bold">{q.prompt}</p>
+            {q.say && q.kind === 'mcq' && <button onClick={() => speak(q.say)} className="mt-3 text-indigo font-semibold inline-flex items-center gap-2"><Icon name="speaker" size={18} />Tinglash</button>}
+          </div>
+        )}
+        {q.kind !== 'mcq' && q.kind !== 'spell' && q.kind !== 'match' && <p className="text-center text-muted font-semibold">{q.sub || q.prompt}</p>}
+
+        {q.options && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup">
+            {q.options.map((o, k) => {
+              const state = !checked ? (picked === k ? 'sel' : '') : k === q.answer ? 'right' : picked === k ? 'wrong' : ''
+              return (
+                <button key={k} role="radio" aria-checked={picked === k} disabled={checked} onClick={() => { setPicked(k); if (q.kind === 'listen' || kid) speak(o.label) }}
+                  className={`min-h-[60px] rounded-2xl border-2 px-4 py-3 text-lg font-semibold text-left flex items-center gap-3 transition ${state === 'sel' ? 'border-indigo bg-indigo-soft' : state === 'right' ? 'border-green-600 bg-green-50' : state === 'wrong' ? 'border-red-500 bg-red-50 shake' : 'border-line bg-white hover:border-ink'}`}>
+                  {o.pic && <span className="text-3xl">{o.pic}</span>}{o.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {q.kind === 'spell' && (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="sp" className="sr-only">Javob</label>
+            <input id="sp" autoFocus disabled={checked} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && text.trim() && !checked) check() }} className="input h-14 text-xl text-center font-semibold" placeholder="inglizcha yozing" autoComplete="off" />
+          </div>
+        )}
+
+        {q.kind === 'match' && <MatchGame pairs={q.pairs} state={matchState} setState={setMatchState} />}
+      </div>
+
+      <div className={`rounded-3xl p-5 flex flex-wrap items-center gap-4 ${!checked ? 'bg-transparent' : ok ? 'bg-green-100' : 'bg-red-100'}`} aria-live="polite">
+        {checked && <div className="flex-1 min-w-[200px]"><p className={`font-bold text-lg ${ok ? 'text-green-800' : 'text-red-800'}`}>{ok ? 'To‘g‘ri!' : 'Noto‘g‘ri'}</p>{q.explain && <p className="text-[15px] text-ink/80">{q.explain}</p>}</div>}
+        {!checked && <div className="flex-1" />}
+        {!checked
+          ? <button className={kid ? 'kid-btn bg-grass text-white h-14 px-8 text-lg' : 'btn-dark h-14 px-8'} disabled={!canCheck} onClick={() => { if (q.kind === 'match') { setChecked(true); setScore((s) => s + (matchState.mistakes === 0 ? 1 : 0.5)) } else check() }}>Tekshirish</button>
+          : <button autoFocus className={kid ? 'kid-btn bg-sun text-ink h-14 px-8 text-lg' : 'btn-indigo h-14 px-8'} onClick={next}>{i + 1 < total ? 'Davom etish' : 'Yakunlash'}</button>}
+      </div>
+    </div>
+  )
+}
+
+// Moslashtirish: sudrab tashlash yoki bosib tanlash (planshet va klaviatura uchun)
+function MatchGame({ pairs, state, setState }) {
+  const words = useMemo(() => shuffle(pairs), [pairs])
+  const pics = useMemo(() => shuffle(pairs), [pairs])
+  function place(target) {
+    const w = state.sel; if (!w) return
+    if (w === target) { speak(w); setState({ ...state, sel: null, done: [...state.done, w], wrong: null }) }
+    else setState({ ...state, wrong: target, mistakes: state.mistakes + 1 })
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {pics.map((p) => {
+          const done = state.done.includes(p.en)
+          return (
+            <button key={p.en} onClick={() => place(p.en)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); place(p.en) }} aria-label={`Rasm: ${p.uz}`}
+              className={`rounded-2xl border-[3px] min-h-[130px] flex flex-col items-center justify-center gap-2 ${done ? 'border-green-600 bg-green-50' : state.wrong === p.en ? 'border-red-500 bg-red-50 shake' : 'border-dashed border-line bg-white'}`}>
+              <span className="text-5xl">{p.pic || '❓'}</span>
+              <span className={`font-kid font-bold text-lg ${done ? 'text-green-800' : 'text-gray-300'}`}>{done ? p.en : '?'}</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="flex flex-wrap gap-3 justify-center p-4 bg-[#FFF7E8] rounded-2xl">
+        {words.filter((w) => !state.done.includes(w.en)).map((w) => (
+          <button key={w.en} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', w.en); setState({ ...state, sel: w.en, wrong: null }) }} onClick={() => { speak(w.en); setState({ ...state, sel: w.en, wrong: null }) }}
+            className={`kid-btn h-14 px-6 text-xl ${state.sel === w.en ? 'bg-sky text-white' : 'bg-white text-ink border-2 border-line'}`}>{w.en}</button>
+        ))}
+        {state.done.length === pairs.length && <p className="font-kid font-semibold text-green-800 text-lg">Hammasi topildi!</p>}
+      </div>
+    </div>
+  )
+}
