@@ -269,7 +269,7 @@ function Letters({ u, onFinish }) {
       <button onClick={() => speak(w.en)} className="text-[96px] leading-none" aria-label="Tinglash">{w.pic}</button>
       <p className="font-semibold text-lg">{w.uz}</p>
       <div className={`flex gap-2 ${bad ? 'shake' : ''}`} aria-live="polite">
-        {[...word].map((_, k) => <span key={k} className={`w-10 h-14 sm:w-12 rounded-xl border-b-4 grid place-items-center font-kid text-3xl font-bold ${ok ? 'border-green-600 text-green-700' : bad ? 'border-red-500' : 'border-ink'}`}>{picked[k] != null ? tiles[picked[k]].ch : ''}</span>)}
+        {[...word].map((_, k) => <span key={k} className={`w-10 h-14 sm:w-12 border-b-4 grid place-items-center font-kid text-3xl font-bold ${ok ? 'border-green-600 text-green-700' : bad ? 'border-red-500' : 'border-ink'}`}>{picked[k] != null ? tiles[picked[k]].ch : ''}</span>)}
       </div>
       <div className="flex flex-wrap gap-2 justify-center">
         {tiles.map((x, k) => <button key={k} disabled={picked.includes(k)} onClick={() => tap(k)} className="kid-btn w-14 h-14 bg-sun text-[#0B1020] text-3xl disabled:opacity-25">{x.ch}</button>)}
