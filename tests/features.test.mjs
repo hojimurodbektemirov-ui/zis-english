@@ -61,3 +61,15 @@ test('1–4-sinf: har dars turida ichki ishlanma (maqsad, bosqich, uy vazifasi) 
     }
   }
 })
+
+test('Kun so‘zi: har kuni yangi, 60 ta to‘liq yozuv, yarim tunda (Toshkent) almashadi', async () => {
+  const { WORDS, wordOfDay, dayNumber } = await import('../src/data/wordOfDay.js')
+  assert.ok(WORDS.length >= 60)
+  assert.equal(new Set(WORDS.map((w) => w[0])).size, WORDS.length, 'takror so‘z yo‘q')
+  assert.ok(WORDS.every((w) => w.length === 7 && w.every(Boolean) && w[3].toLowerCase().includes(w[0].slice(0, 4))), 'misolda so‘z bor')
+  const d = dayNumber(Date.UTC(2026, 11, 10, 12))
+  assert.notEqual(wordOfDay(d).en, wordOfDay(d + 1).en)
+  assert.equal(dayNumber(Date.UTC(2026, 11, 10, 18, 59)), d) // 23:59 Toshkent
+  assert.equal(dayNumber(Date.UTC(2026, 11, 10, 19, 0)), d + 1) // 00:00 Toshkent
+  assert.equal(wordOfDay(-1).en, WORDS.at(-1)[0])
+})

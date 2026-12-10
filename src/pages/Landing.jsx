@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../App.jsx'
-import { Icon } from '../components/ui.jsx'
+import { Icon, speak } from '../components/ui.jsx'
+import { wordOfDay, dayNumber } from '../data/wordOfDay.js'
 import PublicLayout, { GRADE_STYLE } from '../components/PublicLayout.jsx'
 import { gradeLessons } from '../lib/quiz.js'
 
@@ -21,11 +23,14 @@ export default function Landing() {
         <section className="relative overflow-hidden bg-ink text-white rounded-[32px] p-8 sm:p-12">
           <div className="absolute -right-24 -top-32 w-[420px] h-[420px] rounded-full border border-white/10" aria-hidden="true" />
           <div className="absolute right-10 -top-10 w-[260px] h-[260px] rounded-full border border-lime/30" aria-hidden="true" />
-          <div className="relative max-w-[720px]">
+          <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] items-center">
+          <div className="max-w-[720px]">
             <p className="chip bg-lime/15 text-lime mb-5">Bepul · login talab qilinmaydi</p>
             <h1 className="text-[40px] sm:text-[58px] leading-[1.03] font-bold tracking-[-0.035em]">ENGLISH lessons<br /><span className="text-lime">1-sinfdan 11-sinfgacha</span></h1>
             <p className="mt-5 max-w-[560px] text-lg leading-relaxed text-[#B7BED0]">Sinfingizni tanlang — lug‘at, tinglash, grammatika va yozish mashqlari darhol ochiladi. IELTS va CEFR tayyorgarlik bo‘limlari esa login va parol bilan.</p>
             <a href="#lessons" className="btn-lime h-14 px-7 text-base mt-8">Sinfni tanlash <Icon name="arrow" /></a>
+          </div>
+          <WordOfDay />
           </div>
         </section>
 
@@ -92,5 +97,40 @@ function ExamCard({ to, title, text, items, user, color, accent }) {
       </ul>
       <span className="mt-auto btn-dark self-start">{user ? 'Ochish' : 'Kirish va boshlash'} <Icon name="arrow" size={18} /></span>
     </Link>
+  )
+}
+
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+
+// Kun so'zi: har kuni yangi so'z; strelkalar bilan oldingi kunlarni ko'rish mumkin (kelajakdagilarini emas)
+function WordOfDay() {
+  const today = dayNumber()
+  const [day, setDay] = useState(today)
+  const w = wordOfDay(day)
+  const label = day === today ? 'Bugun' : `${w.date.getUTCDate()}-${MONTHS[w.date.getUTCMonth()]}`
+  return (
+    <article aria-label="Kun so‘zi" className="relative rounded-[28px] border-2 border-lime/80 bg-[#151B2E] shadow-[0_0_48px_rgba(212,255,58,.22)] overflow-hidden">
+      <header className="flex items-center gap-3 px-6 py-4 border-b border-white/10 bg-white/[.04]">
+        <span className="w-11 h-11 rounded-xl bg-lime/15 text-lime grid place-items-center"><Icon name="star" size={22} /></span>
+        <span className="leading-tight"><b className="block text-lime uppercase tracking-wide">Kun so‘zi</b><small className="text-[#B7BED0] text-sm">Word of the Day</small></span>
+      </header>
+      <div className="px-6 py-5 flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <p className="flex-1 flex flex-wrap items-baseline gap-x-3"><strong className="text-[32px] font-bold uppercase tracking-[-0.01em] text-white">{w.en}</strong><span className="text-[#7FE3D0] text-lg">/{w.ipa}/</span></p>
+          <button onClick={() => speak(w.en)} aria-label={`${w.en} so‘zini tinglash`} className="w-11 h-11 shrink-0 rounded-full border border-lime/60 text-lime grid place-items-center hover:bg-lime/15"><Icon name="speaker" size={20} /></button>
+        </div>
+        <p className="text-white text-lg">{w.uz}</p>
+        <button onClick={() => speak(w.ex)} className="text-left italic text-[#B7BED0] hover:text-white">{w.ex}<span className="block not-italic text-[15px] mt-0.5">({w.exUz})</span></button>
+        <p className="flex flex-wrap gap-2 text-sm"><span className="chip bg-white/10 text-white">📚 {w.level}{w.level >= 'B2' ? ' / IELTS' : ''}</span><span className="chip bg-white/10 text-white">🏷️ {w.pos}</span></p>
+      </div>
+      <footer className="flex flex-wrap items-center gap-2 px-5 py-4 border-t border-white/10">
+        <button onClick={() => speak(w.en)} className="h-10 px-4 rounded-xl border border-white/25 text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap hover:bg-white/10">Talaffuzni eshitish <Icon name="speaker" size={16} /></button>
+        <span className="ml-auto flex items-center">
+        <button onClick={() => setDay(day - 1)} aria-label="Oldingi kun so‘zi" className="w-9 h-9 rounded-full grid place-items-center text-white hover:bg-white/10"><Icon name="arrow" size={16} className="rotate-180" /></button>
+        <span className="text-[#B7BED0] text-sm font-semibold min-w-[64px] text-center" aria-live="polite">{label}</span>
+        <button onClick={() => setDay(day + 1)} disabled={day >= today} aria-label="Keyingi kun so‘zi" className="w-9 h-9 rounded-full grid place-items-center text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"><Icon name="arrow" size={16} /></button>
+        </span>
+      </footer>
+    </article>
   )
 }
