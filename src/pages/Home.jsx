@@ -20,7 +20,7 @@ export default function Home() {
     if (band === 'exam') api.mocks().then(setMocks)
   }, [band])
 
-  const next = band === 'kids' ? kidsLessons()[0] : band === 'middle' ? middleUnits(user.grade)[0] : examTopics()[0]
+  const next = band === 'kids' ? kidsLessons(user.grade)[0] : band === 'middle' ? middleUnits(user.grade)[0] : examTopics()[0]
   const nextHref = band === 'kids' ? `/app/lesson/kids/${next.id}` : band === 'middle' ? `/app/lesson/unit/${next.id}` : `/app/lesson/grammar/${next.id}`
   const todayXp = daily?.xp || 0
   const streakSafe = user.streakLastDay === E.dayOf()

@@ -3,11 +3,13 @@ import { gradeLessons } from '../lib/quiz.js'
 import { BOOKS } from '../data/content.js'
 import { Icon, speak } from '../components/ui.jsx'
 import { GRADE_STYLE } from '../components/PublicLayout.jsx'
+import { PrimaryGrade } from './Primary.jsx'
 
 // Ochiq sinf sahifasi: barcha unitlar, so'zlar (bosib eshitish) va dars tugmasi. Login shart emas.
 export default function Grade() {
   const g = +useParams().grade
   if (!(g >= 1 && g <= 11)) return <Navigate to="/" />
+  if (g <= 4) return <PrimaryGrade g={g} />
   const st = GRADE_STYLE(g)
   const lessons = gradeLessons(g)
   const kid = g <= 4

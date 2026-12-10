@@ -4,38 +4,8 @@
 
 const w = (list) => list.map(([en, uz, pic, example]) => ({ en, uz, pic, example }))
 
-// ── 1–4-sinf (Kids) ── har bir unitda: sinf, rangi, so'zlar (rasm-emoji bilan) va namunaviy ibora
-const K = (id, grade, title, color, phrase, list) => ({ id, grade, title, color, phrase, words: w(list) })
-export const KIDS_UNITS = [
-  // 1-sinf
-  K('k1', 1, 'Hello!', '#FFC93C', 'Hello! I’m Koko. What’s your name?', [['hello', 'salom', '👋'], ['goodbye', 'xayr', '🙋'], ['boy', 'o‘g‘il bola', '👦'], ['girl', 'qiz bola', '👧'], ['teacher', 'o‘qituvchi', '🧑‍🏫'], ['friend', 'do‘st', '🤝']]),
-  K('k2', 1, 'Colours', '#F25C54', 'My ball is red.', [['red', 'qizil', '🔴'], ['blue', 'ko‘k', '🔵'], ['yellow', 'sariq', '🟡'], ['green', 'yashil', '🟢'], ['orange', 'to‘q sariq', '🟠'], ['purple', 'binafsha', '🟣']]),
-  K('k3', 1, 'Numbers', '#2F7BF6', 'I’m seven. How old are you?', [['one', 'bir', '1️⃣'], ['two', 'ikki', '2️⃣'], ['three', 'uch', '3️⃣'], ['four', 'to‘rt', '4️⃣'], ['five', 'besh', '5️⃣'], ['ten', 'o‘n', '🔟']]),
-  K('k8', 1, 'Toys', '#3AA7B8', 'I’ve got a kite.', [['ball', 'to‘p', '⚽'], ['doll', 'qo‘g‘irchoq', '🪆'], ['car', 'mashina', '🚗'], ['kite', 'varrak', '🪁'], ['robot', 'robot', '🤖'], ['teddy bear', 'ayiqcha', '🧸']]),
-  K('k9', 1, 'Shapes', '#E0A800', 'It’s a big star.', [['circle', 'doira', '⚪'], ['square', 'kvadrat', '⬛'], ['triangle', 'uchburchak', '🔺'], ['star', 'yulduz', '⭐'], ['heart', 'yurak', '❤️'], ['diamond', 'romb', '🔷']]),
-  K('k10', 1, 'My classroom', '#8B5CF6', 'This is my pencil.', [['pen', 'ruchka', '🖊️'], ['pencil', 'qalam', '✏️'], ['book', 'kitob', '📕'], ['bag', 'sumka', '🎒'], ['ruler', 'chizg‘ich', '📏'], ['scissors', 'qaychi', '✂️']]),
-  // 2-sinf
-  K('k4', 2, 'Animals', '#18794E', 'I like cats. A dog can run.', [['cat', 'mushuk', '🐱'], ['dog', 'it', '🐶'], ['fish', 'baliq', '🐟'], ['bird', 'qush', '🐦'], ['horse', 'ot', '🐴'], ['rabbit', 'quyon', '🐰']]),
-  K('k5', 2, 'My family', '#8B5CF6', 'This is my mum. She’s kind.', [['mum', 'oyi', '👩'], ['dad', 'dada', '👨'], ['sister', 'opa / singil', '👧'], ['brother', 'aka / uka', '👦'], ['grandma', 'buvi', '👵'], ['grandpa', 'bobo', '👴']]),
-  K('k6', 2, 'Food', '#FF7A3D', 'I like bread. I don’t like eggs.', [['apple', 'olma', '🍎'], ['bread', 'non', '🍞'], ['milk', 'sut', '🥛'], ['egg', 'tuxum', '🥚'], ['banana', 'banan', '🍌'], ['water', 'suv', '💧']]),
-  K('k7', 2, 'My body', '#E0A800', 'I’ve got two eyes and one nose.', [['head', 'bosh', '🙂'], ['eye', 'ko‘z', '👁️'], ['ear', 'quloq', '👂'], ['nose', 'burun', '👃'], ['hand', 'qo‘l', '✋'], ['foot', 'oyoq', '🦶']]),
-  K('k11', 2, 'Fruit', '#F25C54', 'Can I have a pear, please?', [['grapes', 'uzum', '🍇'], ['melon', 'qovun', '🍈'], ['cherry', 'gilos', '🍒'], ['strawberry', 'qulupnay', '🍓'], ['pear', 'nok', '🍐'], ['lemon', 'limon', '🍋']]),
-  K('k12', 2, 'Weather', '#2F7BF6', 'What’s the weather like? It’s sunny.', [['sunny', 'quyoshli', '☀️'], ['rainy', 'yomg‘irli', '🌧️'], ['snowy', 'qorli', '❄️'], ['windy', 'shamolli', '💨'], ['cloudy', 'bulutli', '☁️'], ['rainbow', 'kamalak', '🌈']]),
-  // 3-sinf
-  K('k13', 3, 'Clothes', '#3AA7B8', 'I’m wearing a blue shirt.', [['hat', 'shlyapa', '🎩'], ['shirt', 'ko‘ylak', '👕'], ['dress', 'ko‘ylak (qizlar)', '👗'], ['shoes', 'poyabzal', '👟'], ['socks', 'paypoq', '🧦'], ['coat', 'palto', '🧥']]),
-  K('k14', 3, 'My house', '#FF7A3D', 'There is a bed in my room.', [['house', 'uy', '🏠'], ['bed', 'karavot', '🛏️'], ['chair', 'stul', '🪑'], ['door', 'eshik', '🚪'], ['window', 'deraza', '🪟'], ['bath', 'vanna', '🛁']]),
-  K('k15', 3, 'Transport', '#2F7BF6', 'I go to school by bus.', [['bus', 'avtobus', '🚌'], ['train', 'poyezd', '🚆'], ['plane', 'samolyot', '✈️'], ['bike', 'velosiped', '🚲'], ['boat', 'qayiq', '⛵'], ['taxi', 'taksi', '🚕']]),
-  K('k16', 3, 'On the farm', '#18794E', 'The cow says “moo”.', [['cow', 'sigir', '🐄'], ['sheep', 'qo‘y', '🐑'], ['chicken', 'tovuq', '🐔'], ['goat', 'echki', '🐐'], ['duck', 'o‘rdak', '🦆'], ['donkey', 'eshak', '🫏']]),
-  K('k17', 3, 'Seasons', '#E0A800', 'In winter it’s cold. I like summer.', [['spring', 'bahor', '🌸'], ['summer', 'yoz', '🏖️'], ['autumn', 'kuz', '🍂'], ['winter', 'qish', '⛄'], ['sun', 'quyosh', '☀️'], ['moon', 'oy', '🌙']]),
-  K('k18', 3, 'Feelings', '#F25C54', 'I’m happy today!', [['happy', 'xursand', '😀'], ['sad', 'xafa', '😢'], ['angry', 'jahldor', '😠'], ['tired', 'charchagan', '😴'], ['scared', 'qo‘rqqan', '😨'], ['surprised', 'hayron', '😲']]),
-  // 4-sinf
-  K('k19', 4, 'Jobs', '#8B5CF6', 'My dad is a doctor. He works in a hospital.', [['doctor', 'shifokor', '🧑‍⚕️'], ['farmer', 'fermer', '🧑‍🌾'], ['cook', 'oshpaz', '🧑‍🍳'], ['pilot', 'uchuvchi', '🧑‍✈️'], ['police officer', 'politsiyachi', '👮'], ['firefighter', 'o‘t o‘chiruvchi', '🧑‍🚒']]),
-  K('k20', 4, 'In town', '#3AA7B8', 'Where is the park? It’s next to the school.', [['school', 'maktab', '🏫'], ['hospital', 'kasalxona', '🏥'], ['shop', 'do‘kon', '🏪'], ['park', 'bog‘', '🏞️'], ['bank', 'bank', '🏦'], ['library', 'kutubxona', '📚']]),
-  K('k21', 4, 'Sports', '#18794E', 'I can swim, but I can’t play tennis.', [['football', 'futbol', '⚽'], ['basketball', 'basketbol', '🏀'], ['tennis', 'tennis', '🎾'], ['swimming', 'suzish', '🏊'], ['running', 'yugurish', '🏃'], ['boxing', 'boks', '🥊']]),
-  K('k22', 4, 'Vegetables', '#FF7A3D', 'There are some carrots. There aren’t any onions.', [['carrot', 'sabzi', '🥕'], ['potato', 'kartoshka', '🥔'], ['tomato', 'pomidor', '🍅'], ['onion', 'piyoz', '🧅'], ['cucumber', 'bodring', '🥒'], ['corn', 'makkajo‘xori', '🌽']]),
-  K('k23', 4, 'Wild animals', '#E0A800', 'Elephants are bigger than lions.', [['lion', 'sher', '🦁'], ['tiger', 'yo‘lbars', '🐯'], ['elephant', 'fil', '🐘'], ['monkey', 'maymun', '🐒'], ['bear', 'ayiq', '🐻'], ['giraffe', 'jirafa', '🦒']]),
-  K('k24', 4, 'Hobbies', '#F25C54', 'I like drawing. She likes singing.', [['reading', 'kitob o‘qish', '📖'], ['drawing', 'rasm chizish', '🎨'], ['singing', 'qo‘shiq aytish', '🎤'], ['dancing', 'raqs', '💃'], ['cooking', 'ovqat pishirish', '🍳'], ['gaming', 'o‘yin o‘ynash', '🎮']]),
-]
+// ── 1–4-sinf ── maktab o'quv rejasi (Super Minds 1–4 kurs xaritasi) bo'yicha: src/data/primary/
+export { KIDS_UNITS } from './primary/index.js'
 
 // ── 5–7-sinf ──
 export const BOOKS = {
