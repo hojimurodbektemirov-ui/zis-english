@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { PRIMARY, primaryUnit, lessonPlans, speakerGender } from '../data/primary/index.js'
+import { PRIMARY, primaryUnit, speakerGender } from '../data/primary/index.js'
 import { KID_STEPS } from '../lib/quiz.js'
 import { Icon, speak } from '../components/ui.jsx'
-import { Tabs } from '../components/ExamKit.jsx'
 import { speakDialog, stopSpeaking } from '../lib/voice.js'
 import { GRADE_STYLE } from '../components/PublicLayout.jsx'
 
@@ -77,17 +76,12 @@ function GradeNav({ g }) {
   )
 }
 
-// Unit sahifasi: mazmun (so'zlar, grammatika, fonika, chant, hikoya, loyiha) + haftalik dars ishlanmalari
+// Unit sahifasi: mazmun (so'zlar, grammatika, fonika, chant, hikoya, loyiha). Dars ishlanmalari darslarning o'zida.
 export function UnitPlan() {
   const { grade, id } = useParams()
   const g = +grade
   const u = primaryUnit(id)
-  const [tab, setTab] = useState('plans')
-  const [week, setWeek] = useState(0)
-  const [open, setOpen] = useState(0)
   if (!u || u.grade !== g) return <Navigate to={`/class/${g || 1}`} />
-  const plans = lessonPlans(g, id)
-  const P = plans[week]
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -106,41 +100,7 @@ export function UnitPlan() {
         {u.review && <Link to={`/class/${g}/lesson/krev/${u.id}`} className="kid-btn h-11 px-4 bg-[#7C3AED] text-white inline-flex items-center print:hidden">⭐ Takror testi</Link>}
       </section>
 
-      <div className="print:hidden"><Tabs tabs={[['plans', 'Dars ishlanmalari'], ['content', 'Unit mazmuni']]} value={tab} onChange={setTab} /></div>
-
-      {tab === 'content' && <UnitContent u={u} />}
-      {tab === 'plans' && P && (
-        <div className="flex flex-col gap-4">
-          {plans.length > 1 && <div className="print:hidden"><Tabs tabs={plans.map((p, k) => [k, p.week])} value={week} onChange={(k) => { setWeek(k); setOpen(0) }} /></div>}
-          <p className="text-muted">{P.week}: 7 ta dars × 45 daqiqa. Darsni bosib batafsil ishlanmani oching.</p>
-          {P.lessons.map((L, k) => (
-            <article key={k} className="card overflow-hidden">
-              <button className="w-full text-left p-5 flex flex-wrap items-center gap-3" onClick={() => setOpen(open === k ? -1 : k)} aria-expanded={open === k}>
-                <span className="w-11 h-11 rounded-xl bg-ink text-white grid place-items-center font-display font-bold">{L.n}</span>
-                <span className="flex-1 min-w-[200px]"><span className="block text-[13px] text-muted font-semibold uppercase tracking-wide">{L.slot[0]} · 45 daqiqa</span><strong className="text-lg">{L.title}</strong></span>
-                <Icon name="arrow" size={18} className={`transition print:hidden ${open === k ? 'rotate-90' : ''}`} />
-              </button>
-              <div className={`px-5 pb-5 flex-col gap-4 ${open === k ? 'flex' : 'hidden print:flex'}`}>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div><h3 className="font-bold mb-1">Maqsadlar</h3><ul className="list-disc pl-5 text-[15px]">{L.aims.map((a) => <li key={a}>{a}</li>)}</ul></div>
-                  <div><h3 className="font-bold mb-1">Jihozlar</h3><ul className="list-disc pl-5 text-[15px]">{L.materials.map((a) => <li key={a}>{a}</li>)}</ul></div>
-                </div>
-                <table className="w-full text-[15px]">
-                  <thead><tr className="text-left text-muted"><th className="py-1 pr-3 w-16">Vaqt</th><th className="pr-3 w-44">Bosqich</th><th>O‘qituvchi va o‘quvchilar faoliyati</th></tr></thead>
-                  <tbody>{L.stages.map((s) => (
-                    <tr key={s.name} className="border-t border-line align-top"><td className="py-2 pr-3 font-semibold whitespace-nowrap">{s.min} daq</td><td className="py-2 pr-3 font-semibold">{s.name}</td><td className="py-2"><ul className="list-disc pl-5">{s.steps.map((x) => <li key={x}>{x}</li>)}</ul></td></tr>
-                  ))}</tbody>
-                </table>
-                <div className="grid gap-3 sm:grid-cols-3 text-[15px]">
-                  <div className="bg-paper rounded-xl p-3"><h3 className="font-bold">Farqlash</h3><ul className="list-disc pl-5">{L.diff.map((d) => <li key={d}>{d}</li>)}</ul></div>
-                  <div className="bg-paper rounded-xl p-3"><h3 className="font-bold">Baholash</h3><p>{L.assess}</p></div>
-                  <div className="bg-paper rounded-xl p-3"><h3 className="font-bold">Uy vazifasi</h3><p>{L.hw}</p></div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      <UnitContent u={u} />
     </div>
   )
 }

@@ -6,7 +6,7 @@ import * as E from '../lib/engine.js'
 import { buildLesson } from '../lib/quiz.js'
 import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
 import { speakDialog, stopSpeaking } from '../lib/voice.js'
-import { speakerGender } from '../data/primary/index.js'
+import { speakerGender, lessonGuide } from '../data/primary/index.js'
 import Koko from '../components/Koko.jsx'
 
 export default function Lesson() {
@@ -31,11 +31,17 @@ export default function Lesson() {
   const [built, setBuilt] = useState([])
   const [matchState, setMatchState] = useState({ sel: null, done: [], wrong: null, mistakes: 0 })
   const startedAt = useRef(Date.now())
+  // 1–4-sinf: dars ishlanmasi dars ichida — avval isinish/taqdimot, keyin mashq, oxirida "I can" va uy vazifasi
+  const guide = useMemo(() => (kid && lesson?.unit ? lessonGuide(kind, id) : null), [kid, lesson, kind, id])
+  const [started, setStarted] = useState(false)
+  const [selfCheck, setSelfCheck] = useState(null)
 
   const q = lesson?.questions[i]
   useEffect(() => { if (q?.say && q.kind === 'listen') setTimeout(() => speak(q.say), 250) }, [i]) // eslint-disable-line
   if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to={back}>Darslarga qaytish</Link></div>
   const total = lesson.questions.length
+  const gamesTo = kind !== 'krev' && (open ? `/class/${grade}/games/${id}` : `/app/games/${id}`)
+  if (guide && !started) return <KidIntro u={lesson.unit} kind={kind} guide={guide} teacher={!isStudent} back={back} onStart={() => { stopSpeaking(); startedAt.current = Date.now(); setStarted(true) }} />
 
   const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : q.kind === 'order' ? built.map((k) => q.tiles[k]).join(' ') === q.answerText : picked === q.answer
   async function check() {
@@ -66,8 +72,23 @@ export default function Lesson() {
           ? <p className="text-muted max-w-md">Bu ochiq dars — natija saqlanmaydi. XP, tanga va reyting uchun <Link to="/login" className="text-indigo font-semibold">o‘quvchi hisobi bilan kiring</Link>.</p>
           : result.ok ? <p className="font-display text-3xl font-bold">+{result.xp} XP · +{result.coins} tanga</p> : <p className="text-muted">{result.reason}</p>}
         {hwId && <p className="chip bg-green-100 text-green-800">Uy vazifasi topshirildi</p>}
+        {guide && (
+          <div className="w-full max-w-md flex flex-col gap-3 mt-2 text-left">
+            <div className="rounded-2xl border-2 border-line p-4 flex flex-col items-center gap-2">
+              <p className="font-bold text-center">Bugungi darsni qanday o‘zlashtirdingiz?</p>
+              <div className="flex gap-3" role="radiogroup" aria-label="O‘zini baholash">
+                {SELF.map(([e, en, tip], k) => (
+                  <button key={en} role="radio" aria-checked={selfCheck === k} onClick={() => { setSelfCheck(k); speak(en) }} className={`kid-btn h-16 px-4 flex flex-col items-center leading-tight ${selfCheck === k ? 'bg-sky text-white' : 'bg-white border-2 border-line text-ink'}`}><span className="text-2xl">{e}</span><span className="text-sm">{en}</span></button>
+                ))}
+              </div>
+              {selfCheck != null && <p className="text-[15px] text-center">{SELF[selfCheck][2]}</p>}
+            </div>
+            <p className="rounded-2xl bg-paper p-4 text-[15px]"><strong>🏠 Uy vazifasi:</strong> {guide.hw}</p>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3 justify-center mt-2">
           <button className="btn-ghost" onClick={() => window.location.reload()}>Qayta ishlash</button>
+          {guide && gamesTo && <Link className="kid-btn bg-sun text-[#0B1020] h-12 px-6 inline-flex items-center" to={gamesTo}>🎮 O‘yinlar</Link>}
           <button className="btn-dark" onClick={() => nav(back)}>Keyingi dars</button>
         </div>
       </div>
@@ -206,6 +227,74 @@ function MatchGame({ pairs, state, setState }) {
         ))}
         {state.done.length === pairs.length && <p className="font-kid font-semibold text-green-800 text-lg">Hammasi topildi!</p>}
       </div>
+    </div>
+  )
+}
+
+const SELF = [['👍', 'I can!', 'Zo‘r! Endi o‘yinlarda mustahkamlang.'], ['👌', 'Almost', 'Yaxshi! Yana bir marta mashq qiling.'], ['🤔', 'Not yet', 'Hechqisi yo‘q — darsni qayta ishlab ko‘ring.']]
+const INTRO = { kids: ['🖼️', 'Yangi so‘zlar', 'Rasmni bosing, tinglang va takrorlang!'], ksent: ['🧩', 'Gap tuzamiz', 'Namunani tinglang va ovoz chiqarib takrorlang.'], kstory: ['🎵', 'Isinish: chant', 'Avval birga kuylaymiz — qarsak bilan!'], ktest: ['🎵', 'Isinish: chant', 'Testdan oldin chantni bir kuylab olamiz.'], krev: ['⭐', 'Takror', 'O‘tgan unitlarni eslaymiz.'] }
+
+// Darsdan oldingi ekran: bugungi maqsadlar, isinish/taqdimot va o'qituvchi uchun 45 daqiqalik reja
+function KidIntro({ u, kind, guide, teacher, back, onStart }) {
+  const [ic, head, tip] = INTRO[kind]
+  const g = u.grammar?.[0]
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => () => stopSpeaking(), [])
+  async function playAll(lines) {
+    if (playing) { stopSpeaking(); setPlaying(false); return }
+    setPlaying(true); await speakDialog(lines.map((t) => ['F', t])); setPlaying(false)
+  }
+  return (
+    <div className="flex flex-col gap-5 max-w-[760px] mx-auto font-kid">
+      <div className="flex items-center gap-3">
+        <Link to={back} aria-label="Darsdan chiqish" className="w-11 h-11 rounded-full grid place-items-center hover:bg-white"><Icon name="x" /></Link>
+        <p className="text-muted font-semibold flex-1">{guide.title}</p>
+      </div>
+      <section className="rounded-[28px] p-6 flex flex-wrap items-center gap-4" style={{ background: u.color + '26' }}>
+        <span className="text-6xl" aria-hidden="true">{u.emoji}</span>
+        <div className="flex-1 min-w-[200px]">
+          <h1 className="text-3xl font-bold">Bugun biz…</h1>
+          <ul className="mt-1 flex flex-col gap-0.5 font-sans">{guide.aims.map((a) => <li key={a}>✅ {a}</li>)}</ul>
+        </div>
+      </section>
+      {kind !== 'krev' && (
+        <section className="card p-6 flex flex-col gap-4">
+          <h2 className="text-2xl font-bold">{ic} {head}</h2>
+          <p className="text-muted font-sans">{tip}</p>
+          {kind === 'kids' && <>
+            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3">{u.words.map((w) => <li key={w.en}><button onClick={() => speak(w.en)} className="w-full rounded-2xl border-2 border-line bg-white p-3 flex flex-col items-center gap-1 hover:-translate-y-0.5 transition"><span className="text-5xl">{w.pic}</span><strong className="text-lg">{w.en}</strong><span className="text-sm text-muted font-sans">{w.uz}</span></button></li>)}</ul>
+            <button onClick={() => playAll(u.words.map((w) => w.en))} className="self-start btn-ghost h-11"><Icon name={playing ? 'x' : 'speaker'} size={18} />{playing ? 'To‘xtatish' : 'Hammasini tinglash'}</button>
+          </>}
+          {kind === 'ksent' && g && <>
+            <p className="text-xl font-bold">{g.t}</p>
+            <p className="font-sans text-[15px]">{g.uz}</p>
+            <ul className="flex flex-col gap-2">{g.ex.map((e) => <li key={e}><button onClick={() => speak(e)} className="text-left text-xl inline-flex items-center gap-2 hover:text-indigo"><Icon name="speaker" size={18} className="text-muted" />{e}</button></li>)}</ul>
+          </>}
+          {(kind === 'kstory' || kind === 'ktest') && <>
+            <div className="rounded-2xl bg-[#FFF7E8] p-4 flex flex-col gap-1">{u.chant.map((l) => <p key={l} className="text-xl">{l}</p>)}</div>
+            <button onClick={() => playAll(u.chant)} className="self-start btn-ghost h-11"><Icon name={playing ? 'x' : 'speaker'} size={18} />{playing ? 'To‘xtatish' : 'Birga kuylash'}</button>
+          </>}
+        </section>
+      )}
+      <button autoFocus onClick={onStart} className="kid-btn bg-grass text-white h-16 px-10 text-xl self-center">Mashqni boshlash ▶</button>
+      {teacher && (
+        <details className="card p-5 font-sans">
+          <summary className="cursor-pointer font-bold text-lg">👩‍🏫 O‘qituvchi uchun: sinfda 45 daqiqalik reja</summary>
+          <div className="flex flex-col gap-4 mt-4">
+            <p className="text-[15px]"><strong>Jihozlar:</strong> {guide.materials.join(' · ')}</p>
+            <table className="w-full text-[15px]">
+              <thead><tr className="text-left text-muted"><th className="py-1 pr-3 w-16">Vaqt</th><th className="pr-3 w-40">Bosqich</th><th>Faoliyat</th></tr></thead>
+              <tbody>{guide.stages.map((s) => (
+                <tr key={s.name} className="border-t border-line align-top"><td className="py-2 pr-3 font-semibold whitespace-nowrap">{s.min} daq</td><td className="py-2 pr-3 font-semibold">{s.name}</td><td className="py-2"><ul className="list-disc pl-5">{s.steps.map((x) => <li key={x}>{x}</li>)}</ul></td></tr>
+              ))}</tbody>
+            </table>
+            <div className="grid gap-3 sm:grid-cols-2 text-[15px]">
+              <div className="bg-paper rounded-xl p-3"><h3 className="font-bold">Farqlash</h3><ul className="list-disc pl-5">{guide.diff.map((d) => <li key={d}>{d}</li>)}</ul></div>
+              <div className="bg-paper rounded-xl p-3"><h3 className="font-bold">Baholash</h3><p>{guide.assess}</p></div>
+            </div>
+          </div>
+        </details>
+      )}
     </div>
   )
 }

@@ -51,3 +51,13 @@ test('1–4-sinf o‘yinlari: har unitda o‘yin uchun yetarli so‘z, yulduz hi
   assert.equal(memoryStars(6, 6), 3); assert.equal(memoryStars(12, 6), 2); assert.equal(memoryStars(20, 6), 1)
   assert.equal(whackStars(10), 3); assert.equal(whackStars(6), 2); assert.equal(whackStars(1), 0)
 })
+
+test('1–4-sinf: har dars turida ichki ishlanma (maqsad, bosqich, uy vazifasi) bor', async () => {
+  const { PRIMARY, lessonGuide } = await import('../src/data/primary/index.js')
+  for (const g of [1, 2, 3, 4]) for (const u of PRIMARY[g].units) {
+    for (const kind of u.review ? ['krev'] : ['kids', 'ksent', 'kstory', 'ktest']) {
+      const L = lessonGuide(kind, u.id)
+      assert.ok(L && L.aims.length && L.stages.length && L.hw && L.diff && L.materials, `${u.id}/${kind}`)
+    }
+  }
+})
