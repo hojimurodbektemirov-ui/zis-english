@@ -95,3 +95,9 @@ html[data-theme='sepia'] { color-scheme: light; }
 [data-theme='dark'] .text-\[\#78350F\] { color: #fde68a; }
 [data-theme='dark'] .text-\[\#14532D\] { color: #bbf7d0; }
 [data-theme='dark'] .text-\[\#1D4ED8\] { color: #93c5fd; }
+/* 1–4-sinf o'yinlari: suzib yuruvchi va yoriladigan sharlar */
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+.balloon { animation: floaty 2.4s ease-in-out infinite; }
+@keyframes burst { to { transform: scale(1.6); opacity: 0 } }
+.balloon.popped { animation: burst .35s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .balloon { animation: none; } .balloon.popped { opacity: 0; } }
