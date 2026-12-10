@@ -4,9 +4,10 @@ import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
+import IeltsFull from './IeltsFull.jsx'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
 
-const TABS = [['overview', 'Umumiy'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
+const TABS = [['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
 
 // IELTS bo'limi — faqat login qilgan foydalanuvchilar uchun (App.jsx dagi RequireLogin)
 export default function Ielts() {
@@ -23,6 +24,7 @@ export default function Ielts() {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       <SaveStatus status={status} error={error} />
       {tab === 'overview' && <Overview rows={rows} />}
+      {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
       {tab === 'listening' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
       {tab === 'writing' && <Writing onDone={(task, r, text, prompt) => save({ section: 'writing', label: 'Writing ' + task, band: r.overall, details: { task, prompt, text, criteria: r.criteria, words: r.stats.words } })} />}
@@ -111,7 +113,7 @@ function Listening({ onDone }) {
         </div>
         <button className="btn-ghost h-10" onClick={() => setShowScript(!showScript)}>{showScript ? 'Matnni yashirish' : 'Matnni ko‘rish'}</button>
       </div>
-      {showScript && <div className="card p-6 flex flex-col gap-1.5 text-[15px]">{LISTENING.script.map(([w, l], i) => <p key={i}><strong className="text-teal mr-2">{w === 'A' ? 'Librarian:' : 'Laura:'}</strong>{l}</p>)}</div>}
+      {showScript && <div className="card p-6 flex flex-col gap-1.5 text-[15px]">{LISTENING.script.map(([w, l], i) => <p key={i}><strong className="text-teal mr-2">{LISTENING.names[w]}:</strong>{l}</p>)}</div>}
       <p className="text-sm text-muted">1–4: bitta so‘z yoki raqam yozing.</p>
       <QuizBlock questions={LISTENING.questions} onDone={onDone} />
     </div>

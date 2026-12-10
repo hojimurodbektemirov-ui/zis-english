@@ -126,6 +126,8 @@ const demo = {
   // Imtihon
   async mocks() { const db = load(); return db.mocks.filter((m) => m.userId === localStorage.getItem(SESSION)) },
   async saveMock(m) { const db = load(); const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), ...m }; db.mocks.push(row); save(db); return row },
+  async tts() { throw new Error('Diktor ovozlari faqat Supabase rejimida yaratiladi') },
+  async examResultsFor(ids) { const db = load(); const set = new Set(ids); return (db.examResults || []).filter((r) => set.has(r.userId)).sort((a, b) => b.at.localeCompare(a.at)) },
   // IELTS / CEFR natijalari (Supabase rejimida — exam_results jadvali)
   async examResults(exam) { const db = load(); const id = localStorage.getItem(SESSION); return (db.examResults || []).filter((r) => r.userId === id && (!exam || r.exam === exam)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50) },
   async saveExamResult(r) { const db = load(); db.examResults = db.examResults || []; const row = { id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), at: new Date().toISOString(), details: {}, ...r }; db.examResults.push(row); save(db); return row },
@@ -216,6 +218,17 @@ const live = {
   async resetDemo() {},
   async mocks() { return must(await sb.from('mock_results').select('*').eq('user_id', await uid())).map((m) => ({ ...camel(m), at: m.created_at })) },
   async saveMock(m) { return camel(must(await sb.from('mock_results').insert({ user_id: await uid(), ...m }).select().single())) },
+  // Diktor ovozlari (faqat admin): edge function "tts" yetishmayotgan mp3 larni yaratadi
+  async tts(body) {
+    const { data, error } = await sb.functions.invoke('tts', { body })
+    if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg } catch (e) {} throw new Error(msg) }
+    return data
+  },
+  // O'qituvchi / admin / ota-ona: o'quvchilar natijalari (RLS faqat ruxsat etilganlarini qaytaradi)
+  async examResultsFor(ids) {
+    if (!ids.length) return []
+    return must(await sb.from('exam_results').select('*').in('user_id', ids).order('created_at', { ascending: false }).limit(1000)).map((r) => ({ ...camel(r), at: r.created_at }))
+  },
   async examResults(exam) {
     let q = sb.from('exam_results').select('*').eq('user_id', await uid()).order('created_at', { ascending: false }).limit(50)
     if (exam) q = q.eq('exam', exam)
