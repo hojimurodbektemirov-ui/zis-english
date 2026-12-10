@@ -5,7 +5,8 @@ import * as E from './lib/engine.js'
 import { Icon, Logo, RewardToast, ThemeToggle } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
 import Grade from './pages/Grade.jsx'
-import { YearPlan, UnitPlan } from './pages/Primary.jsx'
+import { UnitPlan } from './pages/Primary.jsx'
+import KidGames from './pages/KidGames.jsx'
 import Ielts from './pages/Ielts.jsx'
 import Cefr from './pages/Cefr.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
@@ -59,7 +60,8 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/class/:grade" element={<PublicLayout><Grade /></PublicLayout>} />
         <Route path="/class/:grade/lesson/:kind/:id" element={<PublicLayout><Lesson /></PublicLayout>} />
-        <Route path="/class/:grade/plan" element={<PublicLayout wide><YearPlan /></PublicLayout>} />
+        <Route path="/class/:grade/games/:id" element={<PublicLayout><KidGames /></PublicLayout>} />
+        <Route path="/class/:grade/plan" element={<Navigate to=".." relative="path" replace />} />
         <Route path="/class/:grade/unit/:id" element={<PublicLayout wide><UnitPlan /></PublicLayout>} />
         {/* Yopiq: IELTS va CEFR — login va parol bilan */}
         <Route path="/ielts" element={<RequireLogin><PublicLayout wide><Ielts /></PublicLayout></RequireLogin>} />
@@ -147,6 +149,7 @@ function Shell() {
             <Route index element={user.role === 'teacher' ? <Teacher /> : user.role === 'parent' ? <Parent /> : user.role === 'admin' ? <Admin /> : <Home />} />
             <Route path="learn" element={<Learn />} />
             <Route path="lesson/:kind/:id" element={<Lesson />} />
+            <Route path="games/:id" element={<KidGames />} />
             <Route path="words" element={<Words />} />
             <Route path="duel" element={<Duel />} />
             <Route path="league" element={<League />} />

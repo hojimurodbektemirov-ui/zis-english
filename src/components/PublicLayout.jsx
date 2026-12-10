@@ -31,14 +31,16 @@ export default function PublicLayout({ children, wide = false }) {
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
           <div className="flex flex-wrap items-center gap-4">
             {/* Maktabning rasmiy logotipi o'z to'q yashil fonida — har uchala rejimda bir xil ko'rinadi */}
-            <img src={zisLogo} alt="Zafar International School" width="720" height="166" className="h-12 w-auto rounded-xl" />
+            <a href="https://zafar-school.uz/" target="_blank" rel="noopener" title="Zafar International School — rasmiy sayt" className="rounded-xl hover:opacity-90 focus-visible:outline-2">
+              <img src={zisLogo} alt="Zafar International School — rasmiy sayt" width="720" height="166" className="h-12 w-auto rounded-xl" />
+            </a>
             <span className="flex items-center gap-2"><ZisMark className="w-8 h-8" /><span className="font-display font-bold text-ink text-base">ZIS English</span></span>
             <span>© {new Date().getFullYear()} ZIS English. All rights reserved.</span>
           </div>
-          <span className="flex items-center gap-2.5">
+          <a href="https://prostudent.uz/" target="_blank" rel="noopener" title="ZIS IT Department — prostudent.uz" className="flex items-center gap-2.5 rounded-xl hover:opacity-90">
             <ItMark className="w-9 h-9 shrink-0" />
             <span className="leading-tight"><small className="block text-[12px]">Developed by</small><b className="text-ink">ZIS IT Department</b></span>
-          </span>
+          </a>
         </div>
       </footer>
     </div>

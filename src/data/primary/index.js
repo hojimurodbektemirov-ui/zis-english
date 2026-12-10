@@ -26,20 +26,6 @@ const G1_WEEK = [
   ['Gapirish va takror', 'O‘yinlar, rolli o‘yin, loyiha taqdimoti, portfolio yoki norasmiy tekshiruv'],
 ]
 
-export const ASSESSMENT = [
-  ['Har hafta', 'Buyruqlarga munosabat, faollik, so‘zlarni eslash, gapirishga tayyorlik va o‘qish ravonligini kuzatish.'],
-  ['Har unit oxirida', 'Rasm–so‘z tekshiruvi, qisqa tinglash topshirig‘i va unit tili bilan og‘zaki savol (platformadagi “Unit testi”).'],
-  ['Takrorlash haftalari', 'Oxirgi ikki unit bo‘yicha aralash ko‘nikmalar: moslashtirish, rasm tasviri, fonika, tinglash/o‘qish.'],
-  ['Portfolio', 'Tanlangan Workbook sahifalari, rasmlar/loyihalar, yozma ishlar va o‘qituvchi izohlari.'],
-  ['Yil yakuni', 'Stresssiz yakka yoki juftlik topshiriqlari: tinglash, gapirish, o‘qish va yozish.'],
-]
-
-export const RESOURCES = [
-  ['British Council · LearnEnglish Kids', 'Qo‘shiqlar, qisqa hikoyalar, tinglash mashqlari va chop etiladigan materiallar.', 'https://learnenglishkids.britishcouncil.org/'],
-  ['Oxford Owl · Free eBook Library', '3–11 yosh uchun bepul elektron kitoblar va fonika kitobchalari (ro‘yxatdan o‘tish talab qilinishi mumkin).', 'https://home.oxfordowl.co.uk/reading/free-ebooks/'],
-  ['Cambridge English · Pre A1 Starters / A1 Movers', 'Rasmli tinglash va o‘qish tayyorgarlik mashqlari — vaqti-vaqti bilan takror uchun.', 'https://www.cambridgeenglish.org/learning-english/activities-for-learners/'],
-]
-
 const byId = {}
 function prep(G) {
   G.week = G.grade === 1 ? G1_WEEK : SHARED_WEEK
