@@ -238,3 +238,12 @@ export function lessonPlans(grade, unitId) {
   if (!G || !u || u.grade !== grade) return []
   return u.weeks.map((week, w) => ({ week, lessons: u.review ? reviewWeek(G, u, w) : unitWeek(G, u, w) }))
 }
+
+// Dars ichidagi qo'llanma: dars turiga mos ishlanma (maqsad, sinfdagi bosqichlar, uy vazifasi)
+const GUIDE_AT = { kids: [0, 0], ksent: [0, 1], kstory: [-1, 2], ktest: [-1, 6], krev: [0, 6] }
+export function lessonGuide(kind, unitId) {
+  const u = byId[unitId]; const at = GUIDE_AT[kind]
+  if (!u || !at) return null
+  const plans = lessonPlans(u.grade, unitId)
+  return plans.at(at[0])?.lessons[at[1]] || null
+}
