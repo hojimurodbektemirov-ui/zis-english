@@ -81,3 +81,8 @@ html[data-theme='sepia'] { color-scheme: light; }
 [data-theme='dark'] [role='progressbar'] { background-color: #2b3452 !important; }
 [data-theme='dark'] a[title='Liga'] { color: #e6e9f2 !important; }
 [data-theme='sepia'] [role='progressbar'] { background-color: #e6d8bb !important; }
+/* ZIS English belgisi: yorug'da to'q pufak + lime Z, dark rejimda teskari */
+.zis-mark .zm-b { fill: #0B1020; }
+.zis-mark .zm-z { stroke: #D4FF3A; }
+[data-theme='dark'] .zis-mark .zm-b { fill: #D4FF3A; }
+[data-theme='dark'] .zis-mark .zm-z { stroke: #0B1020; }

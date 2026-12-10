@@ -48,10 +48,31 @@ export function Icon({ name, size = 20, stroke = 2, className = '', fill = 'none
 // Talaffuz: eng tabiiy native ovoz bilan (src/lib/voice.js — aksent va ovozni foydalanuvchi tanlaydi)
 export function speak(text) { voiceSpeak(text) }
 
+// ZIS English belgisi: nutq pufakchasidagi Z (ranglar index.css .zis-mark orqali, dark rejimda almashadi)
+export function ZisMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 64 64" className={`zis-mark ${className}`} aria-hidden="true">
+      <path className="zm-b" d="M14 2h36a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12H24l-12 8v-8.6A12 12 0 0 1 2 44V14A12 12 0 0 1 14 2z" />
+      <path className="zm-z" d="M20 18h24L20 40h24" fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// ZIS IT Department belgisi: maktab ranglarida </> kod belgisi
+export function ItMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#0F4037" />
+      <path d="M23 21 12 32l11 11M41 21l11 11-11 11" fill="none" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M36 16 28 48" stroke="#2EB540" strokeWidth="5.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function Logo({ kid = false, compact = false }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className={`w-10 h-10 shrink-0 rounded-xl bg-ink text-lime flex items-center justify-center font-bold text-lg ${kid ? 'font-kid' : 'font-display'}`}>Z</span>
+      <ZisMark className="w-10 h-10 shrink-0" />
       <span className={`font-bold text-[21px] tracking-tight ${kid ? 'font-kid' : 'font-display'} ${compact ? 'hidden sm:inline' : ''}`}>ZIS English</span>
     </span>
   )
