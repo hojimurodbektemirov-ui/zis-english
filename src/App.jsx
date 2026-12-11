@@ -26,6 +26,13 @@ import Parent from './pages/Parent.jsx'
 import Admin from './pages/Admin.jsx'
 import Leaderboard from './pages/Leaderboard.jsx'
 
+function awardError(e) {
+  const m = String(e?.message || e || '')
+  if (/faqat o.quvchilar/i.test(m)) return 'Dars tugadi. Ustoz va adminlarga XP yozilishi uchun server yangilanishi (0008 SQL) kerak.'
+  if (/fetch|network|Failed/i.test(m)) return 'Dars tugadi, lekin internet uzilgani uchun XP yozilmadi.'
+  return 'Dars tugadi, lekin XP yozilmadi: ' + m
+}
+
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
@@ -43,10 +50,12 @@ export default function App() {
   useEffect(() => { refresh() }, [refresh])
 
   // Faoliyat yakunlanganda: serverga yuborish, profil va mukofotni yangilash
+  // Xato bo'lsa ham (tarmoq, server yangilanmagan) dars/o'yin yakunlanadi — natija sababi bilan qaytadi
   const award = useCallback(async (input) => {
-    const r = await api.award(input)
+    let r
+    try { r = await api.award(input) } catch (e) { r = { ok: false, reason: awardError(e) } }
     if (r.profile) setUser(r.profile)
-    setDaily(await api.daily())
+    try { setDaily(await api.daily()) } catch (e) {}
     setToast(r)
     return r
   }, [])
