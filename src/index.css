@@ -160,3 +160,22 @@ html[data-theme='sepia'] { color-scheme: light; }
 .avatar-epic::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; background: var(--glow); filter: blur(6px); opacity: .55; z-index: -2; animation: avatar-spin 4s linear infinite; }
 @keyframes avatar-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .avatar-epic::before, .avatar-epic::after { animation: none; } }
+
+/* ───────── Statistika grafiklari (bir rang: indigo; ketma-ket shkala 5 pog'ona) ───────── */
+.viz { --viz-1: #4338CA; --viz-1-soft: #C7CCFB; --viz-grid: #E4E7EF; --viz-track: #EEF0F7;
+  --seq-0: #F1F2FA; --seq-1: #D4D8FB; --seq-2: #A5ACF5; --seq-3: #6E72E3; --seq-4: #4338CA; }
+[data-theme='dark'] .viz { --viz-1: #8B95F8; --viz-1-soft: #3A4280; --viz-grid: #2b3452; --viz-track: #1f2642;
+  --seq-0: #1b2138; --seq-1: #2c3570; --seq-2: #4450a8; --seq-3: #6872de; --seq-4: #a5b4fc; }
+[data-theme='sepia'] .viz { --viz-grid: #e0cfae; --viz-track: #efe3c8; --seq-0: #efe5cf; }
+.viz-tip { position: absolute; z-index: 20; pointer-events: none; transform: translate(-50%, calc(-100% - 10px));
+  background: #0B1020; color: #fff; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.35;
+  white-space: nowrap; box-shadow: 0 8px 24px rgba(11,16,32,.18); }
+[data-theme='dark'] .viz-tip { background: #e6e9f2; color: #0b1020; }
+.viz-col { transition: opacity .15s ease; }
+.viz:hover .viz-col { opacity: .55; }
+.viz .viz-col.on { opacity: 1; }
+@keyframes rise { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+.viz-rise { transform-origin: bottom; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.viz-grow { transform-origin: left; animation: grow .5s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .viz-rise, .viz-grow { animation: none; } }
