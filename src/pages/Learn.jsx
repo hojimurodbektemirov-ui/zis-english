@@ -10,8 +10,9 @@ import { Icon, Bar } from '../components/ui.jsx'
 
 export default function Learn() {
   const { user } = useApp()
-  const band = E.bandOf(user.grade)
-  const [grade, setGrade] = useState(BOOKS[user.grade] ? user.grade : 7)
+  const myGrade = E.learnGrade(user)
+  const band = E.bandOf(myGrade)
+  const [grade, setGrade] = useState(BOOKS[myGrade] ? myGrade : 7)
   const [done, setDone] = useState({})
   useEffect(() => {
     // Tugatilgan darslar: faoliyat tarixidagi ref lar (demo: logs; supabase: daily ref_runs bilan cheklangan)

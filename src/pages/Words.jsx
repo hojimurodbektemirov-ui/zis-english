@@ -12,7 +12,7 @@ export default function Words() {
   const { user, award } = useApp()
   const [mine, setMine] = useState([])
   useEffect(() => { api.myWords().then(setMine).catch(() => {}) }, [])
-  const all = useMemo(() => [...allWordsFor(user.grade), ...mine.map((w) => ({ en: w.en, uz: w.uz || '—', example: w.def, unit: MY_UNIT }))], [user.grade, mine])
+  const all = useMemo(() => [...allWordsFor(E.learnGrade(user)), ...mine.map((w) => ({ en: w.en, uz: w.uz || '—', example: w.def, unit: MY_UNIT }))], [user.grade, user.role, mine])
   const units = useMemo(() => [...new Set(all.map((w) => w.unit))], [all])
   const [reviews, setReviews] = useState({})
   const [mode, setMode] = useState('review')

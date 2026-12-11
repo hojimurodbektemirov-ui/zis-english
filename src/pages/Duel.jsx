@@ -20,7 +20,8 @@ export default function Duel() {
   const [flash, setFlash] = useState(null); const [rival, setRival] = useState(RIVALS[0]); const [res, setRes] = useState(null)
   const timer = useRef(null); const oppTimer = useRef(null); const flashT = useRef(null)
   const oppRef = useRef({ score: 0, done: 0 }); const finished = useRef(false)
-  const used = user.role === 'student' ? daily?.counts?.duel || 0 : 0
+  const earns = E.EARNS_XP(user.role)
+  const used = earns ? daily?.counts?.duel || 0 : 0
   const skill = 0.45 + (user.leagueTier || 1) * 0.07
 
   function start() {
@@ -99,7 +100,7 @@ export default function Duel() {
           <p className="text-[#B7BED0]">Lug‘at va grammatika aralash. Ko‘proq to‘g‘ri javob bergan yutadi; teng bo‘lsa — tezroq tugatgan.</p>
           <div className="flex gap-4 text-sm"><span>G‘alaba: 30 XP / 10 tanga</span><span>Mag‘lubiyat: 10 XP / 2 tanga</span></div>
           <button onClick={start} disabled={used >= 10} className="btn-lime h-14 mt-2">{used >= 10 ? 'Bugungi limit (10) tugadi' : 'Raqib topish'}</button>
-          {isStudent ? <p className="text-[13px] text-[#B7BED0]">Bugun: {used} / 10 duel · raqib kuchi {Math.round(skill * 100)}%</p> : <p className="text-[13px] text-[#B7BED0]">Sparring-raqib bilan mashq (ball faqat o‘quvchilarga yoziladi)</p>}
+          {earns ? <p className="text-[13px] text-[#B7BED0]">Bugun: {used} / 10 duel · raqib kuchi {Math.round(skill * 100)}%</p> : <p className="text-[13px] text-[#B7BED0]">Sparring-raqib bilan mashq (ota-onalar uchun ball yozilmaydi)</p>}
         </div>
         <div className="card p-8 flex flex-col gap-4">
           <Icon name="users" size={36} className="text-indigo" />
@@ -207,7 +208,7 @@ function LiveRoom({ code, host, onExit }) {
       const rank = E.duelRanking(peersRef.current, dd.state.scores)
       const p = rank.findIndex((r) => r.id === me.id) + 1
       const w = p === 1 && rank.length > 1
-      if (user.role === 'student') award({ activity: w ? 'duel_win' : 'duel_loss', accuracy: Math.round((dd.state.my.score / 10) * 100) / 100, ref: 'live-' + code + '-' + g, topic: 'Vocabulary' }).then((r) => setReward({ g, r }))
+      if (E.EARNS_XP(user.role)) award({ activity: w ? 'duel_win' : 'duel_loss', accuracy: Math.round((dd.state.my.score / 10) * 100) / 100, ref: 'live-' + code + '-' + g, topic: 'Vocabulary' }).then((r) => setReward({ g, r }))
     }, 2000)
   }, [over, g]) // eslint-disable-line
 

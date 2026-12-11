@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
@@ -21,7 +22,8 @@ export default function League() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap justify-between items-end gap-4">
-        <div><p className="eyebrow">{E.BAND_LABEL[E.bandOf(user.grade)]} · 30 kishilik guruh</p><h1 className="text-4xl font-bold">Haftalik liga</h1></div>
+        <div><p className="eyebrow">{E.BAND_LABEL[E.bandFor(user)]} · 30 kishilik guruh</p><h1 className="text-4xl font-bold">Haftalik liga</h1></div>
+        <Link to="/app/rating" className="btn-ghost h-10"><Icon name="star" size={16} />Umumiy reyting</Link>
         <span className="chip bg-white border border-line h-10 px-4"><Icon name="clock" size={16} />Yangilanishiga: {untilMonday()}</span>
       </div>
 
@@ -60,7 +62,7 @@ export default function League() {
           <p>Faqat shu haftada yig‘ilgan XP hisoblanadi. Har dushanba 00:00 da yangilanadi.</p>
           <table className="text-sm w-full"><thead><tr className="text-left text-muted"><th className="py-1">Liga</th><th>O‘tish</th><th>Tushish</th></tr></thead>
             <tbody>{E.TIERS.map((t) => <tr key={t.id} className="border-t border-line"><td className="py-1.5 font-semibold">{t.name}</td><td>{t.promote ? `Top ${t.promote}` : '—'}</td><td>{t.id === 1 ? 'Yo‘q' : `${t.demoteFrom}–30`}</td></tr>)}</tbody></table>
-          <p className="text-muted text-sm">1–4, 5–7 va 8–11-sinflar alohida ligalarda raqobatlashadi.</p>
+          <p className="text-muted text-sm">1–4, 5–7, 8–11-sinflar va ustozlar alohida ligalarda raqobatlashadi. Hamma birga — <Link to="/app/rating" className="text-indigo font-semibold">umumiy reytingda</Link>.</p>
         </aside>
       </div>
     </div>
