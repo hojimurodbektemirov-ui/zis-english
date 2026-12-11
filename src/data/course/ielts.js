@@ -570,3 +570,10 @@ export const IELTS_COURSE = {
     },
   ],
 }
+
+// Mavzu lug'atini darslarga qo'shamiz (o'yinlar va "Lug'at" bloki uchun)
+import { IELTS_VOCAB } from './ieltsVocab.js'
+for (const m of IELTS_COURSE.modules) for (const l of m.lessons) {
+  const add = IELTS_VOCAB[l.id]
+  if (add) l.vocab = [...(l.vocab || []), ...add.filter(([en]) => !(l.vocab || []).some((v) => v[0] === en))]
+}

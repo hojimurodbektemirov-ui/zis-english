@@ -4,6 +4,7 @@ import { QuizBlock } from './ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from './WordLookup.jsx'
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
+import LessonGames, { Cards, dueCount } from './LessonGames.jsx'
 
 // IELTS / CEFR kurslari: modul → dars (nazariya, misollar, lug'at, matn/audio, mashq, yozma/og'zaki topshiriq).
 // Tugatilgan darslar har bir foydalanuvchi uchun alohida, shu brauzerda saqlanadi.
@@ -15,6 +16,7 @@ function writeDone(uid, set) { try { localStorage.setItem(keyOf(uid), JSON.strin
 export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', userId }) {
   const [done, setDone] = useState(() => readDone(userId))
   const [open, setOpen] = useState(null) // dars id
+  const [review, setReview] = useState(null) // { vocab, done? }
   const flat = useMemo(() => course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m }))), [course])
   const total = flat.length
   const nDone = flat.filter((l) => done.has(l.id)).length
@@ -24,12 +26,24 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
   const idx = flat.findIndex((l) => l.id === open)
   if (idx >= 0) {
     const lesson = flat[idx]
-    return <LessonView key={lesson.id} lesson={lesson} color={color} soft={soft} done={done.has(lesson.id)}
+    return <LessonView key={lesson.id} lesson={lesson} color={color} soft={soft} done={done.has(lesson.id)} userId={userId}
       prev={flat[idx - 1]} next={flat[idx + 1]} onOpen={setOpen} onBack={() => setOpen(null)}
       onComplete={() => markDone(lesson.id)} />
   }
 
   const nextUp = flat.find((l) => !done.has(l.id))
+  // Kunlik takrorlash: o'tilgan darslar lug'ati, Leitner bo'yicha muddati kelganlari
+  const studied = flat.filter((l) => done.has(l.id)).flatMap((l) => l.vocab || [])
+  if (review) return (
+    <div className="card p-6 flex flex-col gap-4 max-w-3xl">
+      <button className="btn-ghost h-10 self-start" onClick={() => setReview(null)}><Icon name="back" />Barcha darslar</button>
+      <h2 className="text-2xl font-bold">🔁 Kunlik takrorlash</h2>
+      {review.done ? (
+        <div className="flex flex-col gap-3 items-start"><p className="text-lg">{review.done}</p><button className="btn-dark" onClick={() => setReview(null)}>Darslarga qaytish</button></div>
+      ) : <Cards vocab={review.vocab} userId={userId} color={color} onFinish={(pct, note) => setReview({ ...review, done: note })} />}
+    </div>
+  )
+  const due = dueCount(userId, studied)
   return (
     <div className="flex flex-col gap-6">
       <div className="card p-6 flex flex-col gap-4">
@@ -40,6 +54,13 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
         <Bar pct={(nDone / total) * 100} color={color} h={10} />
         {nextUp && <button className="btn-dark self-start" onClick={() => setOpen(nextUp.id)}><Icon name="arrow" />{nDone ? 'Davom etish' : 'Boshlash'}: {nextUp.title}</button>}
         {!nextUp && <p className="chip bg-green-100 text-green-800 self-start">Barcha darslar tugatildi — endi to‘liq testlarni ishlang!</p>}
+        {studied.length >= 4 && (
+          <div className="rounded-2xl p-4 flex flex-wrap items-center gap-3" style={{ background: soft }}>
+            <span className="text-2xl" aria-hidden="true">🔁</span>
+            <span className="flex-1 min-w-[200px]"><span className="block font-bold">Kunlik takrorlash</span><span className="block text-sm text-ink/75">{due ? `Bugun ${due} ta so‘zni takrorlash vaqti keldi (oraliq takrorlash usuli).` : 'Bugungi takrorlash bajarildi. Ertaga yangi so‘zlar qaytadi.'}</span></span>
+            <button className="btn-dark h-11" onClick={() => setReview({ vocab: studied })}>{due ? 'Takrorlash' : 'Baribir mashq qilish'}</button>
+          </div>
+        )}
       </div>
 
       {course.roadmap && (
@@ -77,7 +98,7 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
   )
 }
 
-function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onComplete }) {
+function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onComplete, userId }) {
   const [checked, setChecked] = useState(false)
   const needsQuiz = lesson.practice?.length > 0
   return (
@@ -126,6 +147,8 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
         )}
 
         {lesson.task && <Task task={lesson.task} color={color} onDone={onComplete} />}
+
+        <LessonGames lesson={lesson} userId={userId} color={color} />
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
           {!done && (!needsQuiz || checked) && <button className="btn-dark" onClick={onComplete}><Icon name="check" />Darsni tugatdim</button>}
