@@ -40,6 +40,42 @@ export const SHOP = [
   { id: 'gift',      name: 'Real sovg‘a (daftar / ruchka / sertifikat)', price: 2500, rule: 'quarter1', note: 'Chorakda 1 marta, tasdiq bilan', approval: true },
 ]
 
+// ── Avatarlar: do'kondagi «Oddiy» va «Noyob (Epic)» to'plamlari, har birida bir nechta ko'rinish ──
+// tier: 'free' — hammaga; 'basic' — «Oddiy avatar» xaridi; 'epic' — «Noyob avatar» xaridi. Adminlarga hammasi ochiq.
+export const AVATARS = [
+  { id: 'initials', tier: 'free',  name: 'Ism harflari', bg: '#EEF0F7', fg: '#0B1020' },
+  { id: 'b-fox',    tier: 'basic', name: 'Tulki',     emoji: '🦊', bg: '#FFEDD5', ring: '#F97316' },
+  { id: 'b-panda',  tier: 'basic', name: 'Panda',     emoji: '🐼', bg: '#F1F5F9', ring: '#475569' },
+  { id: 'b-owl',    tier: 'basic', name: 'Boyqush',   emoji: '🦉', bg: '#FEF3C7', ring: '#B45309' },
+  { id: 'b-cat',    tier: 'basic', name: 'Mushuk',    emoji: '🐱', bg: '#FCE7F3', ring: '#DB2777' },
+  { id: 'b-frog',   tier: 'basic', name: 'Qurbaqa',   emoji: '🐸', bg: '#DCFCE7', ring: '#16A34A' },
+  { id: 'b-book',   tier: 'basic', name: 'Kitobxon',  emoji: '📚', bg: '#E0E7FF', ring: '#4338CA' },
+  { id: 'e-dragon', tier: 'epic',  name: 'Ajdar',     emoji: '🐉', bg: '#052E16', glow: ['#22C55E', '#FACC15', '#22C55E'] },
+  { id: 'e-unicorn',tier: 'epic',  name: 'Yakshoxli ot', emoji: '🦄', bg: '#2E1065', glow: ['#F0ABFC', '#818CF8', '#5EEAD4', '#F0ABFC'] },
+  { id: 'e-crown',  tier: 'epic',  name: 'Toj',       emoji: '👑', bg: '#422006', glow: ['#FDE047', '#F59E0B', '#FFF7AE', '#FDE047'] },
+  { id: 'e-rocket', tier: 'epic',  name: 'Raketa',    emoji: '🚀', bg: '#0C1A3D', glow: ['#38BDF8', '#F43F5E', '#38BDF8'] },
+  { id: 'e-fire',   tier: 'epic',  name: 'Olov',      emoji: '🔥', bg: '#450A0A', glow: ['#F97316', '#EF4444', '#FDE047', '#F97316'] },
+  { id: 'e-galaxy', tier: 'epic',  name: 'Galaktika', emoji: '🌌', bg: '#020617', glow: ['#A78BFA', '#22D3EE', '#F472B6', '#A78BFA'] },
+  { id: 'e-diamond',tier: 'epic',  name: 'Olmos',     emoji: '💎', bg: '#083344', glow: ['#67E8F9', '#FFFFFF', '#A5B4FC', '#67E8F9'] },
+]
+export const AVATAR_TIER_LABEL = { free: 'Bepul', basic: 'Oddiy', epic: 'Noyob (Epic)' }
+// Qaysi ko'rinish ochiq: admin — hammasi; epic xaridi — oddiy ham, noyob ham; oddiy xarid — faqat oddiylar
+export function avatarUnlocked(u, look) {
+  const a = typeof look === 'string' ? AVATARS.find((x) => x.id === look) : look
+  if (!a) return false
+  if (a.tier === 'free' || u?.role === 'admin') return true
+  if (a.tier === 'basic') return u?.frame === 'basic' || u?.frame === 'epic'
+  return u?.frame === 'epic'
+}
+// Ko'rsatiladigan avatar: tanlangani ochiq bo'lsa — o'sha, aks holda ('default' — hali tanlanmagan) ramkaga mos birinchi ko'rinish
+export function avatarOf(u) {
+  const a = AVATARS.find((x) => x.id === u?.avatar)
+  if (a && (u?.role === undefined || avatarUnlocked(u, a))) return a
+  if (u?.frame === 'epic') return AVATARS.find((x) => x.tier === 'epic')
+  if (u?.frame === 'basic') return AVATARS.find((x) => x.tier === 'basic')
+  return AVATARS[0]
+}
+
 // ── Sana (Toshkent vaqti) ──
 export function dayOf(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
@@ -183,7 +219,7 @@ export function buy(profile, purchases, itemId, now = new Date()) {
   const p = { ...profile, coins: profile.coins - it.price }
   if (it.rule === 'freeze') p.streakFreezes += 1
   if (it.id === 'xp2') p.xp2Until = new Date(now.getTime() + 15 * 60000).toISOString()
-  if (it.id === 'avatar') p.frame = 'basic'
+  if (it.id === 'avatar' && p.frame !== 'epic') p.frame = 'basic' // epic bor bo'lsa pasaytirmaymiz
   if (it.id === 'epic') p.frame = 'epic'
   return { profile: p, purchase: { id: crypto.randomUUID(), userId: profile.id, itemId, price: it.price, status: it.approval ? 'pending' : 'done', at: now.toISOString() } }
 }

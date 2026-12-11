@@ -153,3 +153,10 @@ html[data-theme='sepia'] { color-scheme: light; }
 @media (prefers-reduced-motion: reduce) {
   .aurora-enter, .aurora-card::before, .aurora-card > *, .aurora-card.is-error { animation: none; }
 }
+
+/* Noyob (epic) avatar: aylanuvchi nurli ramka */
+.avatar-epic { position: relative; isolation: isolate; }
+.avatar-epic::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: var(--glow); z-index: -1; animation: avatar-spin 4s linear infinite; }
+.avatar-epic::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; background: var(--glow); filter: blur(6px); opacity: .55; z-index: -2; animation: avatar-spin 4s linear infinite; }
+@keyframes avatar-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .avatar-epic::before, .avatar-epic::after { animation: none; } }
