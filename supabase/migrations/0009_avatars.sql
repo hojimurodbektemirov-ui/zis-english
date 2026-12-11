@@ -6,6 +6,9 @@
 --  2) Tuzatish: «Noyob» ramkasi bor odam «Oddiy»ni olsa, ramka pasayib ketardi.
 --  3) Liga va umumiy reytingda avatar ko'rinadi.
 
+-- Supabase SQL Editor'da search_path boshqacha bo'lishi mumkin — public sxemani aniq belgilaymiz
+set search_path = public, extensions;
+
 create or replace function public.protect_profile() returns trigger
 language plpgsql as $$
 begin

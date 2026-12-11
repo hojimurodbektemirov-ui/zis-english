@@ -59,7 +59,7 @@ test('server migratsiyasi: ustoz faoliyatlari va reyting mijoz bilan mos', () =>
     assert.match(sql, new RegExp(`\\('${k}',\\s*${a.xp},\\s*${a.coins},\\s*${lim}\\)`), k)
   }
   assert.match(sql, /when 'staff' then '\{"lesson":1,"teach":1\}'/)
-  assert.match(sql, /create or replace function public\.leaderboard/)
+  assert.match(sql, /create function public\.leaderboard/)
   assert.match(sql, /revoke execute on function public\._award_core/)
   assert.doesNotMatch(sql, /v_msgs \|\| '[^']*'\s*;/) // text[] || 'matn' xatosi qaytmasin
 })
