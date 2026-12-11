@@ -72,7 +72,7 @@ function Writing() {
       </div>
       <div className="lg:w-[380px] w-full card p-6 flex flex-col gap-4">
         {!res ? (
-          <><h2 className="font-bold text-lg">Nimalar baholanadi</h2>{['Task Response — savolga to‘liq javob', 'Coherence & Cohesion — mantiq, bog‘lovchilar', 'Lexical Resource — so‘z boyligi', 'Grammatical Range & Accuracy'].map((x) => <p key={x} className="text-[15px] text-muted">{x}</p>)}<p className="text-[13px] text-muted">{MODE === 'supabase' ? 'Baholovchi: Claude (server).' : 'Demo rejimda oflayn baholovchi ishlaydi — Claude ulanganda aniqroq bo‘ladi.'}</p></>
+          <><h2 className="font-bold text-lg">Nimalar baholanadi</h2>{['Task Response — savolga to‘liq javob', 'Coherence & Cohesion — mantiq, bog‘lovchilar', 'Lexical Resource — so‘z boyligi', 'Grammatical Range & Accuracy'].map((x) => <p key={x} className="text-[15px] text-muted">{x}</p>)}<p className="text-[13px] text-muted">{MODE === 'supabase' ? 'Baholovchi: sun’iy intellekt (server).' : 'Demo rejimda oflayn baholovchi ishlaydi — server ulanganda aniqroq bo‘ladi.'}</p></>
         ) : (
           <>
             <div className="flex justify-between items-baseline"><h2 className="font-bold text-lg">Baho</h2><span className="font-display text-5xl font-bold">{res.overall}</span></div>

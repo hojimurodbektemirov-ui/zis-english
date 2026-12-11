@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
     if (response.stop_reason === 'refusal') return json({ error: 'refused' }, 422)
     const block = response.content.find((b) => b.type === 'text')
     if (!block || block.type !== 'text') return json({ error: 'empty' }, 502)
-    const result = { ...JSON.parse(block.text), source: 'claude', stats: { words: text.trim().split(/\s+/).length } }
+    const result = { ...JSON.parse(block.text), source: 'server', stats: { words: text.trim().split(/\s+/).length } }
 
     await sb.from('ai_reviews').insert({ user_id: user.id, kind, input: text, result })
     return json(result)
