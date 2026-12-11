@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, MODE } from '../lib/api.js'
 import { useApp } from '../App.jsx'
 import { Icon, Stat } from '../components/ui.jsx'
@@ -49,6 +50,7 @@ export default function Admin() {
           <Stat label="Bugun faol" value={stats.activeToday} />
           <Stat label="Bajarilgan faoliyat" value={stats.lessons} />
           <Stat label="Tasdiq kutmoqda" value={stats.pending} />
+          <Link to="/app/stats" className="card p-5 flex flex-col justify-between gap-2 bg-indigo text-white border-indigo hover:brightness-110 transition"><Icon name="pulse" /><span className="font-bold">To‘liq statistika →</span></Link>
         </div>
       )}
 

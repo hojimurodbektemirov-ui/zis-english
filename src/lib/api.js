@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import * as E from './engine.js'
 import { buildSeed, DEMO_PASSWORD } from './seed.js'
 import { reviewWriting } from './localAi.js'
+import { buildLocal, fromServer, localTimeline, deviceOf } from './stats.js'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL
 const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -56,7 +57,19 @@ const demo = {
     const db = load(); const l = login.trim().toLowerCase()
     const u = db.users.find((x) => (x.login || x.email.split('@')[0]).toLowerCase() === l || x.email.toLowerCase() === l)
     if (!u || u.password !== password) throw new Error('Login yoki parol noto‘g‘ri')
-    localStorage.setItem(SESSION, u.id); return pub(this._tick(db, u.id))
+    localStorage.setItem(SESSION, u.id); const out = pub(this._tick(db, u.id)); this.trackVisit('login'); return out
+  },
+  // Kirishlar jurnali (Statistika uchun): login — har safar, visit — 30 daqiqada 1 marta
+  async trackVisit(kind = 'visit') {
+    const db = load(); const id = localStorage.getItem(SESSION); if (!id) return
+    db.logins = db.logins || []
+    const now = Date.now()
+    const mine = db.logins.filter((l) => l.userId === id)
+    if (kind === 'visit' && mine.some((l) => now - new Date(l.at) < 30 * 60e3)) return
+    if (kind === 'login' && mine.some((l) => l.kind === 'login' && now - new Date(l.at) < 60e3)) return
+    db.logins.push({ id: crypto.randomUUID(), userId: id, kind: kind === 'login' ? 'login' : 'visit', device: deviceOf(globalThis.navigator?.userAgent), at: new Date().toISOString() })
+    if (db.logins.length > 5000) db.logins = db.logins.slice(-5000)
+    save(db)
   },
   async demoSignIn(email) { return this.signIn(email, DEMO_PASSWORD) },
   async needsBootstrap() { return false },
@@ -154,6 +167,8 @@ const demo = {
   async allUsers() { return load().users.map(pub) },
   async setRole(uid, role) { const db = load(); db.users.find((u) => u.id === uid).role = role; save(db) },
   async allClasses() { return load().classes },
+  async adminStats(days = 30) { return fromServer(buildLocal(load(), days)) },
+  async userTimeline(uid) { return localTimeline(load(), uid) },
   async stats() { const db = load(); const today = E.dayOf(); return { users: db.users.length, students: db.users.filter((u) => u.role === 'student').length, activeToday: new Set(db.logs.filter((l) => E.dayOf(new Date(l.at)) === today).map((l) => l.userId)).size, lessons: db.logs.length, pending: db.purchases.filter((p) => p.status === 'pending').length } },
   async resetDemo() { localStorage.removeItem(LS); localStorage.removeItem(SESSION) },
   // Imtihon
@@ -193,8 +208,11 @@ const live = {
     const l = login.trim().toLowerCase()
     const { error } = await sb.auth.signInWithPassword({ email: l.includes('@') ? l : l + '@zis.local', password })
     if (error) throw new Error(error.message.includes('Invalid') ? 'Login yoki parol noto‘g‘ri' : error.message)
+    this.trackVisit('login')
     return me()
   },
+  // 0011_stats.sql qo'llanmagan bo'lsa jim o'tadi
+  async trackVisit(kind = 'visit') { try { await sb.rpc('log_visit', { p_kind: kind, p_device: deviceOf(globalThis.navigator?.userAgent) }) } catch (e) {} },
   async demoSignIn() { throw new Error('Supabase rejimida demo hisoblar yo‘q') },
   async needsBootstrap() { const { data } = await sb.rpc('needs_bootstrap'); return !!data },
   async bootstrapAdmin({ login, password, fullName }) {
@@ -286,6 +304,12 @@ const live = {
     return { users: await c('profiles'), students: await c('profiles', (q) => q.eq('role', 'student')), activeToday: await c('daily_stats', (q) => q.eq('day', E.dayOf())), lessons: await c('activity_log'), pending: await c('purchases', (q) => q.eq('status', 'pending')) }
   },
   async resetDemo() {},
+  async adminStats(days = 30) {
+    const { data, error } = await sb.rpc('admin_stats', { p_days: days })
+    if (error) throw new Error(/admin_stats|function/i.test(error.message) ? 'Statistika uchun serverga 0011 SQL (repair_and_update.sql) qo‘llanishi kerak.' : error.message)
+    return fromServer(data)
+  },
+  async userTimeline(uid) { return must(await sb.rpc('admin_user_timeline', { p_user: uid, p_limit: 200 })) || [] },
   async mocks() { return must(await sb.from('mock_results').select('*').eq('user_id', await uid())).map((m) => ({ ...camel(m), at: m.created_at })) },
   async saveMock(m) { return camel(must(await sb.from('mock_results').insert({ user_id: await uid(), ...m }).select().single())) },
   // Diktor ovozlari (faqat admin): edge function "tts" yetishmayotgan mp3 larni yaratadi

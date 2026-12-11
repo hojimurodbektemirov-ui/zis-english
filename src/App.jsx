@@ -24,6 +24,7 @@ import Profile from './pages/Profile.jsx'
 import Teacher from './pages/Teacher.jsx'
 import Parent from './pages/Parent.jsx'
 import Admin from './pages/Admin.jsx'
+import Stats from './pages/Stats.jsx'
 import Leaderboard from './pages/Leaderboard.jsx'
 
 function awardError(e) {
@@ -47,7 +48,14 @@ export default function App() {
     if (u && E.EARNS_XP(u.role)) setDaily(await api.daily())
     return u
   }, [])
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => { refresh().then((u) => { if (u) api.trackVisit('visit') }) }, [refresh])
+  // Sahifaga qaytganda ham yoziladi (server 30 daqiqada bir martadan ko'p yozmaydi)
+  useEffect(() => {
+    if (!user) return
+    const on = () => { if (document.visibilityState === 'visible') api.trackVisit('visit') }
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [user?.id])
 
   // Faoliyat yakunlanganda: serverga yuborish, profil va mukofotni yangilash
   // Xato bo'lsa ham (tarmoq, server yangilanmagan) dars/o'yin yakunlanadi — natija sababi bilan qaytadi
@@ -100,7 +108,7 @@ const NAV = {
   student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
   teacher: [['', 'chart', 'Sinflarim'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
   parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
-  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
+  admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
 }
 
 function Shell() {
@@ -169,6 +177,7 @@ function Shell() {
             <Route path="exam" element={<Exam />} />
             <Route path="profile" element={<Profile />} />
             <Route path="teacher" element={<Teacher />} />
+            {user.role === 'admin' && <Route path="stats" element={<Stats />} />}
             <Route path="*" element={<Navigate to="/app" />} />
           </Routes>
         </main>

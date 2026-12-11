@@ -57,7 +57,7 @@ export function buildSeed() {
         const topic = TOPIC_LIST[Math.floor(r() * TOPIC_LIST.length)]
         const acc = Math.max(0.1, Math.min(1, skill + (r() - 0.5) * 0.35 - (topic === 'Past Simple' ? 0.15 : 0)))
         const xp = Math.round(20 * (acc >= 1 ? 1.2 : acc))
-        logs.push({ id: crypto.randomUUID(), userId: u.id, activity: 'lesson', topic, accuracy: +acc.toFixed(2), xp, coins: 5, at: new Date(day + 'T1' + (k + 2) + ':00:00+05:00').toISOString() })
+        logs.push({ id: crypto.randomUUID(), userId: u.id, activity: 'lesson', topic, accuracy: +acc.toFixed(2), xp, coins: 5, at: new Date(day + 'T' + String(8 + ((d * 5 + k * 3 + u.id.length * 7 + (u.id.charCodeAt(u.id.length - 1) || 0)) % 13)).padStart(2, '0') + ':' + String(k * 17 % 60).padStart(2, '0') + ':00+05:00').toISOString() })
         u.xp += xp
         if (weekStart(day) === weekStart(today)) { u.weekXp = (u.weekXp || 0) + xp; u.weekKey = weekStart(today) }
       }
@@ -65,12 +65,21 @@ export function buildSeed() {
     u.level = levelForXp(u.xp)
   }
   users.push(...classmates)
+  // Kirishlar jurnali (Statistika sahifasi uchun): faol kunlari ertalab yoki kechqurun kirgan
+  const logins = []
+  const devs = ['phone', 'phone', 'desktop', 'tablet']
+  const seen = new Set()
+  for (const l of logs) {
+    const k = l.userId + l.at.slice(0, 10); if (seen.has(k)) continue; seen.add(k)
+    const at = new Date(new Date(l.at).getTime() - (10 + Math.floor(r() * 50)) * 60e3).toISOString()
+    logins.push({ id: crypto.randomUUID(), userId: l.userId, kind: r() < 0.4 ? 'login' : 'visit', device: devs[Math.floor(r() * devs.length)], at })
+  }
   const links = [{ parentId: 'u-parent', studentId: 'u-student' }]
   const mocks = [
     { id: 'm1', userId: 'u-exam', exam: 'ielts', listening: 6, reading: 6.5, writing: 5, speaking: 5.5, overall: 6, at: addDays(today, -21) + 'T10:00:00Z' },
     { id: 'm2', userId: 'u-exam', exam: 'ielts', listening: 6.5, reading: 7, writing: 5.5, speaking: 6, overall: 6.5, at: addDays(today, -7) + 'T10:00:00Z' },
   ]
-  return { version: 1, users, classes, links, logs, daily: {}, reviews: {}, purchases: [], homework: [
+  return { version: 1, users, classes, links, logs, logins, daily: {}, reviews: {}, purchases: [], homework: [
     { id: 'h1', classId: 'c7a', title: 'Unit 2 · This is my day — so‘zlar', topic: 'Vocabulary', due: addDays(today, 1), auto: false, createdBy: 'u-teacher', createdAt: new Date().toISOString() },
   ], submissions: [], mocks, aiReviews: [], words: {} }
 }
