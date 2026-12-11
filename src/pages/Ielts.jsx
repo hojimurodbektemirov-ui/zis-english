@@ -6,14 +6,16 @@ import { LookupProvider, LookupText, MarkedWords } from '../components/WordLooku
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
+import Course from '../components/Course.jsx'
+import { IELTS_COURSE } from '../data/course/ielts.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
 
-const TABS = [['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
+const TABS = [['course', 'Darslar'], ['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
 
 // IELTS bo'limi — faqat login qilgan foydalanuvchilar uchun (App.jsx dagi RequireLogin)
 export default function Ielts() {
   const { user } = useApp()
-  const [tab, setTab] = useState('overview')
+  const [tab, setTab] = useState('course')
   const { rows, save, status, error } = useExamResults('ielts')
   return (
     <div className="flex flex-col gap-6">
@@ -24,6 +26,7 @@ export default function Ielts() {
       </div>
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       <SaveStatus status={status} error={error} />
+      {tab === 'course' && <Course course={IELTS_COURSE} color="#0F766E" soft="#E6F6F3" userId={user.id} />}
       {tab === 'overview' && <Overview rows={rows} />}
       {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}

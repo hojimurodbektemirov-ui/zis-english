@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Icon, Bar, shuffle } from '../components/ui.jsx'
 import { Tabs, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
+import { useApp } from '../App.jsx'
+import Course from '../components/Course.jsx'
+import { CEFR_COURSE } from '../data/course/cefr.js'
 import { CEFR_LEVELS, PLACEMENT, placementLevel, MULTILEVEL } from '../data/exams.js'
 
 // CEFR bo'limi — faqat login qilgan foydalanuvchilar uchun
 export default function Cefr() {
-  const [tab, setTab] = useState('levels')
+  const { user } = useApp()
+  const [tab, setTab] = useState('course')
   const { rows, save, status, error } = useExamResults('cefr')
   return (
     <div className="flex flex-col gap-6">
@@ -14,7 +18,8 @@ export default function Cefr() {
         <h1 className="text-4xl sm:text-5xl font-bold"><span className="text-flame">CEFR</span> darajalari</h1>
         <p className="text-ink/75 mt-2 max-w-2xl">A1 dan C2 gacha — har bir darajada nimalarni bilish kerakligi va darajangizni aniqlash testi.</p>
       </div>
-      <Tabs tabs={[['levels', 'Darajalar'], ['test', 'Daraja testi'], ['multilevel', 'Multilevel']]} value={tab} onChange={setTab} />
+      <Tabs tabs={[['course', 'Darslar'], ['levels', 'Darajalar'], ['test', 'Daraja testi'], ['multilevel', 'Multilevel']]} value={tab} onChange={setTab} />
+      {tab === 'course' && <Course course={CEFR_COURSE} color="#C2410C" soft="#FFF1EC" userId={user.id} />}
       {tab === 'levels' && <Levels />}
       {tab === 'test' && <Placement onDone={(n, lvl, byLevel) => save({ section: 'placement', label: `Daraja testi · ${n}/${PLACEMENT.length}`, score: n, maxScore: PLACEMENT.length, level: lvl, details: { byLevel } })} />}
       <SaveStatus status={status} error={error} />
