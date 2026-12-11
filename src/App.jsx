@@ -106,16 +106,16 @@ function AfterLogin() { const [sp] = useSearchParams(); return <Navigate to={saf
 
 const NAV = {
   student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
-  teacher: [['', 'chart', 'Sinflarim'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
+  teacher: [['', 'chart', 'Sinflarim'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
   parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
-  admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
+  admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
 }
 
 function Shell() {
   const { user, setUser } = useApp()
   const nav = useNavigate()
   const band = user.role === 'student' ? E.bandOf(user.grade) : null
-  const items = (NAV[user.role] || []).filter(([k]) => !(k === 'exam' && band !== 'exam') && !(k === 'duel' && band === 'kids'))
+  const items = (NAV[user.role] || []).filter(([k]) => !(k === 'exam' && band && band !== 'exam') && !(k === 'duel' && band === 'kids'))
   const kid = band === 'kids'
   const lp = E.levelProgress(user.xp || 0)
   const tier = E.TIERS[(user.leagueTier || 1) - 1]
