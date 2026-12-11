@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { speak as voiceSpeak } from '../lib/voice.js'
+import { avatarOf } from '../lib/engine.js'
 
 const P = {
   flame: 'M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
@@ -142,5 +143,23 @@ export function ThemeToggle() {
     <button onClick={cycle} title={`${THEMES[i][2]} — bosing: ${next[2]}`} aria-label={`${THEMES[i][2]}. ${next[2]}ga o‘tish`} className="w-10 h-10 rounded-xl grid place-items-center text-muted hover:text-ink hover:bg-paper shrink-0">
       <Icon name={THEMES[i][1]} size={20} />
     </button>
+  )
+}
+
+// Foydalanuvchi avatari: do'kondan olingan ko'rinish (oddiy — rangli ramka, noyob — aylanuvchi nurli ramka)
+export function UserAvatar({ u, size = 36, className = '' }) {
+  const a = avatarOf(u)
+  const name = u?.name || u?.fullName || '?'
+  const inner = (
+    <span className="w-full h-full rounded-full grid place-items-center font-bold overflow-hidden" style={{ background: a.bg, color: a.fg || '#fff', fontSize: a.emoji ? size * 0.52 : size * 0.38, lineHeight: 1 }}>
+      {a.emoji ? <span aria-hidden="true">{a.emoji}</span> : name.slice(0, 2).toUpperCase()}
+    </span>
+  )
+  const label = `${name}: ${a.name} avatar`
+  if (a.glow) return (
+    <span role="img" aria-label={label} className={`avatar-epic shrink-0 rounded-full p-[3px] inline-block ${className}`} style={{ width: size, height: size, '--glow': `conic-gradient(${a.glow.join(', ')})` }}>{inner}</span>
+  )
+  return (
+    <span role="img" aria-label={label} className={`shrink-0 rounded-full inline-block ${className}`} style={{ width: size, height: size, boxShadow: a.ring ? `0 0 0 2px #fff, 0 0 0 4px ${a.ring}` : undefined }}>{inner}</span>
   )
 }

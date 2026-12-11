@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
-import { Icon } from '../components/ui.jsx'
+import { Icon, UserAvatar } from '../components/ui.jsx'
 
 const ICON = { freeze: 'snow', xp2: 'bolt', avatar: 'user', epic: 'star', hw_coupon: 'book', ai_pro: 'pen', gift: 'gift' }
 const STATUS = { done: ['Olindi', 'bg-green-100 text-green-800'], pending: ['Tasdiq kutilmoqda', 'bg-amber-100 text-amber-900'], approved: ['Tasdiqlandi', 'bg-green-100 text-green-800'], rejected: ['Rad etildi, tanga qaytdi', 'bg-red-100 text-red-800'] }
@@ -30,13 +31,17 @@ export default function Shop() {
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">
         {E.SHOP.map((it) => {
           const afford = user.coins >= it.price
+          const looks = it.id === 'avatar' ? E.AVATARS.filter((a) => a.tier === 'basic') : it.id === 'epic' ? E.AVATARS.filter((a) => a.tier === 'epic') : null
+          const owned = looks && E.avatarUnlocked(user, looks[0])
           return (
             <div key={it.id} className="card p-6 flex flex-col gap-3">
               <span className={`w-14 h-14 rounded-2xl grid place-items-center ${it.id === 'epic' ? 'bg-fuchsia-100 text-fuchsia-700' : it.approval ? 'bg-teal-soft text-teal' : 'bg-indigo-soft text-indigo'}`}><Icon name={ICON[it.id]} size={26} /></span>
               <h2 className="font-bold text-lg leading-snug">{it.name}</h2>
               <p className="text-sm text-muted">{it.note}{it.id === 'freeze' ? ` · sizda ${user.streakFreezes}/2` : ''}</p>
-              <p className="text-[13px] text-muted">≈ {Math.max(1, Math.round(it.price / 50))} kunlik faollik</p>
-              <button onClick={() => buy(it.id)} disabled={!afford || busy === it.id} className={`mt-auto ${afford ? 'btn-dark' : 'btn-ghost'}`}><Icon name="coin" size={18} />{it.price}</button>
+              {looks && <div className="flex flex-wrap gap-2 py-1" aria-label={`${looks.length} xil ko‘rinish`}>{looks.map((a) => <UserAvatar key={a.id} u={{ ...user, role: 'admin', avatar: a.id }} size={34} />)}</div>}
+              <p className="text-[13px] text-muted">{looks ? `${looks.length} xil ko‘rinish · ` : ''}≈ {Math.max(1, Math.round(it.price / 50))} kunlik faollik</p>
+              {owned ? <Link to="/app/profile" className="mt-auto btn-dark"><Icon name="check" size={18} />{user.role === 'admin' ? 'Admin: hammasi ochiq — tanlash' : 'Sizda bor — tanlash'}</Link> :
+              <button onClick={() => buy(it.id)} disabled={!afford || busy === it.id} className={`mt-auto ${afford ? 'btn-dark' : 'btn-ghost'}`}><Icon name="coin" size={18} />{it.price}</button>}
             </div>
           )
         })}

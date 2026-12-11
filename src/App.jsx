@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { Routes, Route, Navigate, NavLink, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, MODE } from './lib/api.js'
 import * as E from './lib/engine.js'
-import { Icon, Logo, RewardToast, ThemeToggle } from './components/ui.jsx'
+import { Icon, Logo, RewardToast, ThemeToggle, UserAvatar } from './components/ui.jsx'
 import Landing from './pages/Landing.jsx'
 import Grade from './pages/Grade.jsx'
 import { UnitPlan } from './pages/Primary.jsx'
@@ -123,7 +123,8 @@ function Shell() {
               <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-2.5 sm:px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
               <Link to="/app/league" className="chip h-10 px-3 text-[15px] hidden sm:inline-flex" style={{ background: tier.color + '22', color: '#0B1020' }} title="Liga"><Icon name="trophy" size={18} />{tier.name}</Link>
               <Link to="/app/profile" className="hidden lg:flex items-center gap-2 h-10 pl-1 pr-3 rounded-full bg-indigo-soft" title={`Daraja ${lp.level}`}>
-                <span className="w-8 h-8 rounded-full bg-indigo text-white grid place-items-center text-sm font-bold">{lp.level}</span>
+                <UserAvatar u={user} size={32} />
+                <span className="text-sm font-bold text-indigo">{lp.level}</span>
                 <span className="w-16"><span className="block h-1.5 rounded-full bg-white overflow-hidden"><span className="block h-full bg-indigo" style={{ width: lp.pct + '%' }} /></span></span>
               </Link>
             </div>

@@ -3,16 +3,14 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
-import { Icon } from '../components/ui.jsx'
+import { Icon, UserAvatar } from '../components/ui.jsx'
 
 const SCOPES = [['all', 'Hammasi'], ['student', 'O‘quvchilar'], ['staff', 'Ustoz va adminlar']]
 const PERIODS = [['week', 'Shu hafta'], ['all', 'Barcha vaqt']]
 const ROLE_CHIP = { student: 'bg-indigo-soft text-indigo', teacher: 'bg-amber-100 text-amber-900', admin: 'bg-ink text-white' }
 const MEDAL = ['#FFCD1F', '#C9CED9', '#E3A06A']
 
-function Avatar({ r, size = 'w-9 h-9 text-sm' }) {
-  return <span className={`${size} shrink-0 rounded-full grid place-items-center font-bold bg-paper ${r.frame === 'epic' ? 'ring-2 ring-offset-2 ring-fuchsia-500' : r.frame === 'basic' ? 'ring-2 ring-indigo' : ''}`}>{(r.name || '?').slice(0, 2).toUpperCase()}</span>
-}
+const Avatar = ({ r, size = 36 }) => <UserAvatar u={r} size={size} />
 const who = (r) => E.ROLE_LABEL[r.role] + (r.role === 'student' && r.grade ? ` · ${r.grade}-sinf` : '')
 
 export default function Leaderboard() {
@@ -56,7 +54,7 @@ export default function Leaderboard() {
               {top.map((r) => (
                 <li key={r.id} className={`card p-5 flex items-center gap-3 ${r.me ? 'ring-2 ring-indigo' : ''}`}>
                   <span className="w-10 h-10 shrink-0 rounded-xl grid place-items-center font-display text-lg font-bold text-[#0B1020]" style={{ background: MEDAL[r.rank - 1] }}>{r.rank}</span>
-                  <Avatar r={r} size="w-11 h-11 text-base" />
+                  <Avatar r={r} size={44} />
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold truncate">{r.name}{r.me ? ' (siz)' : ''}</span>
                     <span className="block text-[13px] text-muted truncate">{who(r)}</span>
