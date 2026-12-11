@@ -20,7 +20,7 @@ npm run build      # dist/ — istalgan statik xostingga (Vercel, Netlify)
 3. `.env.example` → `.env`, URL va anon kalitni yozing, `npm run dev`.
 4. `supabase/migrations/0003_logins.sql` ni ham bajaring — kirish **login + parol** bilan, email bilan ro‘yxatdan o‘tish yo‘q.
    Authentication → Sign In / Providers’da “Allow new users to sign up” ni o‘chiring.
-   Keyin qolganlarini ham tartib bilan bajaring: `0004` … `0008`. `0008_staff_xp.sql` — ustoz va adminlar ham XP yig‘adi (uy vazifasi berish, kupon so‘rovini ko‘rib chiqish, darslar), hamma birga turadigan **umumiy reyting** (`leaderboard()`), hamda kvest bajarilganda ball yozilmay qoladigan xato tuzatilgan.
+   Keyin qolganlarini ham tartib bilan bajaring: `0004` … `0009`. `0009_avatars.sql` — do‘kondagi oddiy va noyob avatar to‘plamlari (adminga hammasi ochiq). `0008_staff_xp.sql` — ustoz va adminlar ham XP yig‘adi (uy vazifasi berish, kupon so‘rovini ko‘rib chiqish, darslar), hamma birga turadigan **umumiy reyting** (`leaderboard()`), hamda kvest bajarilganda ball yozilmay qoladigan xato tuzatilgan.
 5. Birinchi admin: saytning “Kirish” sahifasi admin hali yo‘qligini o‘zi aniqlaydi va “Birinchi admin” shaklini ko‘rsatadi — login va parolni shu yerda o‘rnating. Qolgan hisoblarni (o‘quvchi, o‘qituvchi, ota-ona) admin panelidan oching.
 5. AI va Telegram (ixtiyoriy):
    ```
