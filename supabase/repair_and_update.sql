@@ -767,7 +767,15 @@ create view public.league_board with (security_invoker = false) as
 revoke all on public.league_board from anon;
 grant select on public.league_board to authenticated;
 
-revoke execute on all functions in schema public from anon, public;
+-- Shu bazada ProStudent ham ishlaydi: uning km_* funksiyalari anon kalit bilan chaqiriladi, ularga tegilmaydi
+do $zis$
+declare f record;
+begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname not like 'km\_%' loop
+    execute format('revoke execute on function %s from anon, public', f.sig);
+  end loop;
+end $zis$;
 grant execute on all functions in schema public to authenticated;
 
 -- Jadval huquqlari: faqat tizimga kirganlar (RLS qatorlarni cheklaydi); anonim mehmonlar hech narsa ko'rmaydi
@@ -858,7 +866,15 @@ begin
 end $$;
 
 revoke execute on function public._create_auth_user(text, text, text, text, int) from public, anon, authenticated;
-revoke execute on all functions in schema public from anon, public;
+-- Shu bazada ProStudent ham ishlaydi: uning km_* funksiyalari anon kalit bilan chaqiriladi, ularga tegilmaydi
+do $zis$
+declare f record;
+begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname not like 'km\_%' loop
+    execute format('revoke execute on function %s from anon, public', f.sig);
+  end loop;
+end $zis$;
 grant execute on all functions in schema public to authenticated;
 revoke execute on function public._create_auth_user(text, text, text, text, int) from authenticated;
 grant execute on function public.bootstrap_admin(text, text, text) to anon;
