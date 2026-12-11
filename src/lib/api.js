@@ -31,7 +31,7 @@ function localLeague(db, me, week = E.weekStart(E.dayOf())) {
   const band = E.bandFor(me)
   const daysIn = Math.min(7, E.dayDiff(E.dayOf(), week) + 1)
   const real = db.users.filter((u) => E.EARNS_XP(u.role) && E.bandFor(u) === band && (u.leagueTier || 1) === (me.leagueTier || 1))
-    .map((u) => ({ id: u.id, name: u.fullName, xp: u.weekKey === week ? u.weekXp : 0, me: u.id === me.id, frame: u.frame }))
+    .map((u) => ({ id: u.id, name: u.fullName, xp: u.weekKey === week ? u.weekXp : 0, me: u.id === me.id, frame: u.frame, avatar: u.avatar, role: u.role }))
   const bots = BOT_NAMES.slice(0, Math.max(0, E.LEAGUE_SIZE - real.length)).map((n, i) => ({ id: 'bot' + i, name: n, xp: botXp(n, week, String(me.leagueTier), daysIn), bot: true }))
   return [...real, ...bots].sort((a, b) => b.xp - a.xp).slice(0, E.LEAGUE_SIZE).map((r, i) => ({ ...r, rank: i + 1, zone: E.zoneOf(me.leagueTier, i + 1) }))
 }
@@ -73,6 +73,11 @@ const demo = {
   async adminSetPassword(uid, password) { if (password.length < 6) throw new Error('Parol kamida 6 belgi'); const db = load(); db.users.find((x) => x.id === uid).password = password; save(db) },
   async adminDeleteUser(uid) { const db = load(); if (uid === localStorage.getItem(SESSION)) throw new Error('O‘zingizni o‘chira olmaysiz'); db.users = db.users.filter((x) => x.id !== uid); save(db) },
   async signOut() { localStorage.removeItem(SESSION) },
+  async setAvatar(id) {
+    const db = load(); const u = db.users.find((x) => x.id === localStorage.getItem(SESSION))
+    if (!E.avatarUnlocked(u, id)) throw new Error('Bu avatar hali ochilmagan — do‘kondan oling')
+    u.avatar = id; save(db); return pub(u)
+  },
   async updateProfile(patch) { const db = load(); const id = localStorage.getItem(SESSION); const u = db.users.find((x) => x.id === id); Object.assign(u, { fullName: patch.fullName ?? u.fullName }); save(db); return pub(u) },
   async daily() { const db = load(); const id = localStorage.getItem(SESSION); const d = db.daily[id]; return d && d.day === E.dayOf() ? d : E.newDaily(E.dayOf()) },
   async award(input) {
@@ -100,7 +105,7 @@ const demo = {
   async league() { const db = load(); const me = db.users.find((u) => u.id === localStorage.getItem(SESSION)); return { tier: me.leagueTier || 1, band: E.bandFor(me), rows: localLeague(db, me), weekStart: E.weekStart(E.dayOf()) } },
   async leaderboard({ scope = 'all', period = 'week', limit = 50 } = {}) {
     const db = load(); const wk = E.weekStart(E.dayOf())
-    return { rows: E.rankBoard(db.users.map((u) => ({ id: u.id, name: u.fullName, role: u.role, grade: u.grade, frame: u.frame, level: u.level || 0, xp: period === 'all' ? (u.xp || 0) : (u.weekKey === wk ? u.weekXp || 0 : 0) })), { scope, limit, me: localStorage.getItem(SESSION) }) }
+    return { rows: E.rankBoard(db.users.map((u) => ({ id: u.id, name: u.fullName, role: u.role, grade: u.grade, frame: u.frame, avatar: u.avatar, level: u.level || 0, xp: period === 'all' ? (u.xp || 0) : (u.weekKey === wk ? u.weekXp || 0 : 0) })), { scope, limit, me: localStorage.getItem(SESSION) }) }
   },
   async joinClass(code) { const db = load(); const c = db.classes.find((x) => x.joinCode === code.trim().toUpperCase()); if (!c) return { ok: false, reason: 'Kod topilmadi' }; const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); u.classId = c.id; u.grade = c.grade; save(db); return { ok: true, class: c.name, profile: pub(u) } },
   async linkChild(code) { const db = load(); const s = db.users.find((x) => x.role === 'student' && x.parentCode === code.trim().toUpperCase()); if (!s) return { ok: false, reason: 'Kod topilmadi' }; const pid = localStorage.getItem(SESSION); if (!db.links.some((l) => l.parentId === pid && l.studentId === s.id)) db.links.push({ parentId: pid, studentId: s.id }); save(db); return { ok: true, name: s.fullName } },
@@ -192,6 +197,10 @@ const live = {
   async adminSetPassword(uid, password) { must(await sb.rpc('admin_set_password', { p_user: uid, p_password: password })) },
   async adminDeleteUser(uid) { must(await sb.rpc('admin_delete_user', { p_user: uid })) },
   async signOut() { await sb.auth.signOut() },
+  async setAvatar(id) {
+    const p = await me(); if (!E.avatarUnlocked(p, id)) throw new Error('Bu avatar hali ochilmagan — do‘kondan oling')
+    must(await sb.from('profiles').update({ avatar: id }).eq('id', p.id)); return me()
+  },
   async updateProfile(patch) { must(await sb.from('profiles').update({ full_name: patch.fullName }).eq('id', await uid())); return me() },
   async daily() { const d = (await sb.from('daily_stats').select('*').eq('user_id', await uid()).eq('day', E.dayOf()).maybeSingle()).data; return d ? { day: d.day, xp: d.xp, coins: d.coins, counts: d.counts, refRuns: d.ref_runs, questsClaimed: d.quests_claimed } : E.newDaily(E.dayOf()) },
   async award({ activity, accuracy = 1, ref, topic }) { const r = must(await sb.rpc('award_activity', { p_activity: activity, p_accuracy: accuracy, p_ref: ref, p_topic: topic })); return { ...r, profile: await me() } },
@@ -204,13 +213,13 @@ const live = {
     const p = await me(); const wk = E.weekStart(E.dayOf())
     const mine = (await sb.from('league_weeks').select('group_no').eq('week_start', wk).eq('user_id', p.id).maybeSingle()).data
     const rows = must(await sb.from('league_board').select('*').eq('week_start', wk).eq('band', E.bandFor(p)).eq('tier', p.leagueTier).eq('group_no', mine?.group_no || 1).order('xp', { ascending: false }).limit(30))
-    return { tier: p.leagueTier, band: E.bandFor(p), weekStart: wk, rows: rows.map((r, i) => ({ id: r.user_id, name: r.full_name, xp: r.xp, me: r.user_id === p.id, frame: r.frame, rank: i + 1, zone: E.zoneOf(p.leagueTier, i + 1) })) }
+    return { tier: p.leagueTier, band: E.bandFor(p), weekStart: wk, rows: rows.map((r, i) => ({ id: r.user_id, name: r.full_name, xp: r.xp, me: r.user_id === p.id, frame: r.frame, avatar: r.avatar, rank: i + 1, zone: E.zoneOf(p.leagueTier, i + 1) })) }
   },
   // Umumiy reyting (0008_staff_xp.sql). Migratsiya hali qo'llanmagan bo'lsa — liga jadvalidan zaxira
   async leaderboard({ scope = 'all', period = 'week', limit = 50 } = {}) {
     const meId = await uid()
     const { data, error } = await sb.rpc('leaderboard', { p_scope: scope, p_period: period, p_limit: limit })
-    if (!error) return { rows: data.map((r) => ({ id: r.user_id, name: r.full_name, role: r.role, grade: r.grade, frame: r.frame, level: r.level, xp: r.xp, rank: Number(r.rank), me: r.is_me })) }
+    if (!error) return { rows: data.map((r) => ({ id: r.user_id, name: r.full_name, role: r.role, grade: r.grade, frame: r.frame, avatar: r.avatar, level: r.level, xp: r.xp, rank: Number(r.rank), me: r.is_me })) }
     const rows = must(await sb.from('league_board').select('*').eq('week_start', E.weekStart(E.dayOf())).order('xp', { ascending: false }).limit(200))
     return { rows: E.rankBoard(rows.map((r) => ({ id: r.user_id, name: r.full_name, role: r.band === 'staff' ? 'teacher' : 'student', frame: r.frame, xp: r.xp })), { scope, limit, me: meId }), fallback: true }
   },
