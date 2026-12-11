@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { MODE } from '../lib/api.js'
 import { joinRoom, newRoomCode, cleanCode } from '../lib/live.js'
 import { useApp } from '../App.jsx'
 import { duelQuestions } from '../lib/quiz.js'
+import { createDuel, LEAD_MS, BEAT_MS } from '../lib/duelSync.js'
 import * as E from '../lib/engine.js'
 import { Icon, Bar } from '../components/ui.jsx'
 
@@ -17,11 +18,14 @@ export default function Duel() {
   const [me, setMe] = useState(0); const [opp, setOpp] = useState(0); const [oppDone, setOppDone] = useState(0)
   const [left, setLeft] = useState(SECONDS); const [count, setCount] = useState(3)
   const [flash, setFlash] = useState(null); const [rival, setRival] = useState(RIVALS[0]); const [res, setRes] = useState(null)
-  const timer = useRef(null); const oppTimer = useRef(null)
+  const timer = useRef(null); const oppTimer = useRef(null); const flashT = useRef(null)
+  const oppRef = useRef({ score: 0, done: 0 }); const finished = useRef(false)
   const used = user.role === 'student' ? daily?.counts?.duel || 0 : 0
   const skill = 0.45 + (user.leagueTier || 1) * 0.07
 
   function start() {
+    clearTimeout(flashT.current); setFlash(null)
+    oppRef.current = { score: 0, done: 0 }; finished.current = false
     setQs(duelQuestions(user.grade >= 5 ? user.grade : 9)); setI(0); setMe(0); setOpp(0); setOppDone(0); setLeft(SECONDS); setRes(null)
     setRival(RIVALS[Math.floor(Math.random() * RIVALS.length)]); setCount(3); setPhase('count')
   }
@@ -32,10 +36,12 @@ export default function Duel() {
   }, [phase, count])
   useEffect(() => {
     if (phase !== 'play') return
-    timer.current = setInterval(() => setLeft((l) => l - 1), 1000)
+    timer.current = setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000)
+    // Raqib: holat ref'da (state updater ichida yon ta'sir yo'q — StrictMode'da ball ikki marta qo'shilmaydi)
     const oppStep = () => {
       oppTimer.current = setTimeout(() => {
-        setOppDone((d) => { if (d >= 10) return d; if (Math.random() < skill) setOpp((o) => o + 1); return d + 1 })
+        const o = oppRef.current
+        if (o.done < 10) { o.done += 1; if (Math.random() < skill) o.score += 1; setOpp(o.score); setOppDone(o.done) }
         oppStep()
       }, 3200 + Math.random() * 3800)
     }
@@ -45,21 +51,26 @@ export default function Duel() {
   useEffect(() => { if (phase === 'play' && (left <= 0 || i >= 10)) finish() }, [left, i]) // eslint-disable-line
 
   async function finish() {
-    clearInterval(timer.current); clearTimeout(oppTimer.current)
-    // Vaqt tugaguncha raqib qolgan savollarni ishlaydi
-    let o = opp; for (let k = oppDone; k < (left > 0 ? Math.min(10, oppDone + Math.ceil((SECONDS - left) / 5)) : 10); k++) if (Math.random() < skill) o++
-    o = Math.min(o, 10); setOpp(o)
-    const win = me > o || (me === o && left > 0)
-    setPhase('done')
-    const r = await award({ activity: win ? 'duel_win' : 'duel_loss', accuracy: Math.round((me / 10) * 100) / 100, ref: 'duel-' + Date.now(), topic: 'Vocabulary' })
-    setRes({ win, o, r })
+    if (finished.current) return
+    finished.current = true
+    clearInterval(timer.current); clearTimeout(oppTimer.current); clearTimeout(flashT.current); setFlash(null)
+    // Siz erta tugatsangiz, raqib o'tgan vaqtga yarasha (taxminan 5 soniyada 1 savol) ishlagan deb hisoblanadi; vaqt tugasa — hammasini
+    const o = oppRef.current
+    const target = left > 0 ? Math.min(10, Math.max(o.done, Math.ceil((SECONDS - left) / 5))) : 10
+    for (; o.done < target; o.done++) if (Math.random() < skill) o.score++
+    setOpp(o.score); setOppDone(o.done)
+    const win = me > o.score || (me === o.score && left > 0)
+    const ref = 'duel-' + Date.now()
+    setRes({ win, o: o.score, r: null, ref }); setPhase('done')
+    const r = await award({ activity: win ? 'duel_win' : 'duel_loss', accuracy: Math.round((me / 10) * 100) / 100, ref, topic: 'Vocabulary' })
+    setRes((x) => (x?.ref === ref ? { ...x, r } : x)) // shu orada yangi duel boshlangan bo'lsa — eski natija yozilmaydi
   }
   function answer(k) {
-    if (flash) return
+    if (flash || phase !== 'play' || i >= 10) return
     const ok = k === qs[i].answer
     if (ok) setMe((m) => m + 1)
     setFlash({ k, ok })
-    setTimeout(() => { setFlash(null); setI((x) => x + 1) }, 450)
+    flashT.current = setTimeout(() => { setFlash(null); setI((x) => x + 1) }, 450)
   }
 
   const [room, setRoom] = useState(null) // { code, host }
@@ -131,65 +142,88 @@ export default function Duel() {
 
 // ───────── Jonli xona ─────────
 const ROLE = { student: 'O‘quvchi', teacher: 'Ustoz', admin: 'Admin', parent: 'Ota-ona' }
+// Har bir tab o'z id'siga ega: bitta hisob bilan ikki qurilmadan kirilsa ham ular aralashib ketmaydi
 const TAB = Math.random().toString(36).slice(2, 7)
 
 function LiveRoom({ code, host, onExit }) {
   const { user, award } = useApp()
-  const me = useRef({ id: MODE === 'demo' ? user.id + ':' + TAB : user.id, name: user.fullName, role: user.role }).current
+  const me = useRef({ id: user.id + ':' + TAB, name: user.fullName, role: user.role, host }).current
   const [peers, setPeers] = useState([me])
   const [status, setStatus] = useState('connecting')
   const [grade, setGrade] = useState(user.grade >= 5 ? user.grade : 9)
-  const [game, setGame] = useState(null) // { qs, at, sec }
-  const [scores, setScores] = useState({})
+  const [, rerender] = useReducer((x) => x + 1, 0)
   const [now, setNow] = useState(Date.now())
-  const [i, setI] = useState(0); const [mine, setMine] = useState(0); const [flash, setFlash] = useState(null)
-  const [result, setResult] = useState(null)
+  const [flash, setFlash] = useState(null)
+  const [reward, setReward] = useState(null) // { g, r }
   const link = useRef(null)
-  const t0 = useRef(0)
+  const duel = useRef(null)
+  const flashT = useRef(null)
+  const ended = useRef(null) // qaysi o'yin (g) uchun yakun qayta ishlangan
+  const peersRef = useRef(peers); peersRef.current = peers
 
   useEffect(() => {
+    const d = createDuel({ me, host, send: (p) => link.current?.send(p), onChange: () => { setNow(Date.now()); rerender() } })
+    duel.current = d
     link.current = joinRoom(code, me, {
       onPeers: setPeers,
-      onStatus: setStatus,
-      onMsg: (m) => {
-        if (m.t === 'start') { setGame({ qs: m.qs, at: m.at, sec: m.sec }); setScores({}); setI(0); setMine(0); setResult(null) }
-        if (m.t === 'score') setScores((s) => ({ ...s, [m.id]: m }))
-      },
+      onStatus: (st) => { setStatus(st); if (st === 'live') d.hello() },
+      onMsg: (m) => d.handle(m),
     })
-    return () => link.current?.leave()
+    const hb = setInterval(() => d.beat(), BEAT_MS)
+    return () => { clearInterval(hb); clearTimeout(flashT.current); link.current?.leave(); link.current = null }
   }, [code]) // eslint-disable-line
-  useEffect(() => { if (!game || result) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t) }, [game, result])
 
-  const phase = !game ? 'wait' : result ? 'done' : now < game.at ? 'count' : 'play'
-  const endAt = game ? game.at + game.sec * 1000 : 0
-  const left = game ? Math.max(0, Math.ceil((endAt - now) / 1000)) : 0
+  const d = duel.current
+  const game = d?.state.game || null
+  const g = game?.g
+  // Xona egasi keyinroq paydo bo'lsa (yoki qayta ulansa) — o'yin holatini yana so'raymiz
+  const hostHere = peers.some((p) => p.host)
+  useEffect(() => { if (!host && hostHere && status === 'live') duel.current?.hello() }, [hostHere, status]) // eslint-disable-line
+
+  // Yangi o'yin: eski "flash" taymeri yangi o'yinga o'tib ketmasin
+  useEffect(() => { clearTimeout(flashT.current); setFlash(null) }, [g])
+  useEffect(() => { if (!game) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t) }, [g]) // eslint-disable-line
+
+  const phase = d ? d.phase() : 'wait'
+  const my = d?.state.my || { score: 0, answered: 0, finished: false }
+  const scores = d?.state.scores || {}
+  const allDone = !!game && d.allDone(peers)
+  const over = phase === 'over' || (phase === 'play' && allDone)
+  const left = game ? Math.max(0, Math.ceil((d.endAt() - now) / 1000)) : 0
   const board = E.duelRanking(peers, scores)
-  const allDone = game && peers.length > 0 && peers.every((p) => scores[p.id]?.finished)
+  const pos = board.findIndex((r) => r.id === me.id) + 1
+  const win = pos === 1 && board.length > 1
+
+  // Tugash: vaqt chiqdi yoki hamma tugatdi → yakuniy ball yuboriladi, ~2 soniyadan keyin (hamma ballari kelgach) XP yoziladi
+  useEffect(() => {
+    if (!over || !g || ended.current === g) return
+    ended.current = g
+    const dd = duel.current
+    dd.finish()
+    // Taymerlar ataylab tozalanmaydi: yakun har bir o'yin uchun bir marta ishlaydi (ended), ichida g tekshiriladi
+    setTimeout(() => dd.state.game?.g === g && dd.finish(), 1500)
+    setTimeout(() => {
+      if (dd.state.game?.g !== g) return
+      const rank = E.duelRanking(peersRef.current, dd.state.scores)
+      const p = rank.findIndex((r) => r.id === me.id) + 1
+      const w = p === 1 && rank.length > 1
+      if (user.role === 'student') award({ activity: w ? 'duel_win' : 'duel_loss', accuracy: Math.round((dd.state.my.score / 10) * 100) / 100, ref: 'live-' + code + '-' + g, topic: 'Vocabulary' }).then((r) => setReward({ g, r }))
+    }, 2000)
+  }, [over, g]) // eslint-disable-line
 
   function start() {
     const qs = duelQuestions(grade).map(({ prompt, options, answer, topic }) => ({ prompt, options, answer, topic }))
-    link.current.send({ t: 'start', qs, at: Date.now() + 3500, sec: 60, by: me.name })
-  }
-  function send(score, answered, finished) {
-    link.current.send({ t: 'score', id: me.id, name: me.name, role: me.role, score, answered, finished, ms: finished ? Date.now() - game.at : null })
+    setReward(null)
+    duel.current.start(qs, 60)
   }
   function answer(k) {
-    if (flash || phase !== 'play' || i >= 10) return
-    const ok = k === game.qs[i].answer
-    const sc = mine + (ok ? 1 : 0)
-    setMine(sc); setFlash({ k, ok }); send(sc, i + 1, i + 1 >= 10)
-    setTimeout(() => { setFlash(null); setI((x) => x + 1) }, 400)
+    if (flash || over || !game) return
+    const q = game.qs[my.answered]
+    if (!q) return
+    const ok = k === q.answer
+    setFlash({ k, ok, n: my.answered })
+    flashT.current = setTimeout(() => { setFlash(null); duel.current.answer(ok) }, 400)
   }
-  // Tugash: vaqt chiqdi yoki hamma tugatdi → natija; o'quvchiga XP yoziladi
-  useEffect(() => {
-    if (!game || result || (now < endAt && !allDone)) return
-    if (!scores[me.id]?.finished) send(mine, i, true)
-    const rank = E.duelRanking(peers, { ...scores, [me.id]: { ...(scores[me.id] || {}), score: mine } })
-    const pos = rank.findIndex((r) => r.id === me.id) + 1
-    const win = pos === 1 && rank.length > 1
-    setResult({ pos, win, r: null })
-    if (user.role === 'student') award({ activity: win ? 'duel_win' : 'duel_loss', accuracy: Math.round((mine / 10) * 100) / 100, ref: 'live-' + code + '-' + game.at, topic: 'Vocabulary' }).then((r) => setResult((x) => ({ ...x, r })))
-  }, [now, allDone]) // eslint-disable-line
 
   const Board = () => (
     <ol className="flex flex-col gap-2" aria-label="Natijalar">
@@ -210,7 +244,7 @@ function LiveRoom({ code, host, onExit }) {
         <div className="flex-1 min-w-[220px]">
           <p className="text-sm text-[#B7BED0] font-semibold">XONA KODI</p>
           <p className="font-display text-6xl font-bold tracking-[.2em] text-lime">{code}</p>
-          <p className="text-[#B7BED0] mt-2">{host ? 'Kodni sinfdoshlaringiz va ustozingizga ayting. Hamma kirgach, o‘yinni boshlang.' : 'Xona egasi o‘yinni boshlashini kuting.'}</p>
+          <p className="text-[#B7BED0] mt-2">{host ? 'Kodni sinfdoshlaringiz va ustozingizga ayting. Hamma kirgach, o‘yinni boshlang.' : hostHere ? 'Xona egasi o‘yinni boshlashini kuting.' : 'Xona egasi hali xonada emas. Kod to‘g‘riligini tekshiring yoki xona egasi kirishini kuting.'}</p>
         </div>
         {host && (
           <div className="flex flex-col gap-3">
@@ -220,6 +254,7 @@ function LiveRoom({ code, host, onExit }) {
           </div>
         )}
       </div>
+      {status === 'connecting' && <p className="text-sm text-muted">Ulanmoqda…</p>}
       {status === 'error' && <p role="alert" className="text-sm text-red-800 bg-red-50 rounded-xl px-3 py-2">Jonli ulanish o‘rnatilmadi. Internetni tekshirib, qayta kiring.</p>}
       <section className="card p-6 flex flex-col gap-3">
         <h2 className="text-xl font-bold">Xonada: {peers.length} kishi</h2>
@@ -229,35 +264,42 @@ function LiveRoom({ code, host, onExit }) {
     </div>
   )
 
-  if (phase === 'count') return <div className="card h-[420px] grid place-items-center"><div className="text-center"><p className="text-muted font-semibold">Xona {code} · {peers.length} o‘yinchi</p><p key={Math.ceil((game.at - now) / 1000)} className="font-display text-[120px] font-bold pop">{Math.ceil((game.at - now) / 1000) || 'GO'}</p></div></div>
+  if (phase === 'count') {
+    const c = Math.min(Math.ceil(LEAD_MS / 1000), Math.max(0, Math.ceil((game.at - now) / 1000)))
+    return <div className="card h-[420px] grid place-items-center"><div className="text-center"><p className="text-muted font-semibold">Xona {code} · {peers.length} o‘yinchi</p><p key={c} className="font-display text-[120px] font-bold pop">{c || 'GO'}</p></div></div>
+  }
 
-  if (phase === 'done') return (
-    <div className="flex flex-col gap-5 max-w-[760px]">
-      <div className={`rounded-[28px] p-8 flex flex-wrap items-center gap-6 ${result.win ? 'bg-lime text-ink' : 'card'}`}>
-        <div className="flex-1 min-w-[220px]">
-          <p className="font-display text-5xl font-bold">{result.win ? 'G‘alaba!' : `${result.pos}-o‘rin`}</p>
-          <p className="mt-2 text-lg">{mine} / 10 to‘g‘ri</p>
-          {result.r && (result.r.ok ? <p className="mt-1 font-semibold">+{result.r.xp} XP · +{result.r.coins} tanga</p> : <p className="mt-1">{result.r.reason}</p>)}
+  if (over) {
+    const r = reward?.g === g ? reward.r : null
+    return (
+      <div className="flex flex-col gap-5 max-w-[760px]">
+        <div className={`rounded-[28px] p-8 flex flex-wrap items-center gap-6 ${win ? 'bg-lime text-ink' : 'card'}`}>
+          <div className="flex-1 min-w-[220px]">
+            <p className="font-display text-5xl font-bold">{win ? 'G‘alaba!' : `${pos}-o‘rin`}</p>
+            <p className="mt-2 text-lg">{my.score} / 10 to‘g‘ri</p>
+            {r && (r.ok ? <p className="mt-1 font-semibold">+{r.xp} XP · +{r.coins} tanga</p> : <p className="mt-1">{r.reason}</p>)}
+          </div>
+          {host ? <button onClick={start} className="btn-dark h-14 px-7" disabled={peers.length < 2}>Yana o‘ynash</button> : <p className="text-sm">Xona egasi yangi o‘yin boshlashi mumkin.</p>}
         </div>
-        {host ? <button onClick={start} className="btn-dark h-14 px-7">Yana o‘ynash</button> : <p className="text-sm">Xona egasi yangi o‘yin boshlashi mumkin.</p>}
+        <section className="card p-6 flex flex-col gap-3"><h2 className="text-xl font-bold">Natijalar</h2><Board /></section>
+        <button onClick={onExit} className="btn-ghost self-start">Xonadan chiqish</button>
       </div>
-      <section className="card p-6 flex flex-col gap-3"><h2 className="text-xl font-bold">Natijalar</h2><Board /></section>
-      <button onClick={onExit} className="btn-ghost self-start">Xonadan chiqish</button>
-    </div>
-  )
+    )
+  }
 
-  const q = game.qs[Math.min(i, 9)]
+  const i = my.answered
+  const q = game.qs[Math.min(i, game.qs.length - 1)]
   return (
     <div className="flex flex-col lg:flex-row gap-5 items-start">
       <div className="flex-1 min-w-0 w-full flex flex-col gap-4">
         <div className="flex items-center gap-4">
-          <p className="font-semibold flex-1">Siz: <span className="font-display text-3xl font-bold">{mine}</span></p>
+          <p className="font-semibold flex-1">Siz: <span className="font-display text-3xl font-bold" data-testid="my-score">{my.score}</span></p>
           <div className={`w-16 h-16 rounded-full grid place-items-center font-display text-2xl font-bold ${left <= 10 ? 'bg-red-100 text-red-700' : 'bg-white border border-line'}`} role="timer">{left}</div>
         </div>
-        {i >= 10 ? <div className="card p-8 text-center"><p className="font-display text-3xl font-bold">Tugatdingiz!</p><p className="text-muted">Boshqalar tugatishini kuting…</p></div> : (
+        {my.finished ? <div className="card p-8 text-center"><p className="font-display text-3xl font-bold">Tugatdingiz!</p><p className="text-muted">Boshqalar tugatishini kuting…</p></div> : (
           <div className="card p-6 sm:p-8 flex flex-col gap-6">
             <p className="text-muted font-semibold text-center">{i + 1} / 10 · {q.topic}</p>
-            <p className="font-display text-3xl font-bold text-center">{q.prompt}</p>
+            <p className="font-display text-3xl font-bold text-center" data-testid="question">{q.prompt}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {q.options.map((o, k) => (
                 <button key={k} onClick={() => answer(k)} className={`min-h-[60px] rounded-2xl border-2 px-4 text-lg font-semibold ${flash && flash.k === k ? (flash.ok ? 'border-green-600 bg-green-50' : 'border-red-500 bg-red-50 shake') : flash && k === q.answer ? 'border-green-600' : 'border-line bg-white hover:border-ink'}`}>{o.label}</button>
