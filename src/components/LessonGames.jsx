@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, shuffle } from './ui.jsx'
 import { speak, stopSpeaking, ttsSupported } from '../lib/voice.js'
+import { useApp } from '../App.jsx'
+import { EARNS_XP } from '../lib/engine.js'
 import { GAME_META, availableGames, lessonSentences, tiles, builderCorrect, compareWords, blitzPool, comboPoints, starsFor, leitner, reviewOrder, isDue } from '../lib/lessonGames.js'
 
 // ── Saqlash (foydalanuvchi bo'yicha, shu brauzerda) ──
@@ -21,6 +23,7 @@ export default function LessonGames({ lesson, userId, color }) {
   const [result, setResult] = useState(null)
   const [round, setRound] = useState(0)
   const [stars, setStars] = useState(() => loadGameStars(userId))
+  const { user, award } = useApp() || {}
   const list = useMemo(() => availableGames(lesson, { canListen: ttsSupported(), canSpeak: !!SR }), [lesson])
   const ref = useRef(null)
   useEffect(() => () => stopSpeaking(), [])
@@ -31,6 +34,8 @@ export default function LessonGames({ lesson, userId, color }) {
     const n = starsFor(pct), k = `${lesson.id}:${game}`
     const all = loadGameStars(userId); if (n > (all[k] || 0)) { all[k] = n; store(starKey(userId), all); setStars(all) }
     setResult({ n, pct, note })
+    // O'yin uchun XP ('so‘z o‘yini' limiti: kuniga 5 ta)
+    if (pct > 0 && award && EARNS_XP(user?.role)) award({ activity: 'vocab', accuracy: Math.round(pct) / 100, ref: `game-${lesson.id}-${game}`, topic: 'Vocabulary' }).catch(() => {})
   }
   const open = (g) => { setGame(g); setResult(null); setRound((x) => x + 1); setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }
   const total = list.reduce((s, g) => s + (stars[`${lesson.id}:${g}`] || 0), 0)

@@ -8,7 +8,14 @@ export const ACTIVITIES = {
   duel_loss: { xp: 10,  coins: 2,  limit: 10,       limitKey: 'duel',   label: 'Duel (mag‘lubiyat)' },
   ai:        { xp: 50,  coins: 15, limit: 3,        limitKey: 'ai',     label: 'AI Writing / Speaking' },
   mock:      { xp: 150, coins: 40, limit: 1,        limitKey: 'mock',   label: 'To‘liq Mock Test' },
+  // Ustoz va adminlar uchun: o'qitish faoliyati (serverda trigger orqali yoziladi, mijoz chaqira olmaydi)
+  teach_homework: { xp: 25, coins: 5, limit: 3,       limitKey: 'teach',  label: 'Uy vazifasi berildi', staff: true },
+  teach_review:   { xp: 10, coins: 2, limit: 10,      limitKey: 'teach_review', label: 'Kupon / so‘rov ko‘rib chiqildi', staff: true },
 }
+// XP yig'adigan rollar: o'quvchi, ustoz, admin (ota-ona — yo'q)
+export const EARNS_XP = (role) => role === 'student' || role === 'teacher' || role === 'admin'
+export const isStaff = (role) => role === 'teacher' || role === 'admin'
+export const ROLE_LABEL = { student: 'O‘quvchi', teacher: 'Ustoz', admin: 'Admin', parent: 'Ota-ona' }
 export const QUEST_BONUS = { xp: 40, coins: 20 }
 export const DAILY_COIN_CAP = 150
 export const STREAK_MIN_XP = 20
@@ -55,9 +62,25 @@ export function levelProgress(xp) {
 }
 
 export const bandOf = (grade) => (grade <= 4 ? 'kids' : grade <= 7 ? 'middle' : 'exam')
-export const BAND_LABEL = { kids: '1–4-sinf', middle: '5–7-sinf', exam: '8–11-sinf' }
+// Liga guruhi: ustoz va adminlar o'z ligasida (o'quvchilarning o'tish o'rinlarini egallamaydi),
+// umumiy reytingda esa hamma birga turadi
+// Ustoz/admin o'zi o'qiganda: sinfi yo'q — imtihon darajasidagi (9-sinf) darslar ochiladi
+export const learnGrade = (u) => (u?.grade ? u.grade : isStaff(u?.role) ? 9 : u?.grade)
+export const bandFor = (u) => (isStaff(u?.role) ? 'staff' : bandOf(u?.grade || 6))
+export const BAND_LABEL = { kids: '1–4-sinf', middle: '5–7-sinf', exam: '8–11-sinf', staff: 'Ustozlar va adminlar' }
+
+// Umumiy reyting: o'quvchi, ustoz va admin bitta ro'yxatda. Teng XP — teng o'rin (1, 1, 3 ...).
+// scope: 'all' | 'student' | 'staff'. Ro'yxat limit bilan kesiladi, lekin o'zim doim ko'rinaman.
+export function rankBoard(users, { scope = 'all', limit = 50, me = null } = {}) {
+  const inScope = (r) => EARNS_XP(r.role) && (scope === 'all' || (scope === 'student' ? r.role === 'student' : isStaff(r.role)))
+  const rows = users.filter(inScope).sort((a, b) => (b.xp || 0) - (a.xp || 0) || String(a.name).localeCompare(String(b.name)))
+  let rank = 0
+  const ranked = rows.map((r, i) => { if (i === 0 || (r.xp || 0) !== (rows[i - 1].xp || 0)) rank = i + 1; return { ...r, xp: r.xp || 0, rank, me: r.id === me } })
+  return ranked.filter((r, i) => i < limit || r.me)
+}
 
 export function questTargets(band) {
+  if (band === 'staff') return [{ key: 'lesson', n: 1, t: '1 ta dars yoki IELTS/CEFR darsi' }, { key: 'teach', n: 1, t: 'Sinfga 1 ta uy vazifasi bering' }]
   if (band === 'kids') return [{ key: 'lesson', n: 2, t: '2 ta mini-dars' }, { key: 'vocab', n: 1, t: 'So‘z o‘yini' }]
   if (band === 'exam') return [{ key: 'lesson', n: 1, t: '1 ta mikro-dars' }, { key: 'vocab', n: 1, t: '10 ta so‘z' }, { key: 'ai', n: 1, t: '1 ta AI tekshiruv' }]
   return [{ key: 'vocab', n: 1, t: '10 ta so‘z yodla' }, { key: 'lesson', n: 1, t: '1 ta dars' }, { key: 'duel', n: 1, t: '1 ta duel o‘yna' }]
@@ -119,7 +142,7 @@ export function award(profile, dailyIn, { activity, accuracy = 1, ref, topic }, 
   d.counts[rule.limitKey] = count + 1
   d.refRuns[runKey] = runs
 
-  const band = bandOf(p.grade || 6)
+  const band = bandFor(p)
   let questsDone = false
   if (!d.questsClaimed && questProgress(d, band).allDone) {
     questsDone = true; d.questsClaimed = true
