@@ -28,7 +28,7 @@ export default function KidGames() {
     saveStars(`${u.id}:${game}`, n); setStars(loadStars())
     setResult({ n, note, r: null })
     if (n > 0) speak(n === 3 ? 'Excellent!' : n === 2 ? 'Well done!' : 'Good job!')
-    if (user?.role === 'student' && n > 0) {
+    if (E.EARNS_XP(user?.role) && n > 0) {
       const r = await award({ activity: 'lesson', accuracy: n / 3, ref: `kgame-${game}-${u.id}`, topic: 'Vocabulary' })
       setResult((x) => x && { ...x, r })
     }

@@ -28,9 +28,9 @@ function botXp(seed, week, tier, daysIn) {
 }
 
 function localLeague(db, me, week = E.weekStart(E.dayOf())) {
-  const band = E.bandOf(me.grade)
+  const band = E.bandFor(me)
   const daysIn = Math.min(7, E.dayDiff(E.dayOf(), week) + 1)
-  const real = db.users.filter((u) => u.role === 'student' && E.bandOf(u.grade) === band && u.leagueTier === me.leagueTier)
+  const real = db.users.filter((u) => E.EARNS_XP(u.role) && E.bandFor(u) === band && (u.leagueTier || 1) === (me.leagueTier || 1))
     .map((u) => ({ id: u.id, name: u.fullName, xp: u.weekKey === week ? u.weekXp : 0, me: u.id === me.id, frame: u.frame }))
   const bots = BOT_NAMES.slice(0, Math.max(0, E.LEAGUE_SIZE - real.length)).map((n, i) => ({ id: 'bot' + i, name: n, xp: botXp(n, week, String(me.leagueTier), daysIn), bot: true }))
   return [...real, ...bots].sort((a, b) => b.xp - a.xp).slice(0, E.LEAGUE_SIZE).map((r, i) => ({ ...r, rank: i + 1, zone: E.zoneOf(me.leagueTier, i + 1) }))
@@ -43,7 +43,7 @@ const demo = {
     const i = db.users.findIndex((u) => u.id === id); if (i < 0) return null
     let u = E.syncStreak(db.users[i], E.dayOf())
     const wk = E.weekStart(E.dayOf())
-    if (u.role === 'student' && u.weekKey && u.weekKey !== wk) {
+    if (E.EARNS_XP(u.role) && u.weekKey && u.weekKey !== wk) {
       const board = localLeague(db, u, u.weekKey).map((r) => (r.me ? r : { ...r, xp: r.bot ? botXp(r.name, u.weekKey, String(u.leagueTier), 7) : r.xp }))
       board.sort((a, b) => b.xp - a.xp)
       const rank = board.findIndex((r) => r.me) + 1
@@ -76,8 +76,12 @@ const demo = {
   async updateProfile(patch) { const db = load(); const id = localStorage.getItem(SESSION); const u = db.users.find((x) => x.id === id); Object.assign(u, { fullName: patch.fullName ?? u.fullName }); save(db); return pub(u) },
   async daily() { const db = load(); const id = localStorage.getItem(SESSION); const d = db.daily[id]; return d && d.day === E.dayOf() ? d : E.newDaily(E.dayOf()) },
   async award(input) {
-    const db = load(); const id = localStorage.getItem(SESSION); const i = db.users.findIndex((u) => u.id === id)
-    if (db.users[i].role !== 'student') return { ok: false, reason: 'Faqat o‘quvchilar ball yig‘adi' }
+    if (E.ACTIVITIES[input.activity]?.staff) return { ok: false, reason: 'Bu faoliyat avtomatik yoziladi' }
+    return this._award(localStorage.getItem(SESSION), input)
+  },
+  _award(id, input) {
+    const db = load(); const i = db.users.findIndex((u) => u.id === id)
+    if (i < 0 || !E.EARNS_XP(db.users[i].role)) return { ok: false, reason: 'Bu rol uchun ball yozilmaydi' }
     const out = E.award(db.users[i], db.daily[id], input)
     db.users[i] = out.profile; db.daily[id] = out.daily
     if (out.result.ok) db.logs.push({ id: crypto.randomUUID(), userId: id, activity: input.activity, topic: input.topic || null, ref: input.ref || null, accuracy: input.accuracy ?? 1, xp: out.result.xp, coins: out.result.coins, at: new Date().toISOString() })
@@ -93,7 +97,11 @@ const demo = {
   },
   async purchases() { const db = load(); const id = localStorage.getItem(SESSION); return db.purchases.filter((p) => p.userId === id) },
   async repairStreak() { const db = load(); const id = localStorage.getItem(SESSION); const i = db.users.findIndex((u) => u.id === id); const r = E.repairStreak(db.users[i]); if (r.error) return { ok: false, reason: r.error }; db.users[i] = r.profile; save(db); return { ok: true, profile: pub(r.profile) } },
-  async league() { const db = load(); const me = db.users.find((u) => u.id === localStorage.getItem(SESSION)); return { tier: me.leagueTier, rows: localLeague(db, me), weekStart: E.weekStart(E.dayOf()) } },
+  async league() { const db = load(); const me = db.users.find((u) => u.id === localStorage.getItem(SESSION)); return { tier: me.leagueTier || 1, band: E.bandFor(me), rows: localLeague(db, me), weekStart: E.weekStart(E.dayOf()) } },
+  async leaderboard({ scope = 'all', period = 'week', limit = 50 } = {}) {
+    const db = load(); const wk = E.weekStart(E.dayOf())
+    return { rows: E.rankBoard(db.users.map((u) => ({ id: u.id, name: u.fullName, role: u.role, grade: u.grade, frame: u.frame, level: u.level || 0, xp: period === 'all' ? (u.xp || 0) : (u.weekKey === wk ? u.weekXp || 0 : 0) })), { scope, limit, me: localStorage.getItem(SESSION) }) }
+  },
   async joinClass(code) { const db = load(); const c = db.classes.find((x) => x.joinCode === code.trim().toUpperCase()); if (!c) return { ok: false, reason: 'Kod topilmadi' }; const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); u.classId = c.id; u.grade = c.grade; save(db); return { ok: true, class: c.name, profile: pub(u) } },
   async linkChild(code) { const db = load(); const s = db.users.find((x) => x.role === 'student' && x.parentCode === code.trim().toUpperCase()); if (!s) return { ok: false, reason: 'Kod topilmadi' }; const pid = localStorage.getItem(SESSION); if (!db.links.some((l) => l.parentId === pid && l.studentId === s.id)) db.links.push({ parentId: pid, studentId: s.id }); save(db); return { ok: true, name: s.fullName } },
   async myClass() { const db = load(); const u = db.users.find((x) => x.id === localStorage.getItem(SESSION)); return db.classes.find((c) => c.id === u.classId) || null },
@@ -111,8 +119,17 @@ const demo = {
       pending: db.purchases.filter((p) => ids.has(p.userId) && p.status === 'pending').map((p) => ({ ...p, studentName: students.find((s) => s.id === p.userId)?.fullName })),
     }
   },
-  async createHomework(h) { const db = load(); const row = { id: crypto.randomUUID(), createdBy: localStorage.getItem(SESSION), createdAt: new Date().toISOString(), ...h }; db.homework.push(row); save(db); return row },
-  async decidePurchase(pid, approve) { const db = load(); const p = db.purchases.find((x) => x.id === pid); if (!p || p.status !== 'pending') return; p.status = approve ? 'approved' : 'rejected'; if (!approve) { const u = db.users.find((x) => x.id === p.userId); u.coins += p.price } save(db) },
+  async createHomework(h) {
+    const db = load(); const me = localStorage.getItem(SESSION); const row = { id: crypto.randomUUID(), createdBy: me, createdAt: new Date().toISOString(), ...h }
+    db.homework.push(row); save(db)
+    const xp = this._award(me, { activity: 'teach_homework', ref: 'hw-' + row.id, topic: h.topic })
+    return { ...row, xpAward: xp }
+  },
+  async decidePurchase(pid, approve) {
+    const db = load(); const p = db.purchases.find((x) => x.id === pid); if (!p || p.status !== 'pending') return
+    p.status = approve ? 'approved' : 'rejected'; if (!approve) { const u = db.users.find((x) => x.id === p.userId); u.coins += p.price }
+    save(db); return this._award(localStorage.getItem(SESSION), { activity: 'teach_review', ref: 'pu-' + pid })
+  },
   async createClass({ name, grade }) { const db = load(); const c = { id: crypto.randomUUID(), name, grade: +grade, teacherId: localStorage.getItem(SESSION), joinCode: Math.random().toString(36).slice(2, 8).toUpperCase() }; db.classes.push(c); save(db); return c },
   // Ota-ona
   async children() { const db = load(); const pid = localStorage.getItem(SESSION); return db.links.filter((l) => l.parentId === pid).map((l) => pub(db.users.find((u) => u.id === l.studentId))).filter(Boolean) },
@@ -186,8 +203,16 @@ const live = {
   async league() {
     const p = await me(); const wk = E.weekStart(E.dayOf())
     const mine = (await sb.from('league_weeks').select('group_no').eq('week_start', wk).eq('user_id', p.id).maybeSingle()).data
-    const rows = must(await sb.from('league_board').select('*').eq('week_start', wk).eq('band', E.bandOf(p.grade)).eq('tier', p.leagueTier).eq('group_no', mine?.group_no || 1).order('xp', { ascending: false }).limit(30))
-    return { tier: p.leagueTier, weekStart: wk, rows: rows.map((r, i) => ({ id: r.user_id, name: r.full_name, xp: r.xp, me: r.user_id === p.id, frame: r.frame, rank: i + 1, zone: E.zoneOf(p.leagueTier, i + 1) })) }
+    const rows = must(await sb.from('league_board').select('*').eq('week_start', wk).eq('band', E.bandFor(p)).eq('tier', p.leagueTier).eq('group_no', mine?.group_no || 1).order('xp', { ascending: false }).limit(30))
+    return { tier: p.leagueTier, band: E.bandFor(p), weekStart: wk, rows: rows.map((r, i) => ({ id: r.user_id, name: r.full_name, xp: r.xp, me: r.user_id === p.id, frame: r.frame, rank: i + 1, zone: E.zoneOf(p.leagueTier, i + 1) })) }
+  },
+  // Umumiy reyting (0008_staff_xp.sql). Migratsiya hali qo'llanmagan bo'lsa — liga jadvalidan zaxira
+  async leaderboard({ scope = 'all', period = 'week', limit = 50 } = {}) {
+    const meId = await uid()
+    const { data, error } = await sb.rpc('leaderboard', { p_scope: scope, p_period: period, p_limit: limit })
+    if (!error) return { rows: data.map((r) => ({ id: r.user_id, name: r.full_name, role: r.role, grade: r.grade, frame: r.frame, level: r.level, xp: r.xp, rank: Number(r.rank), me: r.is_me })) }
+    const rows = must(await sb.from('league_board').select('*').eq('week_start', E.weekStart(E.dayOf())).order('xp', { ascending: false }).limit(200))
+    return { rows: E.rankBoard(rows.map((r) => ({ id: r.user_id, name: r.full_name, role: r.band === 'staff' ? 'teacher' : 'student', frame: r.frame, xp: r.xp })), { scope, limit, me: meId }), fallback: true }
   },
   async joinClass(code) { const r = must(await sb.rpc('join_class', { p_code: code })); return { ...r, profile: await me() } },
   async linkChild(code) { return must(await sb.rpc('link_child', { p_code: code })) },

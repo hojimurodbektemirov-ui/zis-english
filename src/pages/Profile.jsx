@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../App.jsx'
+import { Link } from 'react-router-dom'
 import { api, MODE } from '../lib/api.js'
 import * as E from '../lib/engine.js'
 import { Stat } from '../components/ui.jsx'
@@ -34,6 +35,18 @@ export default function Profile() {
             <p className="font-display text-3xl font-bold tracking-[.2em]">{user.parentCode}</p>
           </section>
           <section className="card p-6"><h2 className="text-xl font-bold mb-3">Nishonlar</h2>{(user.badges || []).length === 0 ? <p className="text-muted">Hali nishon yo‘q. 30 kunlik zanjir — birinchi nishon!</p> : <div className="flex flex-wrap gap-2">{user.badges.map((b, i) => <span key={i} className="chip bg-lime">{BADGES[b] || b}</span>)}</div>}</section>
+        </>
+      )}
+      {E.isStaff(user.role) && (
+        <>
+          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
+            <Stat label="Daraja" value={lp.level} sub={`${user.xp || 0} XP jami`} />
+            <Stat label="Zanjir" value={`${user.streakCount || 0} kun`} sub={`Freeze: ${user.streakFreezes || 0}/2`} />
+            <Stat label="Tangalar" value={user.coins || 0} />
+            <Stat label="Liga" value={E.TIERS[(user.leagueTier || 1) - 1].name} sub="Ustozlar va adminlar ligasi" />
+          </div>
+          <p className="text-sm text-muted">XP darslar, IELTS/CEFR darslari, o‘yinlar, duel, uy vazifasi berish va kupon so‘rovlarini ko‘rib chiqish uchun yoziladi. <Link to="/app/rating" className="text-indigo font-semibold">Umumiy reyting</Link></p>
+          {(user.badges || []).length > 0 && <section className="card p-6"><h2 className="text-xl font-bold mb-3">Nishonlar</h2><div className="flex flex-wrap gap-2">{user.badges.map((b, i) => <span key={i} className="chip bg-lime">{BADGES[b] || b}</span>)}</div></section>}
         </>
       )}
       {user.role !== 'student' && user.parentCode && (

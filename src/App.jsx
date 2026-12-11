@@ -24,6 +24,7 @@ import Profile from './pages/Profile.jsx'
 import Teacher from './pages/Teacher.jsx'
 import Parent from './pages/Parent.jsx'
 import Admin from './pages/Admin.jsx'
+import Leaderboard from './pages/Leaderboard.jsx'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -36,7 +37,7 @@ export default function App() {
   const refresh = useCallback(async () => {
     const u = await api.session().catch(() => null)
     setUser(u)
-    if (u && u.role === 'student') setDaily(await api.daily())
+    if (u && E.EARNS_XP(u.role)) setDaily(await api.daily())
     return u
   }, [])
   useEffect(() => { refresh() }, [refresh])
@@ -87,10 +88,10 @@ export const safeNext = (n) => (n && /^\/(?!\/)[\w\-/]*$/.test(n) ? n : '/app')
 function AfterLogin() { const [sp] = useSearchParams(); return <Navigate to={safeNext(sp.get('next'))} replace /> }
 
 const NAV = {
-  student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
-  teacher: [['', 'chart', 'Sinflarim'], ['duel', 'swords', 'Duel'], ['profile', 'user', 'Profil']],
+  student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
+  teacher: [['', 'chart', 'Sinflarim'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
   parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
-  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['duel', 'swords', 'Duel'], ['profile', 'user', 'Profil']],
+  admin: [['', 'shield', 'Boshqaruv'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon']],
 }
 
 function Shell() {
@@ -116,7 +117,7 @@ function Shell() {
           <div className="flex-1" />
           <ThemeToggle />
           <VoiceSettings />
-          {user.role === 'student' && (
+          {E.EARNS_XP(user.role) && (
             <div className="flex items-center gap-2">
               <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-2.5 sm:px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
               <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-2.5 sm:px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
@@ -141,7 +142,7 @@ function Shell() {
                 </NavLink>
               </li>
             ))}
-            {user.role === 'student' && <li className="shrink-0"><NavLink to="/app/profile" className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'}`}><Icon name="user" />Profil</NavLink></li>}
+            {E.EARNS_XP(user.role) && <li className="shrink-0"><NavLink to="/app/profile" className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'}`}><Icon name="user" />Profil</NavLink></li>}
           </ul>
         </nav>
         <main className="flex-1 min-w-0">
@@ -153,6 +154,7 @@ function Shell() {
             <Route path="words" element={<Words />} />
             <Route path="duel" element={<Duel />} />
             <Route path="league" element={<League />} />
+            <Route path="rating" element={<Leaderboard />} />
             <Route path="shop" element={<Shop />} />
             <Route path="exam" element={<Exam />} />
             <Route path="profile" element={<Profile />} />

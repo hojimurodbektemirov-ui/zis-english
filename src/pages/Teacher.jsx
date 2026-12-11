@@ -4,11 +4,12 @@ import * as E from '../lib/engine.js'
 import { useApp } from '../App.jsx'
 import { Icon, Stat, Bar, Empty } from '../components/ui.jsx'
 import ClassExamResults from '../components/ClassExamResults.jsx'
+import StaffXp from '../components/StaffXp.jsx'
 
 const cellStyle = (v) => v == null ? 'bg-paper text-gray-500' : v < 50 ? 'bg-[#C2410C] text-white' : v < 70 ? 'bg-[#FED7AA] text-[#7C2D12]' : v < 85 ? 'bg-[#BFDBFE] text-[#1E3A8A]' : 'bg-[#1D4ED8] text-white'
 
 export default function Teacher() {
-  const { toast } = useApp()
+  const { user, toast, refresh } = useApp()
   const [classes, setClasses] = useState([]); const [cid, setCid] = useState(null); const [data, setData] = useState(null)
   const [newCls, setNewCls] = useState({ name: '', grade: 7 }); const [hw, setHw] = useState({ title: '', topic: 'Vocabulary', due: E.addDays(E.dayOf(), 3) })
   async function loadClasses() { const c = await api.teacherClasses(); setClasses(c); if (!cid && c[0]) setCid(c[0].id) }
@@ -30,8 +31,10 @@ export default function Teacher() {
   }, [data])
 
   async function createClass(e) { e.preventDefault(); const c = await api.createClass(newCls); setNewCls({ name: '', grade: 7 }); await loadClasses(); setCid(c.id); toast({ ok: false, reason: `${c.name} yaratildi. Kod: ${c.joinCode}` }) }
-  async function addHw(e, auto) { e?.preventDefault(); const h = auto || hw; await api.createHomework({ classId: cid, ...h }); await loadData(); toast({ ok: false, reason: 'Vazifa yuborildi' }) }
-  async function decide(id, ok) { await api.decidePurchase(id, ok); await loadData() }
+  // Ustozlik XP si serverda yoziladi; profilni yangilab, qancha XP qo'shilganini ko'rsatamiz
+  async function gained(before) { const u = await refresh(); return Math.max(0, (u?.xp || 0) - (before || 0)) }
+  async function addHw(e, auto) { e?.preventDefault(); const h = auto || hw; const before = user.xp; await api.createHomework({ classId: cid, ...h }); await loadData(); const xp = await gained(before); toast({ ok: false, reason: xp ? `Vazifa yuborildi · +${xp} XP` : 'Vazifa yuborildi' }) }
+  async function decide(id, ok) { const before = user.xp; await api.decidePurchase(id, ok); await loadData(); const xp = await gained(before); if (xp) toast({ ok: false, reason: `So‘rov ko‘rib chiqildi · +${xp} XP` }) }
 
   const cls = classes.find((c) => c.id === cid)
   return (
@@ -40,6 +43,7 @@ export default function Teacher() {
         <div><p className="eyebrow">O‘qituvchi paneli</p><h1 className="text-4xl font-bold">{cls ? `${cls.name} sinf` : 'Sinflarim'}</h1>{cls && <p className="text-muted mt-1">Qo‘shilish kodi: <strong className="tracking-widest text-ink">{cls.joinCode}</strong></p>}</div>
         <div role="group" aria-label="Sinf" className="flex gap-2 flex-wrap">{classes.map((c) => <button key={c.id} onClick={() => setCid(c.id)} className={c.id === cid ? 'btn-dark h-11' : 'btn-ghost h-11'}>{c.name} <span className="opacity-60 text-sm">{c.students}</span></button>)}</div>
       </div>
+      {user.role === 'teacher' && <StaffXp />}
 
       {!classes.length && <Empty title="Hali sinf yo‘q" text="Birinchi sinfingizni yarating va o‘quvchilarga qo‘shilish kodini bering." />}
 
