@@ -49,7 +49,7 @@ export default function Lesson() {
     const ok = isRight()
     setChecked(true)
     if (ok) setScore((s) => s + 1)
-    if (q.key && isStudent) api.reviewWord(q.key, ok)
+    if (q.key && isStudent) api.reviewWord(q.key, ok).catch(() => {})
     if ((q.sayOk || q.say) && ok) speak(q.sayOk || q.say)
   }
   async function next() {
@@ -58,7 +58,7 @@ export default function Lesson() {
     const acc = Math.round((score / total) * 100) / 100
     if (!isStudent) { setResult({ ok: false, guest: true, acc }); return }
     const r = await award({ activity: 'lesson', accuracy: acc, ref: lesson.ref, topic: lesson.topic })
-    if (hwId) await api.submitHomework(hwId, Math.round(acc * 100))
+    if (hwId) await api.submitHomework(hwId, Math.round(acc * 100)).catch(() => {})
     setResult({ ...r, acc })
   }
 
