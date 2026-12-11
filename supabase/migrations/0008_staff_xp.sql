@@ -9,6 +9,15 @@
 --  3) Tuzatish: kvest/zanjir xabarlarida xato bor edi (text[] || 'matn'), shu sabab kvest bajarilganda ball yozilmay qolardi.
 --  4) leaderboard(): o'quvchi, ustoz va admin birga turadigan umumiy reyting (hafta yoki barcha vaqt).
 
+-- Supabase SQL Editor'da search_path boshqacha bo'lishi mumkin — public sxemani aniq belgilaymiz
+set search_path = public, extensions;
+
+-- 0001 dagi yordamchi (bazada bo'lmasa ham ishlashi uchun qayta yaratiladi)
+create or replace function public.band_for_grade(g int) returns text
+language sql immutable as $$
+  select case when g between 1 and 4 then 'kids' when g between 5 and 7 then 'middle' else 'exam' end
+$$;
+
 -- ───────────────────────── Qoidalar ─────────────────────────
 create or replace function public.activity_rule(p_activity text)
 returns table(base_xp int, base_coins int, daily_limit int)
@@ -36,8 +45,8 @@ language sql immutable as $$
 $$;
 
 create or replace function public.band_for_profile(p_role text, p_grade int) returns text
-language sql immutable as $$
-  select case when p_role in ('teacher','admin') then 'staff' else band_for_grade(coalesce(p_grade, 6)) end
+language sql immutable set search_path = public as $$
+  select case when p_role in ('teacher','admin') then 'staff' else public.band_for_grade(coalesce(p_grade, 6)) end
 $$;
 
 -- ───────────────────────── Ball yozish yadrosi ─────────────────────────
@@ -186,7 +195,8 @@ end $$;
 -- ───────────────────────── Umumiy reyting ─────────────────────────
 -- Hamma (o'quvchi, ustoz, admin) bitta ro'yxatda. Faqat ism, rol, sinf, daraja va XP ko'rinadi.
 -- p_scope: 'all' | 'student' | 'staff';  p_period: 'week' | 'all'
-create or replace function public.leaderboard(p_scope text default 'all', p_period text default 'week', p_limit int default 50)
+drop function if exists public.leaderboard(text, text, int);
+create function public.leaderboard(p_scope text default 'all', p_period text default 'week', p_limit int default 50)
 returns table(user_id uuid, full_name text, role text, grade int, frame text, level int, xp int, rank bigint, is_me boolean)
 language sql stable security definer set search_path = public as $$
   with base as (
