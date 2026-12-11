@@ -70,6 +70,17 @@ const demo = {
     const u = { id: crypto.randomUUID(), login: l, email: l + '@zis.local', password, fullName, role, grade: role === 'student' ? (cls ? cls.grade : +grade) : null, classId: cls ? cls.id : null, xp: 0, coins: 0, level: 0, streakCount: 0, streakLastDay: null, streakFreezes: 0, leagueTier: 1, frame: 'none', badges: [], weekKey: null, weekXp: 0, parentCode: Math.random().toString(36).slice(2, 10).toUpperCase(), createdAt: new Date().toISOString() }
     db.users.push(u); save(db); return { ok: true, id: u.id }
   },
+  async adminUpdateUser(uid, { fullName, login, grade, classId }) {
+    const db = load(); const u = db.users.find((x) => x.id === uid); if (!u) throw new Error('Foydalanuvchi topilmadi')
+    const name = (fullName || '').trim(); if (!name) throw new Error('Ism bo‘sh bo‘lmasin')
+    const l = (login || '').trim().toLowerCase()
+    if (!/^[a-z0-9._-]{3,32}$/.test(l)) throw new Error('Login 3–32 belgi: lotin harflari, raqam, . _ -')
+    if (db.users.some((x) => x.id !== uid && (x.login || x.email.split('@')[0]).toLowerCase() === l)) throw new Error('Bu login band')
+    const cls = db.classes.find((c) => c.id === classId)
+    u.fullName = name; u.login = l
+    if (u.role === 'student') { u.grade = cls ? cls.grade : (+grade || null); u.classId = cls ? cls.id : null }
+    save(db); return pub(u)
+  },
   async adminSetPassword(uid, password) { if (password.length < 6) throw new Error('Parol kamida 6 belgi'); const db = load(); db.users.find((x) => x.id === uid).password = password; save(db) },
   async adminDeleteUser(uid) { const db = load(); if (uid === localStorage.getItem(SESSION)) throw new Error('O‘zingizni o‘chira olmaysiz'); db.users = db.users.filter((x) => x.id !== uid); save(db) },
   async signOut() { localStorage.removeItem(SESSION) },
@@ -193,6 +204,22 @@ const live = {
   },
   async adminCreateUser({ login, password, fullName, role, grade, classId }) {
     return must(await sb.rpc('admin_create_user', { p_login: login, p_password: password, p_name: fullName, p_role: role, p_grade: role === 'student' && grade ? +grade : null, p_class: classId || null }))
+  },
+  // Ism, sinf va guruh — to'g'ridan-to'g'ri (admin RLS ruxsati bor); login — 0010 dagi admin_set_login orqali
+  async adminUpdateUser(uid, { fullName, login, grade, classId, role, oldLogin }) {
+    const name = (fullName || '').trim(); if (!name) throw new Error('Ism bo‘sh bo‘lmasin')
+    const patch = { full_name: name }
+    if (role === 'student') {
+      let g = +grade || null
+      if (classId) g = must(await sb.from('classes').select('grade').eq('id', classId).single()).grade
+      Object.assign(patch, { grade: g, class_id: classId || null })
+    }
+    must(await sb.from('profiles').update(patch).eq('id', uid))
+    const l = (login || '').trim().toLowerCase()
+    if (l && l !== (oldLogin || '').toLowerCase()) {
+      const { error } = await sb.rpc('admin_set_login', { p_user: uid, p_login: l })
+      if (error) throw new Error(/admin_set_login/.test(error.message) ? 'Ism va sinf saqlandi. Loginni o‘zgartirish uchun serverga 0010 SQL qo‘llanishi kerak.' : error.message)
+    }
   },
   async adminSetPassword(uid, password) { must(await sb.rpc('admin_set_password', { p_user: uid, p_password: password })) },
   async adminDeleteUser(uid) { must(await sb.rpc('admin_delete_user', { p_user: uid })) },

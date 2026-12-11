@@ -14,6 +14,7 @@ export default function Admin() {
   const [q, setQ] = useState(''); const [role, setRole] = useState('all')
   const [f, setF] = useState(EMPTY); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   const [pwFor, setPwFor] = useState(null); const [newPw, setNewPw] = useState('')
+  const [ed, setEd] = useState(null); const [edErr, setEdErr] = useState('')
 
   async function load() { setStats(await api.stats()); setUsers(await api.allUsers()); setClasses(await api.allClasses()) }
   useEffect(() => { load() }, [])
@@ -26,6 +27,14 @@ export default function Admin() {
   }
   async function change(id, r) { await api.setRole(id, r); load() }
   async function savePw(e) { e.preventDefault(); try { await api.adminSetPassword(pwFor.id, newPw); toast({ ok: false, reason: `${pwFor.fullName}: parol yangilandi` }); setPwFor(null); setNewPw('') } catch (e2) { toast({ ok: false, reason: e2.message }) } }
+  const loginOf = (u) => u.login || (u.email || '').split('@')[0]
+  function openEdit(u) { setEdErr(''); setEd({ id: u.id, role: u.role, fullName: u.fullName, login: loginOf(u), oldLogin: loginOf(u), grade: u.grade || 7, classId: u.classId || '' }) }
+  async function saveEdit(e) {
+    e.preventDefault(); setEdErr('')
+    try { await api.adminUpdateUser(ed.id, ed); toast({ ok: false, reason: `${ed.fullName}: ma’lumotlar saqlandi` }); setEd(null); load() }
+    catch (e2) { setEdErr(e2.message); load() }
+  }
+  const className = (id) => classes.find((c) => c.id === id)?.name
   async function remove(u) { if (!confirm(`${u.fullName} (${u.login || u.email}) hisobi va barcha natijalari butunlay o‘chiriladi. Qaytarib bo‘lmaydi. Davom etasizmi?`)) return; try { await api.adminDeleteUser(u.id); load() } catch (e2) { toast({ ok: false, reason: e2.message }) } }
 
   const list = users.filter((u) => (role === 'all' || u.role === role) && (u.fullName + ' ' + (u.login || u.email || '')).toLowerCase().includes(q.toLowerCase()))
@@ -74,9 +83,10 @@ export default function Admin() {
               <tr key={u.id} className="border-t border-line">
                 <td className="py-2.5 font-semibold">{u.fullName}</td>
                 <td className="text-muted">{u.login || (u.email || '').split('@')[0]}</td>
-                <td>{u.grade || '—'}</td><td>{u.xp}</td>
+                <td>{u.grade || '—'}{u.classId && className(u.classId) ? <span className="text-muted text-sm"> · {className(u.classId)}</span> : ''}</td><td>{u.xp}</td>
                 <td><label className="sr-only" htmlFor={'r' + u.id}>Rol</label><select id={'r' + u.id} disabled={u.id === user.id} className="input h-10 w-auto" value={u.role} onChange={(e) => change(u.id, e.target.value)}>{ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></td>
                 <td className="text-right whitespace-nowrap">
+                  <button onClick={() => openEdit(u)} className="btn-ghost h-10 px-3 text-sm mr-1" aria-label={`${u.fullName}: tahrirlash`}>Tahrirlash</button>
                   <button onClick={() => { setPwFor(u); setNewPw('') }} className="btn-ghost h-10 px-3 text-sm">Parol</button>
                   {u.id !== user.id && <button onClick={() => remove(u)} className="btn h-10 px-3 text-sm text-red-700 hover:bg-red-50 ml-1">O‘chirish</button>}
                 </td>
@@ -86,6 +96,21 @@ export default function Admin() {
         </div>
       </section>
 
+      {ed && (
+        <div role="dialog" aria-modal="true" aria-labelledby="edh" className="fixed inset-0 z-40 bg-black/40 grid place-items-center p-4" onClick={() => setEd(null)} onKeyDown={(e) => e.key === 'Escape' && setEd(null)}>
+          <form onSubmit={saveEdit} onClick={(e) => e.stopPropagation()} className="card p-6 w-full max-w-[480px] flex flex-col gap-4">
+            <h2 id="edh" className="text-xl font-bold">Tahrirlash — {ed.oldLogin}</h2>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">Ism familiya<input className="input" required autoFocus value={ed.fullName} onChange={(e) => setEd({ ...ed, fullName: e.target.value })} /></label>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">Login<input className="input" required value={ed.login} onChange={(e) => setEd({ ...ed, login: e.target.value })} autoCapitalize="none" spellCheck={false} autoComplete="off" /><span className="font-normal text-muted">O‘zgartirsangiz, foydalanuvchi yangi login bilan kiradi (parol o‘zgarmaydi).</span></label>
+            {ed.role === 'student' && <>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">Sinf<select className="input" value={ed.grade} onChange={(e) => { const g = +e.target.value; const c = classes.find((x) => x.id === ed.classId); setEd({ ...ed, grade: g, classId: c && c.grade !== g ? '' : ed.classId }) }}>{Array.from({ length: 11 }, (_, i) => <option key={i} value={i + 1}>{i + 1}-sinf</option>)}</select></label>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">Guruh<select className="input" value={ed.classId} onChange={(e) => { const c = classes.find((x) => x.id === e.target.value); setEd({ ...ed, classId: e.target.value, grade: c ? c.grade : ed.grade }) }}><option value="">— yo‘q —</option>{[...classes].sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name} ({c.grade}-sinf)</option>)}</select><span className="font-normal text-muted">Guruh tanlansa, sinf avtomatik shu guruhnikiga o‘tadi. XP va natijalar saqlanib qoladi.</span></label>
+            </>}
+            {edErr && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-xl px-3 py-2">{edErr}</p>}
+            <div className="flex gap-2 justify-end"><button type="button" className="btn-ghost" onClick={() => setEd(null)}>Bekor qilish</button><button className="btn-dark">Saqlash</button></div>
+          </form>
+        </div>
+      )}
       {pwFor && (
         <div role="dialog" aria-modal="true" aria-labelledby="pwh" className="fixed inset-0 z-40 bg-black/40 grid place-items-center p-4" onClick={() => setPwFor(null)}>
           <form onSubmit={savePw} onClick={(e) => e.stopPropagation()} className="card p-6 w-full max-w-[400px] flex flex-col gap-4">

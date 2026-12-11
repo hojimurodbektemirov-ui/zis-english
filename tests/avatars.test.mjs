@@ -41,3 +41,10 @@ test('server avatarni tekshiradi va reyting avatarni qaytaradi', () => {
   assert.match(sql, /frame <> 'epic' then 'basic'/)
   assert.match(sql, /frame text, avatar text, level int/)
 })
+
+test('tiklash skripti 0008–0010 ni o‘z ichiga oladi va idempotent', () => {
+  const sql = readFileSync(new URL('../supabase/repair_and_update.sql', import.meta.url), 'utf8')
+  for (const m of ['_award_core', 'create function public.leaderboard', 'admin_set_login', 'create table if not exists public.daily_stats']) assert.ok(sql.includes(m), m)
+  assert.doesNotMatch(sql, /^create table public\./m)
+  assert.doesNotMatch(sql, /^create index on /m)
+})
