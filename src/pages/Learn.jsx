@@ -10,22 +10,38 @@ import { Icon, Bar } from '../components/ui.jsx'
 
 export default function Learn() {
   const { user } = useApp()
-  const myGrade = E.learnGrade(user)
+  // Ustoz/admin: 1–11-sinflarning barcha darslari ochiq (sinf tanlanadi, tanlov eslab qolinadi)
+  const staff = E.isStaff(user.role)
+  const [sg, setSg] = useState(() => (staff ? +localStorage.getItem('zis-staff-grade') || 9 : null))
+  const pickSg = (g) => { setSg(g); try { localStorage.setItem('zis-staff-grade', String(g)) } catch (e) {} }
+  const myGrade = staff ? sg : E.learnGrade(user)
   const band = E.bandOf(myGrade)
   const [grade, setGrade] = useState(BOOKS[myGrade] ? myGrade : 7)
+  useEffect(() => { if (staff && BOOKS[sg]) setGrade(sg) }, [sg]) // eslint-disable-line
+  // Ustoz uchun darslar ochiq yo'l orqali ochiladi: sinf darsning o'zidan olinadi
+  const base = staff ? `/class/${myGrade}` : '/app'
   const [done, setDone] = useState({})
   useEffect(() => {
     // Tugatilgan darslar: faoliyat tarixidagi ref lar (demo: logs; supabase: daily ref_runs bilan cheklangan)
     api.daily().then((d) => setDone(d.refRuns || {}))
   }, [])
 
-  if (band === 'kids') return <KidsPath done={done} grade={user.grade} />
+  const picker = staff && (
+    <div className="card p-4 flex flex-col gap-2">
+      <p className="font-semibold">Ustoz/admin: barcha sinflar darslari ochiq — sinfni tanlang</p>
+      <div role="tablist" aria-label="Sinf tanlash" className="flex gap-1 flex-wrap">
+        {Array.from({ length: 11 }, (_, i) => i + 1).map((g) => <button key={g} role="tab" aria-selected={g === sg} onClick={() => pickSg(g)} className={`h-10 min-w-[52px] px-3 rounded-xl font-semibold ${g === sg ? 'bg-ink text-white' : 'bg-paper text-muted hover:text-ink'}`}>{g}</button>)}
+      </div>
+    </div>
+  )
+  if (band === 'kids') return <div className="flex flex-col gap-6">{picker}<KidsPath done={done} grade={staff ? sg : user.grade} base={base} /></div>
 
   return (
     <div className="flex flex-col gap-6">
+      {picker}
       <div className="flex flex-wrap justify-between items-end gap-4">
         <div><p className="eyebrow">{band === 'exam' ? 'Grammatika va lug‘at' : `${BOOKS[grade].book} · O‘zbekiston nashri`}</p><h1 className="text-4xl font-bold">Mikro-darslar</h1></div>
-        {band === 'middle' && (
+        {band === 'middle' && !staff && (
           <div role="tablist" aria-label="Sinf" className="flex gap-1 p-1 bg-white border border-line rounded-2xl">
             {[5, 6, 7].map((g) => <button key={g} role="tab" aria-selected={g === grade} onClick={() => setGrade(g)} className={`h-10 px-4 rounded-xl font-semibold ${g === grade ? 'bg-ink text-white' : 'text-muted'}`}>{g}-sinf</button>)}
           </div>
@@ -36,7 +52,7 @@ export default function Learn() {
           <h2 className="text-2xl font-bold">Grammatika (imtihon darajasi)</h2>
           <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
             {examTopics().map((t) => (
-              <Link key={t.id} to={`/app/lesson/grammar/${t.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[140px]">
+              <Link key={t.id} to={`${base}/lesson/grammar/${t.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[140px]">
                 <span className="text-[13px] font-bold text-muted">{t.count} savol · ~5 daqiqa</span>
                 <span className="font-display text-xl font-bold">{t.title}</span>
                 <span className="mt-auto text-indigo font-semibold text-sm flex items-center gap-1">Boshlash <Icon name="arrow" size={16} /></span>
@@ -50,7 +66,7 @@ export default function Learn() {
         {middleUnits(grade).map((u) => {
           const runs = done['unit-' + u.id] || 0
           return (
-            <Link key={u.id} to={`/app/lesson/unit/${u.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[170px] group">
+            <Link key={u.id} to={`${base}/lesson/unit/${u.id}`} className="card p-5 hover:border-ink flex flex-col gap-2 min-h-[170px] group">
               <div className="flex justify-between text-[13px] font-bold text-muted"><span>UNIT {u.n}</span><span>{u.words.length} so‘z</span></div>
               <span className="font-display text-xl font-bold leading-tight">{u.title}</span>
               <span className="text-sm text-muted">Grammatika: {u.topic}</span>
@@ -64,7 +80,7 @@ export default function Learn() {
   )
 }
 
-function KidsPath({ done, grade }) {
+function KidsPath({ done, grade, base = '/app' }) {
   const G = PRIMARY[grade] || PRIMARY[1]
   const units = G.units
   const steps = (u) => (u.review ? [['krev', 'Takror testi', '⭐']] : KID_STEPS)
@@ -85,12 +101,12 @@ function KidsPath({ done, grade }) {
               {steps(u).map(([kind, label, ic]) => {
                 const ok = !!done[`${kind}-${u.id}`]
                 return (
-                  <Link key={kind} to={`/app/lesson/${kind}/${u.id}`} title={label} aria-label={`${u.title}: ${label}${ok ? ' (bajarildi)' : ''}`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: ok ? '#FFC93C' : u.color, boxShadow: `0 6px 0 ${ok ? '#E0A800' : 'rgba(0,0,0,.25)'}` }}>
+                  <Link key={kind} to={`${base}/lesson/${kind}/${u.id}`} title={label} aria-label={`${u.title}: ${label}${ok ? ' (bajarildi)' : ''}`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: ok ? '#FFC93C' : u.color, boxShadow: `0 6px 0 ${ok ? '#E0A800' : 'rgba(0,0,0,.25)'}` }}>
                     {ok ? '⭐' : ic}
                   </Link>
                 )
               })}
-              {!u.review && <Link to={`/app/games/${u.id}`} title="O‘yinlar" aria-label={`${u.title}: o‘yinlar`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: '#FFC93C', boxShadow: '0 6px 0 #E0A800' }}>🎮</Link>}
+              {!u.review && <Link to={`${base}/games/${u.id}`} title="O‘yinlar" aria-label={`${u.title}: o‘yinlar`} className="w-[70px] h-[66px] rounded-full grid place-items-center text-2xl transition hover:scale-105" style={{ background: '#FFC93C', boxShadow: '0 6px 0 #E0A800' }}>🎮</Link>}
             </div>
           </li>
         ))}

@@ -12,7 +12,10 @@ export default function Words() {
   const { user, award } = useApp()
   const [mine, setMine] = useState([])
   useEffect(() => { api.myWords().then(setMine).catch(() => {}) }, [])
-  const all = useMemo(() => [...allWordsFor(E.learnGrade(user)), ...mine.map((w) => ({ en: w.en, uz: w.uz || '—', example: w.def, unit: MY_UNIT }))], [user.grade, user.role, mine])
+  const staff = E.isStaff(user.role)
+  const [sg, setSg] = useState(() => (staff ? +localStorage.getItem('zis-staff-grade') || 9 : null))
+  const pickSg = (g) => { setSg(g); try { localStorage.setItem('zis-staff-grade', String(g)) } catch (e) {} }
+  const all = useMemo(() => [...allWordsFor(staff ? sg : E.learnGrade(user)), ...mine.map((w) => ({ en: w.en, uz: w.uz || '—', example: w.def, unit: MY_UNIT }))], [user.grade, user.role, sg, mine])
   const units = useMemo(() => [...new Set(all.map((w) => w.unit))], [all])
   const [reviews, setReviews] = useState({})
   const [mode, setMode] = useState('review')
@@ -49,6 +52,7 @@ export default function Words() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap justify-between items-end gap-4">
         <div><p className="eyebrow">Smart Review · Leitner tizimi</p><h1 className="text-4xl font-bold">Lug‘at</h1></div>
+        {staff && <label className="flex items-center gap-2 text-sm font-semibold">Sinf so‘zlari<select className="input h-10 w-auto" value={sg} onChange={(e) => pickSg(+e.target.value)}>{Array.from({ length: 11 }, (_, i) => <option key={i} value={i + 1}>{i + 1}-sinf</option>)}</select></label>}
         <div className="flex gap-2 flex-wrap">
           <span className="chip bg-orange-50 text-flame h-9">Takrorlash: {due.length}</span>
           <span className="chip bg-green-50 text-green-800 h-9">Yodlangan: {learned}/{all.length}</span>
