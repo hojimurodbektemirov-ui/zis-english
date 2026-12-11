@@ -17,9 +17,10 @@ export default function Lesson() {
   const nav = useNavigate()
   // Ochiq dars (/class/:grade/...) — login shart emas; XP faqat kirgan o'quvchiga yoziladi
   const open = !!gradeParam
-  const grade = open ? +gradeParam : user.grade
+  const grade = open ? +gradeParam : E.learnGrade(user)
   const back = open ? `/class/${grade}` : '/app/learn'
-  const isStudent = user?.role === 'student'
+  // XP: o'quvchi, ustoz va admin uchun (ota-ona va mehmon — natija saqlanmaydi)
+  const isStudent = E.EARNS_XP(user?.role)
   const kid = E.bandOf(grade) === 'kids'
   const lesson = useMemo(() => buildLesson(kind, id, grade), [kind, id, grade])
   const [i, setI] = useState(0)
@@ -41,7 +42,7 @@ export default function Lesson() {
   if (!lesson) return <div className="card p-8">Dars topilmadi. <Link className="text-indigo font-semibold" to={back}>Darslarga qaytish</Link></div>
   const total = lesson.questions.length
   const gamesTo = kind !== 'krev' && (open ? `/class/${grade}/games/${id}` : `/app/games/${id}`)
-  if (guide && !started) return <KidIntro u={lesson.unit} kind={kind} guide={guide} teacher={!isStudent} back={back} onStart={() => { stopSpeaking(); startedAt.current = Date.now(); setStarted(true) }} />
+  if (guide && !started) return <KidIntro u={lesson.unit} kind={kind} guide={guide} teacher={user?.role !== 'student'} back={back} onStart={() => { stopSpeaking(); startedAt.current = Date.now(); setStarted(true) }} />
 
   const isRight = () => q.kind === 'spell' ? text.trim().toLowerCase() === q.answerText.toLowerCase() : q.kind === 'order' ? built.map((k) => q.tiles[k]).join(' ') === q.answerText : picked === q.answer
   async function check() {
@@ -69,7 +70,7 @@ export default function Lesson() {
         <h1 className="text-4xl font-bold">{pct === 100 ? 'Mukammal!' : pct >= 60 ? 'Barakalla!' : 'Yaxshi urinish!'}</h1>
         <p className="text-muted text-lg">{score} / {total} to‘g‘ri · {pct}% · {Math.round((Date.now() - startedAt.current) / 1000)} soniya</p>
         {result.guest
-          ? <p className="text-muted max-w-md">Bu ochiq dars — natija saqlanmaydi. XP, tanga va reyting uchun <Link to="/login" className="text-indigo font-semibold">o‘quvchi hisobi bilan kiring</Link>.</p>
+          ? <p className="text-muted max-w-md">Bu ochiq dars — natija saqlanmaydi. XP, tanga va reyting uchun <Link to="/login" className="text-indigo font-semibold">hisobingiz bilan kiring</Link>.</p>
           : result.ok ? <p className="font-display text-3xl font-bold">+{result.xp} XP · +{result.coins} tanga</p> : <p className="text-muted">{result.reason}</p>}
         {hwId && <p className="chip bg-green-100 text-green-800">Uy vazifasi topshirildi</p>}
         {guide && (

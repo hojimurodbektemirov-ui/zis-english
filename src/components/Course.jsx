@@ -5,6 +5,8 @@ import { LookupProvider, LookupText, MarkedWords } from './WordLookup.jsx'
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import LessonGames, { Cards, dueCount } from './LessonGames.jsx'
+import { useApp } from '../App.jsx'
+import { EARNS_XP } from '../lib/engine.js'
 
 // IELTS / CEFR kurslari: modul → dars (nazariya, misollar, lug'at, matn/audio, mashq, yozma/og'zaki topshiriq).
 // Tugatilgan darslar har bir foydalanuvchi uchun alohida, shu brauzerda saqlanadi.
@@ -15,12 +17,19 @@ function writeDone(uid, set) { try { localStorage.setItem(keyOf(uid), JSON.strin
 
 export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', userId }) {
   const [done, setDone] = useState(() => readDone(userId))
+  const { user, award } = useApp() || {}
   const [open, setOpen] = useState(null) // dars id
   const [review, setReview] = useState(null) // { vocab, done? }
   const flat = useMemo(() => course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m }))), [course])
   const total = flat.length
   const nDone = flat.filter((l) => done.has(l.id)).length
   function markDone(id) { setDone((d) => { const s = new Set(d); s.add(id); writeDone(userId, s); return s }) }
+  // Dars tugaganda XP (o'quvchi, ustoz, admin) — faqat birinchi marta
+  function complete(l, acc = 1) {
+    const first = !done.has(l.id)
+    markDone(l.id)
+    if (first && award && EARNS_XP(user?.role)) award({ activity: 'lesson', accuracy: Math.round(acc * 100) / 100, ref: 'course-' + l.id, topic: l.module?.title || 'Course' }).catch(() => {})
+  }
   useEffect(() => { if (open) window.scrollTo({ top: 0, behavior: 'smooth' }) }, [open])
 
   const idx = flat.findIndex((l) => l.id === open)
@@ -28,7 +37,7 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
     const lesson = flat[idx]
     return <LessonView key={lesson.id} lesson={lesson} color={color} soft={soft} done={done.has(lesson.id)} userId={userId}
       prev={flat[idx - 1]} next={flat[idx + 1]} onOpen={setOpen} onBack={() => setOpen(null)}
-      onComplete={() => markDone(lesson.id)} />
+      onComplete={(acc) => complete(lesson, typeof acc === 'number' ? acc : 1)} />
   }
 
   const nextUp = flat.find((l) => !done.has(l.id))
@@ -142,16 +151,16 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
           <div className="card p-6 flex flex-col gap-3">
             <h3 className="text-xl font-bold">Mashq</h3>
             {lesson.practiceNote && <p className="text-sm text-muted">{lesson.practiceNote}</p>}
-            <QuizBlock questions={lesson.practice} onDone={(s, t) => { setChecked(true); if (s / t >= 0.6) onComplete() }} />
+            <QuizBlock questions={lesson.practice} onDone={(s, t) => { setChecked(true); if (s / t >= 0.6) onComplete(s / t) }} />
           </div>
         )}
 
-        {lesson.task && <Task task={lesson.task} color={color} onDone={onComplete} />}
+        {lesson.task && <Task task={lesson.task} color={color} onDone={() => onComplete(1)} />}
 
         <LessonGames lesson={lesson} userId={userId} color={color} />
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
-          {!done && (!needsQuiz || checked) && <button className="btn-dark" onClick={onComplete}><Icon name="check" />Darsni tugatdim</button>}
+          {!done && (!needsQuiz || checked) && <button className="btn-dark" onClick={() => onComplete(1)}><Icon name="check" />Darsni tugatdim</button>}
           {!done && needsQuiz && !checked && <span className="text-sm text-muted">Mashqda 60% va undan ko‘p to‘g‘ri javob — dars avtomatik tugatiladi.</span>}
           {done && <span className="chip bg-green-100 text-green-800">✓ Dars tugatilgan</span>}
           <span className="flex-1" />

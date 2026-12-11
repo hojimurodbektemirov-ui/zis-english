@@ -3,6 +3,7 @@ import { api, MODE } from '../lib/api.js'
 import { useApp } from '../App.jsx'
 import { Icon, Stat } from '../components/ui.jsx'
 import TtsGenerator from '../components/TtsGenerator.jsx'
+import StaffXp from '../components/StaffXp.jsx'
 
 const ROLES = [['student', 'O‘quvchi'], ['teacher', 'O‘qituvchi'], ['parent', 'Ota-ona'], ['admin', 'Admin']]
 const EMPTY = { fullName: '', login: '', password: '', role: 'student', grade: 7, classId: '' }
@@ -31,6 +32,7 @@ export default function Admin() {
   return (
     <div className="flex flex-col gap-6">
       <div><p className="eyebrow">Admin · {MODE === 'supabase' ? 'Supabase' : 'Demo rejim'}</p><h1 className="text-4xl font-bold">Boshqaruv</h1></div>
+      <StaffXp />
       {stats && (
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
           <Stat label="Foydalanuvchilar" value={stats.users} />
