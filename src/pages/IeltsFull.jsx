@@ -4,22 +4,23 @@ import { Tabs, QuizBlock, isRight, ExamSetup, useCountdown, useStrictExam, Timer
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
 import Takeaway from '../components/Takeaway.jsx'
 import { READING_TEST, LISTENING_TEST } from '../data/ieltsTest1.js'
+import { READING_TEST_2 } from '../data/ieltsTest2.js'
 import { rawToBand } from '../data/exams.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 
-// To'liq IELTS mashq testi: Reading (3 matn, 40 savol, 60 daqiqa) va Listening (4 qism, 40 savol)
+// To'liq IELTS mashq testi: Reading ×2 (3 matn, 40 savol, 60 daqiqa) va Listening (4 qism, 40 savol)
 export default function IeltsFull({ save }) {
   const [mode, setMode] = useState('reading')
   return (
     <div className="flex flex-col gap-5">
       <div className="card p-5 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px]">
-          <h2 className="text-2xl font-bold">Practice Test 1 · Academic</h2>
+          <h2 className="text-2xl font-bold">To‘liq testlar · Academic</h2>
           <p className="text-muted text-[15px]">Haqiqiy imtihon formatida: 40 savol → band. Natija hisobingizda saqlanadi va o‘qituvchingizga ko‘rinadi.</p>
         </div>
-        <Tabs tabs={[['reading', 'Reading · 60 daq'], ['listening', 'Listening · 4 qism']]} value={mode} onChange={setMode} />
+        <Tabs tabs={[['reading', 'Reading 1'], ['reading2', 'Reading 2'], ['listening', 'Listening · 4 qism']]} value={mode} onChange={setMode} />
       </div>
-      {mode === 'reading' ? <FullReading key="r" save={save} /> : <FullListening key="l" save={save} />}
+      {mode === 'listening' ? <FullListening save={save} /> : <FullReading key={mode} save={save} test={mode === 'reading2' ? 2 : 1} />}
     </div>
   )
 }
@@ -44,29 +45,30 @@ function Result({ raw, band, skill }) {
   )
 }
 
-function FullReading({ save }) {
+function FullReading({ save, test }) {
+  const parts = test === 2 ? READING_TEST_2 : READING_TEST
   const [minutes, setMinutes] = useState(60)
   const [strict, setStrict] = useState(false)
   const [started, setStarted] = useState(false)
   const [done, setDone] = useState(null)
   const [why, setWhy] = useState('')
   const [part, setPart] = useState(0)
-  const [answers, onChange] = useAnswers(READING_TEST)
+  const [answers, onChange] = useAnswers(parts)
   const t0 = useRef(0)
-  const st = starts(READING_TEST)
+  const st = starts(parts)
 
   function finish(auto = '') {
     if (done) return
-    const raw = countRight(READING_TEST, answers), band = rawToBand(raw, 'reading')
+    const raw = countRight(parts, answers), band = rawToBand(raw, 'reading')
     setDone({ raw, band }); setWhy(auto && auto !== 'time' ? auto : '')
-    save({ section: 'reading', label: 'Mock Reading — Practice Test 1' + (strict ? ' (qat’iy)' : ''), score: raw, maxScore: 40, band,
-      details: { test: 1, answers, seconds: Math.round((Date.now() - t0.current) / 1000), deadline: minutes || null, strict, auto: auto || null } })
+    save({ section: 'reading', label: `Mock Reading — Practice Test ${test}` + (strict ? ' (qat’iy)' : ''), score: raw, maxScore: 40, band,
+      details: { test, answers, seconds: Math.round((Date.now() - t0.current) / 1000), deadline: minutes || null, strict, auto: auto || null } })
   }
   const left = useCountdown(minutes * 60, started && !done, () => finish('time'))
   useStrictExam(strict && started && !done, (w) => finish(w))
 
   if (!started) return (
-    <ExamSetup title="Reading · 3 matn · 40 savol" minutes={minutes} setMinutes={setMinutes} choices={[20, 40, 60, 80]} strict={strict} setStrict={setStrict}
+    <ExamSetup title={`Reading ${test} · 3 matn · 40 savol`} minutes={minutes} setMinutes={setMinutes} choices={[20, 40, 60, 80]} strict={strict} setStrict={setStrict}
       onStart={() => { t0.current = Date.now(); setStarted(true) }} startLabel="Testni boshlash">
       <ul className="list-disc pl-5 text-[15px] text-muted flex flex-col gap-1">
         <li>Haqiqiy imtihonda 60 daqiqa beriladi. Deadline’ni o‘chirib, vaqtsiz mashq ham qilishingiz mumkin.</li>
@@ -76,14 +78,14 @@ function FullReading({ save }) {
     </ExamSetup>
   )
 
-  const P = READING_TEST[part]
+  const P = parts[part]
   const filled = countFilled(answers)
   return (
     <LookupProvider reveal={!strict || !!done}>
       <div className="flex flex-col gap-4">
         {done && <><ViolationNote why={why} /><Result raw={done.raw} band={done.band} skill="Reading" /><MarkedWords /></>}
         <div className="flex flex-wrap items-center gap-3 sticky top-[68px] z-20 bg-paper py-2">
-          <Tabs tabs={READING_TEST.map((p, k) => [k, `Passage ${k + 1}`])} value={part} onChange={setPart} />
+          <Tabs tabs={parts.map((p, k) => [k, `Passage ${k + 1}`])} value={part} onChange={setPart} />
           <span className="text-sm text-muted">Javob berildi: {filled}/40</span>
           {strict && !done && <StrictBadge />}
           <div className="flex-1" />
@@ -98,9 +100,9 @@ function FullReading({ save }) {
           </article>
           <div className="lg:w-[480px] w-full flex flex-col gap-3">
             <p className="font-semibold">{P.intro}</p>
-            <p className="text-[13px] text-muted">TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q</p>
+            <p className="text-[13px] text-muted">{P.questions.some((q) => q.type === 'ynng') ? 'YES — muallif fikriga mos · NO — muallif fikriga zid · NOT GIVEN — muallif bu haqda fikr bildirmagan' : 'TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q'}</p>
             <QuizBlock questions={P.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
-            {done && READING_TEST.map((p, k) => <div key={k} hidden={k !== part}><Takeaway title={p.title} questions={p.questions} lines={p.paragraphs} startAt={st[k]} /></div>)}
+            {done && parts.map((p, k) => <div key={k} hidden={k !== part}><Takeaway title={p.title} questions={p.questions} lines={p.paragraphs} startAt={st[k]} /></div>)}
             {part < 2 && <button className="btn-ghost self-end" onClick={() => { setPart(part + 1); window.scrollTo(0, 0) }}>Keyingi matn <Icon name="arrow" size={18} /></button>}
           </div>
         </div>
