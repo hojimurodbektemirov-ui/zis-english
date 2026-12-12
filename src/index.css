@@ -38,7 +38,7 @@ html[data-theme='dark'] { color-scheme: dark; }
 [data-theme='dark'] textarea, [data-theme='dark'] select { background-color: #161c30; color: #e6e9f2; }
 [data-theme='dark'] .text-muted { color: #a5adc2; }
 [data-theme='dark'] .border-line, [data-theme='dark'] .card, [data-theme='dark'] .input, [data-theme='dark'] .btn-ghost,
-[data-theme='dark'] .divide-line > * + * { border-color: #2b3452; }
+[data-theme='dark'] .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #2b3452; }
 [data-theme='dark'] .bg-ink { background-color: #1d2542; }
 [data-theme='dark'] .btn-dark { background-color: #e6e9f2; color: #0b1020; }
 [data-theme='dark'] .btn-dark:hover { background-color: #ffffff; }
@@ -67,7 +67,7 @@ html[data-theme='sepia'] { color-scheme: light; }
 [data-theme='sepia'] textarea, [data-theme='sepia'] select { background-color: #faf3e3; }
 [data-theme='sepia'] .text-muted { color: #6e5d47; }
 [data-theme='sepia'] .border-line, [data-theme='sepia'] .card, [data-theme='sepia'] .input, [data-theme='sepia'] .btn-ghost,
-[data-theme='sepia'] .divide-line > * + * { border-color: #e0cfae; }
+[data-theme='sepia'] .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #e0cfae; }
 [data-theme='sepia'] article p, [data-theme='sepia'] .reading-text { line-height: 1.85; }
 
 /* O'qishdagi so'z belgilari (WordLookup) */

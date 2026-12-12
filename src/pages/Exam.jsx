@@ -7,6 +7,7 @@ import { scoreSpeech } from '../lib/localAi.js'
 import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
 import { ExamSetup, useCountdown, useStrictExam, TimerBadge, StrictBadge, ConfirmButton, ViolationNote } from '../components/ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
+import Takeaway from '../components/Takeaway.jsx'
 import { MOCK_PASSAGES, MOCK_LISTEN } from '../data/mockBank.js'
 
 const TABS = [['writing', 'AI Writing'], ['speaking', 'AI Speaking'], ['mock', 'Mock test'], ['progress', 'Ball prognozi']]
@@ -187,6 +188,11 @@ function Mock() {
           <p className="text-sm text-muted">Writing va Speaking bu mini-mockda grammatika va tinglash natijasidan taxmin qilinadi. Aniq baho uchun AI Writing va AI Speaking bo‘limlaridan foydalaning.</p>
           {out.r && (out.r.ok ? <p className="font-semibold">+{out.r.xp} XP · +{out.r.coins} tanga</p> : <p>{out.r.reason}</p>)}
         </div>
+        <div className="card p-6 flex flex-col gap-2">
+          <p className="eyebrow">{pick.current.passage.title}</p>
+          {pick.current.passage.text.split('\n').map((t, i) => <p key={i} className="leading-relaxed"><LookupText text={t} /></p>)}
+        </div>
+        <Takeaway title={pick.current.passage.title} questions={pick.current.passage.qs} lines={[['', pick.current.passage.text]]} />
         <MarkedWords />
       </div>
     </LookupProvider>

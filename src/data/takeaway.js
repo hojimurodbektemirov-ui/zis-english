@@ -1,0 +1,102 @@
+// Language Takeaway: savoldagi ibora → matn/audiodagi parafrazasi. Kalit — matn yoki bo'lim sarlavhasi.
+// [savolda, matnda, o'zbekcha, qarama-qarshi ma'no?] — ikkala ibora ham manbada aynan shunday uchrashi test bilan tekshiriladi.
+const NOT = true
+
+export const TAKEAWAY = {
+  'How Habits Form': [
+    ['waste mental energy', 'save mental energy', 'sarflamoq ↔ tejamoq', NOT],
+    ['begins with', 'First comes', '…dan boshlanadi'],
+    ['strong scientific support', 'little evidence', 'kuchli ilmiy asos ↔ dalil kam', NOT],
+    ['repeating the action in the same situation', 'repetition in a stable context', 'bir xil sharoitda takrorlash'],
+    ['difficult', 'harder', 'qiyin / qiyinroq'],
+    ['can make change harder', 'make it difficult to adapt', 'o‘zgarishga moslashishni qiyinlashtiradi'],
+    ['suggest', 'recommend', 'tavsiya qilmoq'],
+    ['depending on', 'relying on', '…ga suyanish, tayanish'],
+  ],
+  'Rethinking the School Day': [
+    ['A natural shift in sleep patterns', 'the body clock moves later', 'uyqu vaqtining tabiiy siljishi'],
+    ['few people question', 'rarely questioned', 'kamdan-kam shubha ostiga olinadi'],
+    ['Not only about start times', 'should not focus only on the start of the day', 'faqat boshlanish vaqti haqida emas'],
+    ['All schools', 'in some cases', 'hammasi ↔ ayrim hollarda', NOT],
+    ['higher grades', 'improved grades', 'yuqoriroq / yaxshilangan baholar'],
+    ['Most experiments', 'typically', 'ko‘pincha, odatda'],
+    ['recommend', 'suggest', 'tavsiya qilmoq, taklif qilmoq'],
+  ],
+  'The Sound of Cities': [
+    ['are still affected physically', 'the body continues to react', 'tana hamon ta’sirlanadi'],
+    ['limits on construction hours', 'limit the hours during which construction work is allowed', 'qurilish vaqtini cheklash'],
+    ['engines off', 'switch off their engines', 'dvigatelni o‘chirish'],
+    ['the goal is balance', 'not to eliminate sound but to balance it', 'maqsad — muvozanat'],
+    ['lower reading scores', 'perform worse on reading tests', 'o‘qishdan pastroq natija'],
+    ['the only reason', 'rarely the only factor', 'yagona sabab ↔ kamdan-kam yagona omil', NOT],
+    ['must be large', 'even when they are small', 'katta bo‘lishi shart ↔ kichik bo‘lsa ham', NOT],
+    ['too expensive', 'Low-cost', 'juda qimmat ↔ arzon', NOT],
+    ['the main sounds', 'the dominant sounds', 'asosiy, ustun tovushlar'],
+  ],
+  'Gardens in the Sky': [
+    ['used to be popular', 'were once seen as a hobby', 'avval … bo‘lgan (hozir boshqacha)'],
+    ['a small number of people', 'a small group of enthusiasts', 'kam sonli odamlar'],
+    ['Every city council', 'city councils in several countries', 'har bir ↔ bir nechta', NOT],
+    ['pays building owners', 'offer financial support to building owners', 'moliyaviy yordam bermoq'],
+    ['the cost of cooling', 'electricity bills', 'sovitish xarajati / elektr to‘lovi'],
+    ['flooding', 'overflow', 'suv toshishi'],
+    ['hold the extra weight', 'support the additional weight', 'qo‘shimcha og‘irlikni ko‘tarmoq'],
+    ['works as', 'acts as', '… vazifasini bajaradi'],
+  ],
+  'Section 1 · Swimming lessons': [
+    ['Length of each lesson', 'each lesson lasts', 'dars davomiyligi'],
+    ['Price', 'How much does it cost', 'narx'],
+    ['non-members', 'not a member yet', 'a’zo bo‘lmaganlar'],
+    ['Health problem', 'medical conditions', 'sog‘liq muammosi'],
+    ['Must bring', 'it’s compulsory', 'majburiy, shart'],
+  ],
+  'Section 2 · Greenhill National Park': [
+    ['about 8 km', 'around eight kilometres', 'taxminan 8 km'],
+    ['beside the river', 'follows the river', 'daryo bo‘ylab'],
+    ['visitors may see', 'you may spot', 'ko‘rib qolish mumkin'],
+    ['If you get lost', 'if you get separated from the group', 'adashib qolsangiz'],
+    ['helps protect', 'goes towards protecting', 'himoya qilishga sarflanadi'],
+  ],
+  'Section 3 · A student presentation': [
+    ['What surprised Tom most', 'the most surprising result', 'eng kutilmagan narsa'],
+    ['students want to recycle more but often don’t', 'there’s a gap between what people say and what they do', 'gap bilan ish o‘rtasidagi farq'],
+    ['not knowing which bins to use', 'people didn’t know which bins to use', 'qaysi qutini bilmaslik'],
+    ['should last', 'How long should the video be', 'davom etishi kerak'],
+    ['a future idea', 'a possibility for the future', 'kelajak uchun fikr, imkoniyat'],
+  ],
+  'Section 4 · Lecture: sleep and memory': [
+    ['the day’s information', 'information learned during the day', 'kun davomida o‘rganilgan ma’lumot'],
+    ['A nap', 'twenty minutes of sleep', 'qisqa uyqu'],
+    ['can improve alertness', 'has been shown to improve alertness', 'yaxshilashi isbotlangan'],
+    ['the effects of caffeine', 'how caffeine and screens affect', 'kofeinning ta’siri'],
+  ],
+  'Section 1 · Joining a library': [
+    ['Type of membership', 'What kind of membership', 'a’zolik turi'],
+    ['cost per year', 'twelve pounds a year', 'yillik narx'],
+    ['How many books can members borrow', 'up to eight books', '… tagacha kitob'],
+  ],
+  'Students in Samarkand': [
+    ['new type of tourist', 'a new kind of tourist', 'yangi turdagi sayyoh'],
+    ['Crowded old streets', 'the old streets are becoming too crowded', 'odam ko‘payib ketgan ko‘chalar'],
+    ['Introduce rules', 'planning new rules', 'qoida joriy qilmoq'],
+  ],
+  'The four-day school week': [
+    ['More energy at the start of the week', 'return on Monday with more energy', 'haftani kuch bilan boshlash'],
+    ['long journeys', 'travel long distances', 'uzoq yo‘l bosish'],
+    ['Extra childcare costs', 'pay for extra childcare', 'bola qarovi uchun qo‘shimcha xarajat'],
+    ['lengthened each day', 'made each day slightly longer', 'kunni uzaytirdi'],
+    ['Scores did not fall', 'saw no fall in test scores', 'ball pasaymadi'],
+  ],
+  'Why we forget': [
+    ['view forgetting', 'see it as', '… deb qaramoq'],
+    ['choose what to keep', 'decide what to keep', 'tanlamoq, qaror qilmoq'],
+    ['too much information', 'far more information than it could ever store', 'haddan ortiq ma’lumot'],
+    ['Reviewing material', 'studying the same material', 'takrorlash'],
+    ['weak connections', 'weaker ones', 'zaif bog‘lanishlar'],
+  ],
+  'Urban gardens': [
+    ['Feeding whole neighbourhoods', 'enough food to feed a neighbourhood', 'mahallani oziqlantirish'],
+    ['City soil can be polluted', 'city soil can contain pollution', 'tuproq ifloslangan bo‘lishi mumkin'],
+    ['the water problem', 'Water is another challenge', 'suv muammosi'],
+  ],
+}

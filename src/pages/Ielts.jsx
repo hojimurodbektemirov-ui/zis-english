@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
+import Takeaway, { TakeawayBank } from '../components/Takeaway.jsx'
 import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
@@ -79,6 +80,7 @@ function Overview({ rows }) {
 
 function Reading({ onDone }) {
   const [start] = useState(Date.now())
+  const [done, setDone] = useState(false)
   const [sec, setSec] = useState(0)
   useEffect(() => { const t = setInterval(() => setSec(Math.round((Date.now() - start) / 1000)), 1000); return () => clearInterval(t) }, [start])
   return (
@@ -92,7 +94,8 @@ function Reading({ onDone }) {
         </article>
         <div className="lg:w-[460px] w-full flex flex-col gap-3">
           <p className="text-sm text-muted">1–5: TRUE — matnga mos, FALSE — matnga zid, NOT GIVEN — matnda ma’lumot yo‘q.</p>
-          <QuizBlock questions={READING.questions} onDone={onDone} />
+          <QuizBlock questions={READING.questions} onDone={(...a) => { setDone(true); onDone(...a) }} />
+          {done && <Takeaway title={READING.title} questions={READING.questions} lines={READING.paragraphs} />}
           <MarkedWords />
         </div>
       </div>
@@ -104,6 +107,7 @@ function Listening({ onDone }) {
   const [playing, setPlaying] = useState(false)
   const [plays, setPlays] = useState(0)
   const [showScript, setShowScript] = useState(false)
+  const [done, setDone] = useState(false)
   const ok = ttsSupported()
   useEffect(() => () => stopSpeaking(), [])
   function play() { speakDialog(LISTENING.script, { onEnd: () => setPlaying(false) }); setPlaying(true); setPlays((p) => p + 1) }
@@ -123,7 +127,8 @@ function Listening({ onDone }) {
       </div>
       {showScript && <div className="card p-6 flex flex-col gap-1.5 text-[15px]">{LISTENING.script.map(([w, l], i) => <p key={i}><strong className="text-teal mr-2">{LISTENING.names[w]}:</strong>{l}</p>)}</div>}
       <p className="text-sm text-muted">1–4: bitta so‘z yoki raqam yozing.</p>
-      <QuizBlock questions={LISTENING.questions} onDone={onDone} />
+      <QuizBlock questions={LISTENING.questions} onDone={(...a) => { setDone(true); onDone(...a) }} />
+      {done && <Takeaway title={LISTENING.title} questions={LISTENING.questions} lines={LISTENING.script} audio />}
     </div>
   )
 }
@@ -149,6 +154,7 @@ function Writing({ onDone }) {
           {task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]}
         </div>
         {task === 't1' && <Chart />}
+        <TakeawayBank text={text} />
         <label htmlFor="ielts-essay" className="font-semibold text-sm">Javobingiz</label>
         <textarea id="ielts-essay" value={text} onChange={(e) => setText(e.target.value)} rows={12} className="w-full rounded-2xl border border-line p-4 text-[16px] leading-relaxed outline-none focus:border-indigo resize-y" placeholder="Inglizcha yozing. Xatboshilar orasida bo‘sh qator qoldiring." />
         <div className="flex flex-wrap justify-between items-center gap-3">
