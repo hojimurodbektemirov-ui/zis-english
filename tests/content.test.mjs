@@ -25,6 +25,10 @@ test('IELTS Practice Test 1: Reading 40, Listening 40 savol', () => {
     const text = p.paragraphs.map(([, t]) => t).join(' ')
     for (const [, quote] of q.explain.matchAll(/“([^”]+)”/g)) for (const bit of quote.split('…')) assert.ok(text.includes(bit.trim()), `${p.title}: matnda yo‘q — ${bit}`)
   }
+  for (const p of [...READING_TEST, ...READING_TEST_2]) {
+    const n = p.paragraphs.map(([, t]) => t).join(' ').split(/\s+/).length
+    assert.ok(n >= 700 && n <= 950, `${p.title}: ${n} so‘z — IELTS matni 700–950 so‘z bo‘lishi kerak`)
+  }
   for (const p of [...READING_TEST, ...READING_TEST_2]) p.questions.forEach((q) => assert.ok(!q.options || q.options.length <= 8, q.text))
   assert.equal(LISTENING_TEST.reduce((n, p) => n + p.questions.length, 0), 40)
   ;[...READING_TEST, ...READING_TEST_2].forEach((p) => checkQuestions(p.questions, p.title))
