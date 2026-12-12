@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/ui.jsx'
 import { Tabs, QuizBlock, isRight, ExamSetup, useCountdown, useStrictExam, TimerBadge, StrictBadge, ConfirmButton, ViolationNote } from '../components/ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
+import Takeaway from '../components/Takeaway.jsx'
 import { READING_TEST, LISTENING_TEST } from '../data/ieltsTest1.js'
 import { rawToBand } from '../data/exams.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
@@ -38,7 +39,7 @@ function Result({ raw, band, skill }) {
     <div className="card p-6 flex flex-wrap items-center gap-6 bg-[#E6F6F3] border-0 pop">
       <div><p className="eyebrow">{skill} natijasi</p><p className="font-display text-5xl font-bold">Band {band}</p></div>
       <p className="text-lg"><strong>{raw}</strong> / 40 to‘g‘ri</p>
-      <p className="text-sm text-muted flex-1 min-w-[220px]">Pastda har bir savol uchun to‘g‘ri javob va izoh ko‘rsatilgan. Band jadvali taxminiy.</p>
+      <p className="text-sm text-muted flex-1 min-w-[220px]">Pastda har bir savol uchun to‘g‘ri javob va izoh ko‘rsatilgan. Band jadvali taxminiy. Savollar tagidagi <strong>Language Takeaway</strong> mashqini ham bajaring.</p>
     </div>
   )
 }
@@ -99,6 +100,7 @@ function FullReading({ save }) {
             <p className="font-semibold">{P.intro}</p>
             <p className="text-[13px] text-muted">TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q</p>
             <QuizBlock questions={P.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
+            {done && READING_TEST.map((p, k) => <div key={k} hidden={k !== part}><Takeaway title={p.title} questions={p.questions} lines={p.paragraphs} startAt={st[k]} /></div>)}
             {part < 2 && <button className="btn-ghost self-end" onClick={() => { setPart(part + 1); window.scrollTo(0, 0) }}>Keyingi matn <Icon name="arrow" size={18} /></button>}
           </div>
         </div>
@@ -165,6 +167,7 @@ function FullListening({ save }) {
         </div>
       </div>
       <QuizBlock questions={S.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
+      {done && LISTENING_TEST.map((s, k) => <div key={k} hidden={k !== part}><Takeaway title={s.title} questions={s.questions} lines={s.script} startAt={st[k]} audio /></div>)}
       {done && (
         <details className="card p-5"><summary className="font-semibold cursor-pointer">Audio matni (transcript)</summary>
           <div className="flex flex-col gap-1.5 mt-3 text-[15px]">{S.script.map(([w, l], i) => <p key={i}><strong className="text-teal mr-2">{S.names[w]}:</strong>{l}</p>)}</div>
