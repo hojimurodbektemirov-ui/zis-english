@@ -194,6 +194,7 @@ const AuroraSky = forwardRef(function AuroraSky({ className = '' }, ref) {
     const seed = 20261210
 
     function resize() {
+      if (!canvas.clientWidth || !canvas.clientHeight) return // sahifadan olinayotganda o'lcham 0 bo'ladi — ridge() cheksiz aylanib qolardi
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       W = canvas.clientWidth
       H = canvas.clientHeight
@@ -216,6 +217,7 @@ const AuroraSky = forwardRef(function AuroraSky({ className = '' }, ref) {
 
     let last = performance.now()
     function draw(now) {
+      if (!mountains) return
       const s = st.current
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
