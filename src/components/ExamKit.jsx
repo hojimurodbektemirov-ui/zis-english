@@ -40,7 +40,7 @@ export function Tabs({ tabs, value, onChange }) {
 const norm = (s) => s.trim().toLowerCase().replace(/[.’'"]/g, '').replace(/\s+/g, ' ')
 export const isRight = (q, a) => (q.type === 'gap' ? q.accept.includes(norm(a || '')) : a === q.answer)
 
-// Savollar bloki: TRUE/FALSE/NOT GIVEN, test (mcq) va bo'sh joy (gap). Hammasini to'ldirib, bir martada tekshiriladi.
+// Savollar bloki: TRUE/FALSE/NOT GIVEN, YES/NO/NOT GIVEN, test (mcq) va bo'sh joy (gap). Hammasini to'ldirib, bir martada tekshiriladi.
 // Boshqariladigan rejim (to'liq test): value / onChange / checked tashqaridan beriladi, hideSubmit — umumiy tugma tashqarida
 export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, checked: extChecked, hideSubmit }) {
   const [own, setAns] = useState({})
@@ -58,14 +58,14 @@ export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, che
           return (
             <li key={i} className={`rounded-2xl border p-4 flex flex-col gap-3 ${!checked ? 'border-line bg-white' : ok ? 'border-green-600 bg-green-50' : 'border-red-400 bg-red-50'}`}>
               <p className="font-semibold"><span className="text-muted mr-2">{startAt + i}.</span>{q.text}</p>
-              {q.type === 'tfng' && (
+              {(q.type === 'tfng' || q.type === 'ynng') && (
                 <div className="flex flex-wrap gap-2">
-                  {['TRUE', 'FALSE', 'NOT GIVEN'].map((o) => <Opt key={o} label={o} sel={ans[i] === o} onClick={() => set(i, o)} disabled={checked} />)}
+                  {(q.type === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : ['YES', 'NO', 'NOT GIVEN']).map((o) => <Opt key={o} label={o} sel={ans[i] === o} onClick={() => set(i, o)} disabled={checked} />)}
                 </div>
               )}
               {q.type === 'mcq' && (
                 <div className="grid sm:grid-cols-2 gap-2">
-                  {q.options.map((o, k) => <Opt key={k} label={`${'ABCD'[k]}  ${o}`} sel={ans[i] === k} onClick={() => set(i, k)} disabled={checked} />)}
+                  {q.options.map((o, k) => <Opt key={k} label={`${'ABCDEFGH'[k]}  ${o}`} sel={ans[i] === k} onClick={() => set(i, k)} disabled={checked} />)}
                 </div>
               )}
               {q.type === 'gap' && (

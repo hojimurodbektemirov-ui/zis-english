@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { READING_TEST, LISTENING_TEST } from '../src/data/ieltsTest1.js'
+import { READING_TEST_2 } from '../src/data/ieltsTest2.js'
 import { READING, LISTENING } from '../src/data/exams.js'
 import { MOCK_PASSAGES } from '../src/data/mockBank.js'
 import { TAKEAWAY } from '../src/data/takeaway.js'
 import { matches, takeawayRows, toWord, isSynonym, usedIn } from '../src/lib/takeaway.js'
 
 const sources = [
-  ...[...READING_TEST, READING].map((p) => [p.title, p.questions, p.paragraphs]),
+  ...[...READING_TEST, ...READING_TEST_2, READING].map((p) => [p.title, p.questions, p.paragraphs]),
   ...[...LISTENING_TEST, LISTENING].map((s) => [s.title, s.questions, s.script]),
   ...MOCK_PASSAGES.map((p) => [p.title, p.qs, [['', p.text]]]),
 ]

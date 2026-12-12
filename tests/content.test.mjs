@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { READING_TEST, LISTENING_TEST } from '../src/data/ieltsTest1.js'
+import { READING_TEST_2 } from '../src/data/ieltsTest2.js'
 import { READING, LISTENING, PLACEMENT, rawToBand, overallBand } from '../src/data/exams.js'
 
 const norm = (s) => s.trim().toLowerCase().replace(/[.’'"]/g, '').replace(/\s+/g, ' ')
@@ -8,6 +9,7 @@ function checkQuestions(qs, where) {
   qs.forEach((q, i) => {
     const at = `${where} #${i + 1}`
     if (q.type === 'tfng') assert.ok(['TRUE', 'FALSE', 'NOT GIVEN'].includes(q.answer), at)
+    else if (q.type === 'ynng') assert.ok(['YES', 'NO', 'NOT GIVEN'].includes(q.answer), at)
     else if (q.type === 'mcq') assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, at)
     else if (q.type === 'gap') { assert.ok(q.accept.length > 0, at); q.accept.forEach((a) => assert.equal(a, norm(a), `${at}: javob normallashgan bo‘lishi kerak`)) }
     else assert.fail(`${at}: noma’lum tur ${q.type}`)
@@ -17,8 +19,15 @@ function checkQuestions(qs, where) {
 
 test('IELTS Practice Test 1: Reading 40, Listening 40 savol', () => {
   assert.equal(READING_TEST.reduce((n, p) => n + p.questions.length, 0), 40)
+  assert.equal(READING_TEST_2.reduce((n, p) => n + p.questions.length, 0), 40)
+  // izohdagi “iqtibos” matnda aynan bo‘lishi va 8 tadan ortiq variant bo‘lmasligi kerak
+  for (const p of READING_TEST_2) for (const q of p.questions) {
+    const text = p.paragraphs.map(([, t]) => t).join(' ')
+    for (const [, quote] of q.explain.matchAll(/“([^”]+)”/g)) for (const bit of quote.split('…')) assert.ok(text.includes(bit.trim()), `${p.title}: matnda yo‘q — ${bit}`)
+  }
+  for (const p of [...READING_TEST, ...READING_TEST_2]) p.questions.forEach((q) => assert.ok(!q.options || q.options.length <= 8, q.text))
   assert.equal(LISTENING_TEST.reduce((n, p) => n + p.questions.length, 0), 40)
-  READING_TEST.forEach((p) => checkQuestions(p.questions, p.title))
+  ;[...READING_TEST, ...READING_TEST_2].forEach((p) => checkQuestions(p.questions, p.title))
   LISTENING_TEST.forEach((s) => { checkQuestions(s.questions, s.title); s.script.forEach(([w]) => assert.ok(s.names[w], `${s.title}: ${w} nomi yo‘q`)) })
   checkQuestions(READING.questions, 'practice reading')
   checkQuestions(LISTENING.questions, 'practice listening')
