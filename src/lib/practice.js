@@ -71,3 +71,14 @@ export function pictureQuiz(words, rnd = Math.random) {
     return { type: 'mcq', text: `Which picture is “${en}”?`, options: [emoji, ...others], answer: 0, explain: '' }
   })
 }
+
+// Speaking/Writing: qaysi foydali iboralar ishlatilgan
+const flat = (s) => ' ' + String(s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ') + ' '
+export const phrasesUsed = (text, phrases) => phrases.filter((p) => flat(text).includes(flat(p)))
+export const countWords = (text) => (String(text).trim() ? String(text).trim().split(/\s+/).length : 0)
+
+// Yakuniy ball (0–100): iboralar, hajm va o'quvchi belgilagan reja bandlari
+export function productiveScore({ words, target, used, phrases, ticked, points, max }) {
+  const len = max && words > max * 1.3 ? 0.7 : Math.min(words / target, 1)
+  return Math.round(100 * (0.35 * (phrases ? used / phrases : 1) + 0.35 * len + 0.3 * (points ? ticked / points : 1)))
+}

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, Bar } from './ui.jsx'
 import { QuizBlock } from './ExamKit.jsx'
 import { speak, speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
-import { diffWords, similarity, shuffleOptions, pictureQuiz } from '../lib/practice.js'
+import { diffWords, similarity, shuffleOptions, pictureQuiz, phrasesUsed, countWords, productiveScore } from '../lib/practice.js'
+import { reviewWriting } from '../lib/localAi.js'
 import { sentences } from '../data/practice/helpers.js'
 
 // Practice bo'limining mashq o'ynatgichlari: Listening, Listening test, Diktant, Shadowing (maqola va suhbat)
@@ -316,6 +317,150 @@ export function PictureVocab({ x, color, soft, onDone }) {
           <QuizBlock key={seed} questions={qs} onDone={(n, t) => onDone(n, t)} />
         </div>
       )}
+    </div>
+  )
+}
+
+// ───────── Speaking va Writing uchun umumiy qismlar ─────────
+function TaskCard({ x, soft, extra }) {
+  return (
+    <div className="card p-6 flex flex-col gap-4">
+      <div><p className="eyebrow mb-1">Topshiriq</p><p className="text-lg font-semibold leading-relaxed">{x.task}</p>{extra}</div>
+      <div><p className="eyebrow mb-2">Foydali iboralar</p><div className="flex flex-wrap gap-2">{x.phrases.map((p) => <span key={p} className="chip" style={{ background: soft }}>{p}</span>)}</div></div>
+    </div>
+  )
+}
+function Checklist({ points, ticked, onToggle, disabled }) {
+  return (
+    <div className="card p-5 flex flex-col gap-2">
+      <p className="eyebrow">Reja — javobingizda bormi? (o‘zingiz belgilang)</p>
+      {points.map((p, i) => (
+        <label key={p} className="flex items-center gap-3 min-h-[40px] cursor-pointer">
+          <input type="checkbox" className="w-5 h-5 accent-current" checked={!!ticked[i]} disabled={disabled} onChange={() => onToggle(i)} />
+          <span>{p}</span>
+        </label>
+      ))}
+    </div>
+  )
+}
+function Model({ text, color }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="card p-5 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn-ghost h-10" onClick={() => setOpen(!open)}>{open ? 'Namunani yashirish' : 'Namuna javobni ko‘rish'}</button>
+        <button className="btn-ghost h-10" onClick={() => speakDialog(text.split(/\n+/).filter(Boolean).map((t) => ['F', t]))}><Icon name="speaker" size={18} />Namunani tinglash</button>
+      </div>
+      {open && <div className="flex flex-col gap-2 text-[16px] leading-relaxed" style={{ borderLeft: `4px solid ${color}`, paddingLeft: 14 }}>{text.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>}
+    </div>
+  )
+}
+function Feedback({ score, rows }) {
+  return (
+    <div role="status" className="card p-5 flex flex-col gap-2">
+      <p className="eyebrow">Natija</p>
+      <p className="font-display text-4xl font-bold">{score}%</p>
+      <ul className="flex flex-col gap-1.5 text-[15px]">{rows.map(([ok, t], i) => <li key={i} className="flex gap-2"><span>{ok ? '✅' : '⚠️'}</span><span>{t}</span></li>)}</ul>
+    </div>
+  )
+}
+
+// ───────── Speaking: tayyorlanish → gapirish (nutq tanib olish) → tahlil ─────────
+export function SpeakingPlayer({ x, color, soft, onDone }) {
+  const [phase, setPhase] = useState('idle') // idle | prep | talk | done
+  const [left, setLeft] = useState(0)
+  const [text, setText] = useState('')
+  const [ticked, setTicked] = useState({})
+  const [res, setRes] = useState(null)
+  const rec = useRef(null), finalText = useRef(''), started = useRef(0)
+  useEffect(() => () => { stopSpeaking(); try { rec.current?.stop() } catch (e) {} }, [])
+  useEffect(() => {
+    if (phase !== 'prep' && phase !== 'talk') return
+    if (left <= 0) { if (phase === 'prep') startTalk(); else stopTalk(); return }
+    const t = setTimeout(() => setLeft(left - 1), 1000); return () => clearTimeout(t)
+  }, [phase, left]) // eslint-disable-line
+  function startPrep() { stopSpeaking(); setText(''); setRes(null); setPhase('prep'); setLeft(x.prep) }
+  function startTalk() {
+    setPhase('talk'); setLeft(x.seconds); finalText.current = ''; started.current = Date.now()
+    if (!SR) return
+    const r = new SR(); rec.current = r
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true
+    r.onresult = (e) => {
+      let interim = ''
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText.current += t + ' '; else interim += t }
+      setText(finalText.current + interim)
+    }
+    r.onend = () => { if (rec.current === r && Date.now() - started.current < x.seconds * 1000 - 500) try { r.start() } catch (e) {} }
+    try { r.start() } catch (e) {}
+  }
+  function stopTalk() { const r = rec.current; rec.current = null; try { r?.stop() } catch (e) {} setPhase('done') }
+  function evaluate() {
+    const words = countWords(text), used = phrasesUsed(text, x.phrases), nt = Object.values(ticked).filter(Boolean).length
+    const target = Math.round(x.seconds * 1.1)
+    const score = productiveScore({ words, target, used: used.length, phrases: x.phrases.length, ticked: nt, points: x.points.length })
+    setRes({ score, rows: [
+      [words >= target * 0.8, `${words} so‘z aytildi (maqsad: ~${target}).`],
+      [used.length >= Math.ceil(x.phrases.length / 2), `Foydali iboralar: ${used.length}/${x.phrases.length}${used.length ? ' — ' + used.join(', ') : ''}.`],
+      [nt === x.points.length, `Reja bandlari: ${nt}/${x.points.length}.`],
+    ] })
+    onDone(score, 100, { words, phrases: used, text: text.slice(0, 2000) })
+  }
+  const toggle = (i) => setTicked((t) => ({ ...t, [i]: !t[i] }))
+  return (
+    <div className="flex flex-col gap-5">
+      <TaskCard x={x} soft={soft} extra={<p className="text-sm text-muted mt-2">Tayyorlanish: {x.prep} soniya · Gapirish: {x.seconds} soniya</p>} />
+      <div className="card p-6 flex flex-col gap-4 items-start">
+        {phase === 'idle' && <><p className="text-[15px] text-muted">{SR ? 'Mikrofonga ruxsat bering. Gapirganingiz matnga aylanadi va tahlil qilinadi.' : 'Brauzeringiz nutqni tanimaydi (Chrome yoki Edge kerak). Gapiring, keyin aytganingizni qisqacha yozib qo‘ying.'}</p>
+          <button className="btn-dark" onClick={startPrep}><Icon name="clock" />Boshlash</button></>}
+        {phase === 'prep' && <><p className="eyebrow">Tayyorlaning</p><p className="font-display text-5xl font-bold">{left}</p><button className="btn-ghost" onClick={startTalk}>Hozir gapirish</button></>}
+        {phase === 'talk' && <><p className="eyebrow" style={{ color: '#DC2626' }}>● Gapiring</p><p className="font-display text-5xl font-bold">{left}</p><button className="btn-dark" onClick={stopTalk}>Tugatish</button></>}
+        {(phase === 'talk' || phase === 'done') && (
+          <label className="w-full flex flex-col gap-2"><span className="text-sm text-muted">{SR ? 'Siz aytgan matn (kerak bo‘lsa tuzating):' : 'Aytganingizni yozing:'}</span>
+            <textarea rows={4} className="input h-auto py-3" value={text} onChange={(e) => setText(e.target.value)} readOnly={phase === 'talk' && !!SR} /></label>
+        )}
+        {phase === 'done' && !res && <div className="flex gap-2"><button className="btn-dark" disabled={!text.trim()} onClick={evaluate}><Icon name="check" />Tahlil qilish</button><button className="btn-ghost" onClick={startPrep}>Qaytadan</button></div>}
+      </div>
+      <Checklist points={x.points} ticked={ticked} onToggle={toggle} disabled={!!res} />
+      {res && <Feedback {...res} />}
+      {res && <button className="btn-ghost self-start" onClick={() => { setRes(null); setTicked({}); startPrep() }}><Icon name="refresh" />Yana bir marta</button>}
+      <Model text={x.model} color={color} />
+    </div>
+  )
+}
+
+// ───────── Writing ─────────
+export function WritingPlayer({ x, color, soft, onDone }) {
+  const [text, setText] = useState('')
+  const [ticked, setTicked] = useState({})
+  const [res, setRes] = useState(null)
+  const words = countWords(text)
+  const used = phrasesUsed(text, x.phrases)
+  function check() {
+    const nt = Object.values(ticked).filter(Boolean).length
+    const score = productiveScore({ words, target: x.min, max: x.max, used: used.length, phrases: x.phrases.length, ticked: nt, points: x.points.length })
+    const r = reviewWriting(text, x.min)
+    setRes({ score, rows: [
+      [words >= x.min && words <= x.max * 1.3, `${words} so‘z (talab: ${x.min}–${x.max}).`],
+      [used.length >= Math.ceil(x.phrases.length / 2), `Foydali iboralar: ${used.length}/${x.phrases.length}${used.length ? ' — ' + used.join(', ') : ''}.`],
+      [nt === x.points.length, `Reja bandlari: ${nt}/${x.points.length}.`],
+      ...r.mistakes.map((m) => [false, `“${m.bad}” → ${m.good}: ${m.why}`]),
+    ] })
+    onDone(score, 100, { words, phrases: used, text: text.slice(0, 3000) })
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <TaskCard x={x} soft={soft} extra={<p className="text-sm text-muted mt-2">Hajm: {x.min}–{x.max} so‘z</p>} />
+      <div className="card p-5 flex flex-col gap-3">
+        <textarea rows={12} className="input h-auto py-3 text-[16px] leading-relaxed" value={text} disabled={!!res} onChange={(e) => setText(e.target.value)} placeholder="Shu yerga yozing…" spellCheck={false} />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className={`chip ${words < x.min ? 'bg-amber-50 text-amber-800' : words > x.max * 1.3 ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-800'}`}>{words} so‘z</span>
+          <span className="text-muted">Iboralar: {used.length}/{x.phrases.length}</span>
+        </div>
+      </div>
+      <Checklist points={x.points} ticked={ticked} onToggle={(i) => setTicked((t) => ({ ...t, [i]: !t[i] }))} disabled={!!res} />
+      {!res ? <button className="btn-dark self-start" disabled={words < 5} onClick={check}><Icon name="check" />Tekshirish</button>
+        : <><Feedback {...res} /><button className="btn-ghost self-start" onClick={() => setRes(null)}>Tahrirlash va qayta tekshirish</button></>}
+      <Model text={x.model} color={color} />
     </div>
   )
 }
