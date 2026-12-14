@@ -63,7 +63,7 @@ export default function Landing() {
             <div className="flex-1 flex flex-col gap-2">
               <p className="eyebrow">Ochiq · login shart emas</p>
               <span className="font-display text-5xl font-bold tracking-[-0.03em] text-indigo">English Practice</span>
-              <p className="text-ink/80 leading-relaxed max-w-2xl">Listening, Reading, Grammar, Vocabulary, Word Skills, diktant, tinglab-takrorlash va Business English — Beginner’dan B2 gacha, javoblari bilan.</p>
+              <p className="text-ink/80 leading-relaxed max-w-2xl">Listening, Reading, Grammar, Vocabulary, Word Skills, Speaking, Writing, diktant, tinglab-takrorlash va Business English — Beginner’dan B2 gacha, javoblari bilan.</p>
             </div>
             <span className="btn-dark self-start sm:self-center">Mashq qilish <Icon name="arrow" size={18} /></span>
           </Link>

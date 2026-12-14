@@ -4,7 +4,8 @@ import { LISTENING_EX, BUSINESS_EX } from '../src/data/practice/listening.js'
 import { DICTATION_TOPICS } from '../src/data/practice/dictation.js'
 import { ARTICLES, CONVERSATIONS } from '../src/data/practice/listenSpeak.js'
 import { sentences } from '../src/data/practice/helpers.js'
-import { diffWords, similarity, words, shuffleOptions, pictureQuiz } from '../src/lib/practice.js'
+import { diffWords, similarity, words, shuffleOptions, pictureQuiz, phrasesUsed, productiveScore, countWords } from '../src/lib/practice.js'
+import { SPEAKING_TASKS, WRITING_TASKS } from '../src/data/practice/productive.js'
 import { READING_EX } from '../src/data/practice/reading.js'
 import { GRAMMAR, TENSES } from '../src/data/practice/grammar.js'
 import { PICTURE_TOPICS, VOCAB_EX, WORD_SKILLS } from '../src/data/practice/words.js'
@@ -70,4 +71,20 @@ test('practice: variantlarni aralashtirish javobni saqlaydi', () => {
   const orig = GRAMMAR[0].questions[0]; const sh = shuffleOptions([orig])[0]
   assert.equal(sh.options[sh.answer], orig.options[orig.answer])
   const pq = pictureQuiz(PICTURE_TOPICS[0].words); assert.equal(pq.length, 10); for (const q of pq) assert.equal(new Set(q.options).size, 4)
+})
+
+test('practice: speaking va writing — namuna javob talablarga mos', () => {
+  for (const x of SPEAKING_TASKS) {
+    assert.ok(phrasesUsed(x.model, x.phrases).length >= Math.ceil(x.phrases.length / 2), x.id + ': namunada iboralar kam')
+    assert.ok(x.points.length >= 3 && x.seconds > 0 && x.prep > 0, x.id)
+  }
+  for (const x of WRITING_TASKS) {
+    const n = countWords(x.model)
+    assert.ok(n >= x.min && n <= x.max * 1.3, `${x.id}: namuna ${n} so‘z, talab ${x.min}–${x.max}`)
+    assert.ok(phrasesUsed(x.model, x.phrases).length >= Math.ceil(x.phrases.length / 2), x.id + ': namunada iboralar kam')
+  }
+  for (const lv of ['A1', 'A2', 'B1', 'B2']) { assert.equal(SPEAKING_TASKS.filter((x) => x.level === lv).length, 3); assert.equal(WRITING_TASKS.filter((x) => x.level === lv).length, 3) }
+  assert.deepEqual(phrasesUsed('In my opinion, I DON’T like it.', ['in my opinion', "i don't like", 'however']), ['in my opinion', "i don't like"])
+  assert.equal(productiveScore({ words: 100, target: 100, used: 5, phrases: 5, ticked: 4, points: 4 }), 100)
+  assert.ok(productiveScore({ words: 20, target: 100, used: 0, phrases: 5, ticked: 0, points: 4 }) < 20)
 })
