@@ -12,6 +12,7 @@ import { sentences } from '../data/practice/helpers.js'
 import { READING_EX } from '../data/practice/reading.js'
 import { GRAMMAR, TENSES } from '../data/practice/grammar.js'
 import { PICTURE_TOPICS, WORD_SKILLS } from '../data/practice/words.js'
+import { SPEAKING_TASKS, WRITING_TASKS } from '../data/practice/productive.js'
 
 // → [{ text, g: 'f' | 'm', sample? }]
 export function ttsCatalog() {
@@ -41,6 +42,7 @@ export function ttsCatalog() {
   READING_EX.forEach((x) => x.text.forEach((t) => add(t)))
   ;[...GRAMMAR, ...TENSES, ...WORD_SKILLS].forEach((x) => (x.examples || []).forEach((e) => add(e)))
   PICTURE_TOPICS.forEach((t) => t.words.forEach(([, en]) => add(en)))
+  ;[...SPEAKING_TASKS, ...WRITING_TASKS].forEach((x) => x.model.split(/\n+/).filter(Boolean).forEach((t) => add(t)))
   return [...out.values()]
 }
 

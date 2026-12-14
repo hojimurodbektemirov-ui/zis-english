@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { Icon, Bar } from '../components/ui.jsx'
 import { History } from '../components/ExamKit.jsx'
-import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, ReadingPlayer, PictureVocab, articleLines } from '../components/PracticeKit.jsx'
+import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, ReadingPlayer, PictureVocab, SpeakingPlayer, WritingPlayer, articleLines } from '../components/PracticeKit.jsx'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import { EARNS_XP } from '../lib/engine.js'
@@ -14,6 +14,7 @@ import { ARTICLES, CONVERSATIONS } from '../data/practice/listenSpeak.js'
 import { READING_EX } from '../data/practice/reading.js'
 import { GRAMMAR, TENSES } from '../data/practice/grammar.js'
 import { PICTURE_TOPICS, VOCAB_EX, WORD_SKILLS } from '../data/practice/words.js'
+import { SPEAKING_TASKS, WRITING_TASKS } from '../data/practice/productive.js'
 
 // Practice — ko'nikmalar bo'yicha mashqlar markazi (ochiq; natija va XP — hisobga kirganlarga)
 
@@ -71,15 +72,22 @@ export const SECTIONS = [
     items: () => WORD_SKILLS.map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
   },
   {
+    id: 'speaking', kind: 'speaking', emoji: '🎤', title: 'Speaking', uz: 'Gapirish', color: '#DC2626', soft: '#FDECEC',
+    desc: 'A1–B2: 12 ta topshiriq. Tayyorlanish va gapirish taymeri, nutq matnga aylanadi, iboralar va hajm tahlili, namuna javob.',
+    items: () => SPEAKING_TASKS.map((x) => ({ ...x, group: x.level, sub: `${x.seconds} soniya gapirish` })),
+  },
+  {
+    id: 'writing', kind: 'writing', emoji: '✉️', title: 'Writing', uz: 'Yozish', color: '#0D9488', soft: '#E6F7F5',
+    desc: 'A1–B2: otkritka, xat, hikoya, sharh, insho, hisobot. So‘z hisoblagich, iboralar va xatolar tekshiruvi, namuna javob.',
+    items: () => WRITING_TASKS.map((x) => ({ ...x, group: x.level, sub: `${x.min}–${x.max} so‘z` })),
+  },
+  {
     id: 'business', kind: 'listening', emoji: '💼', title: 'Business English', uz: 'Ish joyidagi ingliz tili', color: '#334155', soft: '#EEF2F6',
     desc: 'A1–B1: qabulxona, telefon, majlis, buyurtma, taqdimot va muzokara bo‘yicha tinglash mashqlari.',
     items: () => BUSINESS_EX.map((x) => ({ ...x, group: x.level, sub: x.skill })),
   },
 ]
-const SOON = [
-  ['🎤', 'Speaking', 'Gapirish topshiriqlari'], ['✉️', 'Writing', 'Yozish topshiriqlari'],
-]
-const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business', reading: 'reading', grammar: 'grammar', vocabulary: 'vocabulary', 'word-skills': 'wordskills' }
+const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business', reading: 'reading', grammar: 'grammar', vocabulary: 'vocabulary', 'word-skills': 'wordskills', speaking: 'speaking', writing: 'writing' }
 
 function useResults(user) {
   const [rows, setRows] = useState([])
@@ -105,7 +113,7 @@ function Hub() {
       <div className="bg-[#EEF0FF] rounded-[28px] p-7 sm:p-9">
         <p className="eyebrow">English Practice</p>
         <h1 className="text-4xl sm:text-5xl font-bold">Ko‘nikmalar <span className="text-indigo">mashqlari</span></h1>
-        <p className="text-ink/75 mt-2 max-w-2xl">Listening, Reading, Grammar, Vocabulary, diktant, tinglab-takrorlash va boshqa bo‘limlar — Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        <p className="text-ink/75 mt-2 max-w-2xl">Listening, Reading, Grammar, Vocabulary, Word Skills, Speaking, Writing, diktant va tinglab-takrorlash — Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
         {SECTIONS.map((S) => {
@@ -119,13 +127,6 @@ function Hub() {
             </Link>
           )
         })}
-        {SOON.map(([e, t, d]) => (
-          <div key={t} className="card p-6 flex flex-col gap-3 opacity-60">
-            <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl bg-paper">{e}</span>
-            <div><h2 className="text-xl font-bold">{t}</h2><p className="text-sm text-muted">{d}</p></div>
-            <span className="chip bg-paper self-start">Tez orada</span>
-          </div>
-        ))}
       </div>
       {user && <History rows={rows} />}
     </div>
@@ -201,6 +202,8 @@ function Exercise({ S, id }) {
   else if (S.kind === 'reading') body = <ReadingPlayer key={x.id} x={x} color={S.color} onDone={done} />
   else if (S.kind === 'rule') body = <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'vocab') body = x.words ? <PictureVocab key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} /> : <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
+  else if (S.kind === 'speaking') body = <SpeakingPlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
+  else if (S.kind === 'writing') body = <WritingPlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'shadow') {
     if (x.text) body = <Shadowing key={x.id} lines={articleLines(x.text)} color={S.color} onDone={done} />
     else if (!role) body = (
