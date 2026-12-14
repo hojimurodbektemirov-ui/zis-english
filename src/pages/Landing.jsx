@@ -58,6 +58,17 @@ export default function Landing() {
           </ul>
         </section>
 
+        <section>
+          <Link to="/practice" className="bg-[#EEF0FF] rounded-[28px] p-8 flex flex-col sm:flex-row sm:items-center gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
+            <div className="flex-1 flex flex-col gap-2">
+              <p className="eyebrow">Ochiq · login shart emas</p>
+              <span className="font-display text-5xl font-bold tracking-[-0.03em] text-indigo">English Practice</span>
+              <p className="text-ink/80 leading-relaxed max-w-2xl">Listening (Beginner–B2), daraja testlari, diktant, tinglab-takrorlash va Business English — javoblari va matni bilan.</p>
+            </div>
+            <span className="btn-dark self-start sm:self-center">Mashq qilish <Icon name="arrow" size={18} /></span>
+          </Link>
+        </section>
+
         <section className="flex flex-col gap-6">
           <div><p className="eyebrow mb-1">Imtihonga tayyorgarlik</p><h2 className="text-4xl font-bold">IELTS va CEFR</h2></div>
           <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">

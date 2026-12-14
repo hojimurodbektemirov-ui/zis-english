@@ -15,6 +15,7 @@ export default function PublicLayout({ children, wide = false }) {
           <Link to="/" aria-label="Bosh sahifa"><Logo compact /></Link>
           <nav aria-label="Bo‘limlar" className="flex items-center gap-1 ml-1 sm:ml-4">
             <NavLink end to="/" className={(a) => `${link(a)} hidden sm:grid`}>Darslar</NavLink>
+            <NavLink to="/practice" className={link}>Practice</NavLink>
             <NavLink to="/ielts" className={link}>IELTS</NavLink>
             <NavLink to="/cefr" className={link}>CEFR</NavLink>
           </nav>

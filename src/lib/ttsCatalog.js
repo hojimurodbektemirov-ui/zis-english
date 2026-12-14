@@ -5,6 +5,10 @@ import { LISTENING, SPEAKING } from '../data/exams.js'
 import { LISTENING_TEST } from '../data/ieltsTest1.js'
 import { VOICE_SAMPLE, normText } from './voice.js'
 import { PRIMARY, speakerGender } from '../data/primary/index.js'
+import { LISTENING_EX, BUSINESS_EX } from '../data/practice/listening.js'
+import { DICTATION_TOPICS } from '../data/practice/dictation.js'
+import { ARTICLES, CONVERSATIONS } from '../data/practice/listenSpeak.js'
+import { sentences } from '../data/practice/helpers.js'
 
 // → [{ text, g: 'f' | 'm', sample? }]
 export function ttsCatalog() {
@@ -26,6 +30,11 @@ export function ttsCatalog() {
   SPEAKING.part1.forEach(([, qs]) => qs.forEach((q) => add(q)))
   SPEAKING.part3.forEach((q) => add(q))
   ;['Please start speaking now.', 'Thank you.'].forEach((t) => add(t))
+  // Practice: listening, business, diktant, maqolalar (gapma-gap) va suhbatlar
+  ;[...LISTENING_EX, ...BUSINESS_EX].forEach((x) => x.script.forEach(([who, t]) => add(t, who === 'M' ? 'm' : 'f')))
+  DICTATION_TOPICS.forEach((t) => t.levels.forEach((l) => l.forEach((x) => add(x))))
+  ARTICLES.forEach((a) => sentences(a.text).forEach((x) => add(x)))
+  CONVERSATIONS.forEach((c) => c.lines.forEach(([who, t]) => add(t, who === 'M' ? 'm' : 'f')))
   return [...out.values()]
 }
 

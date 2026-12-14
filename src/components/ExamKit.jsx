@@ -58,9 +58,9 @@ export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, che
           return (
             <li key={i} className={`rounded-2xl border p-4 flex flex-col gap-3 ${!checked ? 'border-line bg-white' : ok ? 'border-green-600 bg-green-50' : 'border-red-400 bg-red-50'}`}>
               <p className="font-semibold"><span className="text-muted mr-2">{startAt + i}.</span>{q.text}</p>
-              {(q.type === 'tfng' || q.type === 'ynng') && (
+              {(q.type === 'tfng' || q.type === 'ynng' || q.type === 'tf') && (
                 <div className="flex flex-wrap gap-2">
-                  {(q.type === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : ['YES', 'NO', 'NOT GIVEN']).map((o) => <Opt key={o} label={o} sel={ans[i] === o} onClick={() => set(i, o)} disabled={checked} />)}
+                  {(q.type === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : q.type === 'tf' ? ['TRUE', 'FALSE'] : ['YES', 'NO', 'NOT GIVEN']).map((o) => <Opt key={o} label={o} sel={ans[i] === o} onClick={() => set(i, o)} disabled={checked} />)}
                 </div>
               )}
               {q.type === 'mcq' && (

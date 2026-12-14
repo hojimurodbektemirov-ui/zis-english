@@ -43,12 +43,12 @@ function playUrl(url, rate, my) {
     a.play().catch((e) => { if (e?.name === 'NotAllowedError') reject(e); else { missing.add(url); reject(e) } })
   })
 }
-async function recorded(text, gender, my) {
+async function recorded(text, gender, my, rate) {
   const p = getPrefs()
   if (!AUDIO_BASE || p.source === 'browser') throw new Error('off')
   const url = `${AUDIO_BASE}/${voiceKey(p.accent, gender)}/${await sha1(normText(text))}.mp3`
   if (my !== token) throw new Error('cancelled')
-  return playUrl(url, p.rate, my)
+  return playUrl(url, rate || p.rate, my)
 }
 export const recordingsEnabled = () => !!AUDIO_BASE && getPrefs().source !== 'browser'
 
@@ -92,12 +92,12 @@ export function dialogVoices() {
   const f = pick('f'), m = pick('m')
   return { f: f || first, m: m || (f && f !== first ? first : same.find((v) => v !== (f || first))) || first }
 }
-function browserSay(text, voice, { pitch = 1 } = {}) {
+function browserSay(text, voice, { pitch = 1, rate } = {}) {
   return new Promise((resolve) => {
     if (!hasTTS()) return resolve()
     const p = getPrefs()
     const u = new SpeechSynthesisUtterance(text)
-    u.voice = voice || null; u.lang = voice ? voice.lang : p.accent; u.rate = p.rate; u.pitch = pitch
+    u.voice = voice || null; u.lang = voice ? voice.lang : p.accent; u.rate = rate || p.rate; u.pitch = pitch
     u.onend = resolve; u.onerror = resolve
     window.speechSynthesis.speak(u)
   })
@@ -111,14 +111,14 @@ export function stopSpeaking() {
   try { window.speechSynthesis.cancel() } catch (e) {}
 }
 
-// Bitta matn (so'z, gap). gender: 'f' (odatiy) | 'm'
-export async function speak(text, { gender = 'f' } = {}) {
+// Bitta matn (so'z, gap). gender: 'f' (odatiy) | 'm'; rate — shu safar uchun tezlik (masalan, diktantda sekin)
+export async function speak(text, { gender = 'f', rate } = {}) {
   if (!text) return
   stopSpeaking(); const my = token
-  try { await recorded(text, gender, my) } catch (e) {
+  try { await recorded(text, gender, my, rate) } catch (e) {
     if (my !== token || e?.message === 'cancelled') return
     const v = getPrefs().name ? currentVoice() : dialogVoices()[gender]
-    await browserSay(text, v || currentVoice())
+    await browserSay(text, v || currentVoice(), { rate })
   }
 }
 
