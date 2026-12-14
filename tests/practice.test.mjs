@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { LISTENING_EX, BUSINESS_EX } from '../src/data/practice/listening.js'
+import { DICTATION_TOPICS } from '../src/data/practice/dictation.js'
+import { ARTICLES, CONVERSATIONS } from '../src/data/practice/listenSpeak.js'
+import { sentences } from '../src/data/practice/helpers.js'
+import { diffWords, similarity, words } from '../src/lib/practice.js'
+
+const norm = (s) => s.trim().toLowerCase().replace(/[.’'"]/g, '').replace(/\s+/g, ' ')
+
+function checkQuestions(id, qs) {
+  assert.ok(qs.length >= 4, id + ': savollar kam')
+  for (const q of qs) {
+    if (q.type === 'mcq') assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${id}: ${q.text}`)
+    else if (q.type === 'tf') assert.ok(['TRUE', 'FALSE'].includes(q.answer), id)
+    else if (q.type === 'gap') { assert.ok(q.accept.length > 0, id); for (const a of q.accept) assert.equal(a, norm(a), `${id}: gap javobi normallashtirilgan bo‘lishi kerak — ${a}`) }
+    else assert.fail(id + ': noma’lum savol turi ' + q.type)
+  }
+}
+
+test('practice: listening va business mashqlari to‘g‘ri tuzilgan', () => {
+  const ids = new Set()
+  for (const x of [...LISTENING_EX, ...BUSINESS_EX]) {
+    assert.ok(!ids.has(x.id), 'takror id ' + x.id); ids.add(x.id)
+    for (const [w, t] of x.script) { assert.ok(x.names[w], `${x.id}: ${w} ismi yo‘q`); assert.ok(t.length > 2) }
+    checkQuestions(x.id, x.questions)
+  }
+  for (const lv of ['Beginner', 'A1', 'A2', 'B1', 'B2']) assert.ok(LISTENING_EX.filter((x) => x.level === lv).length >= 4, lv)
+})
+
+test('practice: diktant 8 mavzu × 4 daraja, maqola va suhbatlar', () => {
+  assert.equal(DICTATION_TOPICS.length, 8)
+  for (const t of DICTATION_TOPICS) { assert.equal(t.levels.length, 4); t.levels.forEach((l) => assert.ok(l.length >= 4)) }
+  for (const a of ARTICLES) assert.ok(sentences(a.text).length >= 4, a.id)
+  for (const c of CONVERSATIONS) for (const [w] of c.lines) assert.ok(c.names[w], c.id)
+  assert.equal(new Set(['Level 1', 'Level 2', 'Level 3', 'Level 4'].map((l) => ARTICLES.filter((a) => a.level === l).length)).size, 1)
+})
+
+test('practice: diktant tekshiruvi so‘zma-so‘z', () => {
+  const r = diffWords('Don’t forget your passport and your ticket.', "dont forget you passport and your ticket")
+  assert.deepEqual(r.parts.map((p) => p.ok), [false, true, false, true, true, true, true])
+  assert.equal(r.score, 5); assert.equal(r.total, 7)
+  assert.equal(diffWords('I have 3 books.', 'I have three books').score, 4)
+  assert.equal(diffWords("It's a high-speed train.", "it's a high speed train").score, 4)
+  assert.equal(diffWords('Hello there.', '').score, 0)
+  assert.deepEqual(words('Twenty-four, OK?'), ['twenty', 'four', 'ok'])
+})
+
+test('practice: nutq o‘xshashligi', () => {
+  assert.equal(similarity('I go to school by bus.', 'i go to school by bus'), 100)
+  assert.ok(similarity('I go to school by bus.', 'i go to school') < 80)
+  assert.equal(similarity('Hello.', ''), 0)
+})
