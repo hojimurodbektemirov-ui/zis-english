@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { Icon, Bar } from '../components/ui.jsx'
 import { History } from '../components/ExamKit.jsx'
-import { ListeningPlayer, ListeningTest, Dictation, Shadowing, articleLines } from '../components/PracticeKit.jsx'
+import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, ReadingPlayer, PictureVocab, articleLines } from '../components/PracticeKit.jsx'
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import { EARNS_XP } from '../lib/engine.js'
@@ -11,6 +11,9 @@ import { LEVEL_COLOR } from '../data/practice/helpers.js'
 import { LISTENING_EX, BUSINESS_EX } from '../data/practice/listening.js'
 import { DICTATION_TOPICS, DICTATION_LEVELS } from '../data/practice/dictation.js'
 import { ARTICLES, CONVERSATIONS } from '../data/practice/listenSpeak.js'
+import { READING_EX } from '../data/practice/reading.js'
+import { GRAMMAR, TENSES } from '../data/practice/grammar.js'
+import { PICTURE_TOPICS, VOCAB_EX, WORD_SKILLS } from '../data/practice/words.js'
 
 // Practice — ko'nikmalar bo'yicha mashqlar markazi (ochiq; natija va XP — hisobga kirganlarga)
 
@@ -45,16 +48,38 @@ export const SECTIONS = [
     ],
   },
   {
+    id: 'reading', kind: 'reading', emoji: '📖', title: 'Reading', uz: 'O‘qib tushunish', color: '#0369A1', soft: '#E6F2FB',
+    desc: 'Beginner’dan B2 gacha 15 ta matn: e’lon, xat, maqola, ilmiy-ommabop matn. Matnni tinglash ham mumkin.',
+    items: () => READING_EX.map((x) => ({ ...x, group: x.level, sub: `${x.text.join(' ').split(/\s+/).length} so‘z · ${x.questions.length} savol` })),
+  },
+  {
+    id: 'grammar', kind: 'rule', emoji: '🧩', title: 'Grammar', uz: 'Grammatika', color: '#7C3AED', soft: '#F3EEFF',
+    desc: 'A1–B2 mavzulari: qoida o‘zbekcha, misollar ovozli, 8 savollik mashq. Alohida “Verbs & Tenses” to‘plami.',
+    items: () => [...GRAMMAR, ...TENSES].map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
+  },
+  {
+    id: 'vocabulary', kind: 'vocab', emoji: '🖼️', title: 'Vocabulary', uz: 'Lug‘at', color: '#16A34A', soft: '#EAF8EF',
+    desc: '12 ta rasmli mavzu (so‘zni bosing — eshiting) va A1–B2 lug‘at mashqlari.',
+    items: () => [
+      ...PICTURE_TOPICS.map((x) => ({ ...x, group: 'Rasmli mavzular', sub: `${x.words.length} so‘z · kartochka + test` })),
+      ...VOCAB_EX.map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
+    ],
+  },
+  {
+    id: 'word-skills', kind: 'rule', emoji: '🔤', title: 'Word Skills', uz: 'So‘z ko‘nikmalari', color: '#B45309', soft: '#FFF6E5',
+    desc: 'Ko‘plik, predloglar, collocation, phrasal verbs, so‘z yasash (suffiks va prefikslar) — A1 dan B2 gacha.',
+    items: () => WORD_SKILLS.map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
+  },
+  {
     id: 'business', kind: 'listening', emoji: '💼', title: 'Business English', uz: 'Ish joyidagi ingliz tili', color: '#334155', soft: '#EEF2F6',
     desc: 'A1–B1: qabulxona, telefon, majlis, buyurtma, taqdimot va muzokara bo‘yicha tinglash mashqlari.',
     items: () => BUSINESS_EX.map((x) => ({ ...x, group: x.level, sub: x.skill })),
   },
 ]
 const SOON = [
-  ['📖', 'Reading', 'O‘qib tushunish'], ['🧩', 'Grammar', 'Grammatika + Verbs & Tenses'], ['🖼️', 'Vocabulary', 'Rasmli mavzular'],
-  ['🔤', 'Word Skills', 'So‘z yasalishi, predloglar'], ['🎤', 'Speaking', 'Gapirish topshiriqlari'], ['✉️', 'Writing', 'Yozish topshiriqlari'],
+  ['🎤', 'Speaking', 'Gapirish topshiriqlari'], ['✉️', 'Writing', 'Yozish topshiriqlari'],
 ]
-const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business' }
+const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business', reading: 'reading', grammar: 'grammar', vocabulary: 'vocabulary', 'word-skills': 'wordskills' }
 
 function useResults(user) {
   const [rows, setRows] = useState([])
@@ -80,7 +105,7 @@ function Hub() {
       <div className="bg-[#EEF0FF] rounded-[28px] p-7 sm:p-9">
         <p className="eyebrow">English Practice</p>
         <h1 className="text-4xl sm:text-5xl font-bold">Ko‘nikmalar <span className="text-indigo">mashqlari</span></h1>
-        <p className="text-ink/75 mt-2 max-w-2xl">Listening, diktant, tinglab-takrorlash va boshqa bo‘limlar — Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        <p className="text-ink/75 mt-2 max-w-2xl">Listening, Reading, Grammar, Vocabulary, diktant, tinglab-takrorlash va boshqa bo‘limlar — Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
         {SECTIONS.map((S) => {
@@ -173,6 +198,9 @@ function Exercise({ S, id }) {
   if (S.kind === 'listening') body = <ListeningPlayer key={x.id} ex={x} color={S.color} onDone={done} />
   else if (S.kind === 'test') body = <ListeningTest key={x.id} parts={x.parts} color={S.color} minutes={x.parts.length * 6} onDone={done} />
   else if (S.kind === 'dictation') body = <Dictation key={x.id} lines={x.lines} color={S.color} onDone={done} />
+  else if (S.kind === 'reading') body = <ReadingPlayer key={x.id} x={x} color={S.color} onDone={done} />
+  else if (S.kind === 'rule') body = <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
+  else if (S.kind === 'vocab') body = x.words ? <PictureVocab key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} /> : <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'shadow') {
     if (x.text) body = <Shadowing key={x.id} lines={articleLines(x.text)} color={S.color} onDone={done} />
     else if (!role) body = (

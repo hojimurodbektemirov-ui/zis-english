@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, Bar } from './ui.jsx'
 import { QuizBlock } from './ExamKit.jsx'
 import { speak, speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
-import { diffWords, similarity } from '../lib/practice.js'
+import { diffWords, similarity, shuffleOptions, pictureQuiz } from '../lib/practice.js'
 import { sentences } from '../data/practice/helpers.js'
 
 // Practice bo'limining mashq o'ynatgichlari: Listening, Listening test, Diktant, Shadowing (maqola va suhbat)
@@ -34,6 +34,7 @@ function Script({ ex, color }) {
 
 // ───────── Listening mashqi ─────────
 export function ListeningPlayer({ ex, color, onDone }) {
+  const qs = useMemo(() => shuffleOptions(ex.questions), [ex])
   const [playing, setPlaying] = useState(false)
   const [plays, setPlays] = useState(0)
   const [show, setShow] = useState(false)
@@ -50,13 +51,14 @@ export function ListeningPlayer({ ex, color, onDone }) {
         <button className="btn-ghost h-10" onClick={() => setShow(!show)}>{show ? 'Matnni yashirish' : 'Matnni ko‘rish'}</button>
       </div>
       {show && <Script ex={ex} color={color} />}
-      <QuizBlock key={ex.id} questions={ex.questions} onDone={(n, t) => { setShow(true); onDone(n, t, { plays }) }} />
+      <QuizBlock key={ex.id} questions={qs} onDone={(n, t) => { setShow(true); onDone(n, t, { plays }) }} />
     </div>
   )
 }
 
 // ───────── Listening test: bir darajadagi bir nechta qism, audio 2 martadan, matn oxirida ─────────
-export function ListeningTest({ parts, color, onDone, minutes }) {
+export function ListeningTest({ parts: raw, color, onDone, minutes }) {
+  const parts = useMemo(() => raw.map((p) => ({ ...p, questions: shuffleOptions(p.questions) })), [raw])
   const [ans, setAns] = useState({})
   const [checked, setChecked] = useState(false)
   const [plays, setPlays] = useState({})
@@ -243,6 +245,77 @@ export function Shadowing({ lines, names, color, onDone }) {
           )
         })}
       </ol>
+    </div>
+  )
+}
+
+// ───────── Qoida + mashq (Grammar, Word Skills, Vocabulary mashqlari) ─────────
+export function RulePlayer({ x, color, soft, onDone }) {
+  const qs = useMemo(() => shuffleOptions(x.questions), [x])
+  return (
+    <div className="flex flex-col gap-5">
+      {x.rule && (
+        <div className="card p-6 flex flex-col gap-3">
+          <p className="eyebrow">Qoida</p>
+          <p className="text-[16px] leading-relaxed">{x.rule}</p>
+          {x.examples?.length > 0 && <ul className="flex flex-col gap-1.5">{x.examples.map((e) => (
+            <li key={e} className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: soft }}>
+              <button className="w-8 h-8 rounded-full grid place-items-center bg-white shrink-0" onClick={() => speak(e)} aria-label="Eshitish"><Icon name="speaker" size={16} /></button>
+              <span className="font-semibold">{e}</span>
+            </li>))}</ul>}
+        </div>
+      )}
+      <QuizBlock key={x.id} questions={qs} onDone={(n, t) => onDone(n, t)} />
+    </div>
+  )
+}
+
+// ───────── Reading ─────────
+export function ReadingPlayer({ x, color, onDone }) {
+  const qs = useMemo(() => shuffleOptions(x.questions), [x])
+  const words = x.text.join(' ').split(/\s+/).length
+  return (
+    <div className="grid gap-5 lg:grid-cols-2 items-start">
+      <article className="card p-6 flex flex-col gap-3 lg:sticky lg:top-[92px] lg:max-h-[calc(100vh-110px)] lg:overflow-auto">
+        <div className="flex items-center justify-between gap-2"><p className="eyebrow">Matn · {words} so‘z</p>
+          <button className="btn-ghost h-9 px-3 text-sm" onClick={() => speakDialog(x.text.map((t) => ['F', t]))}><Icon name="speaker" size={16} />Tinglash</button></div>
+        {x.text.map((p, i) => <p key={i} className="text-[16px] leading-relaxed">{p}</p>)}
+      </article>
+      <QuizBlock key={x.id} questions={qs} onDone={(n, t) => onDone(n, t)} />
+    </div>
+  )
+}
+
+// ───────── Rasmli lug'at: kartochkalar + test ─────────
+export function PictureVocab({ x, color, soft, onDone }) {
+  const [mode, setMode] = useState('learn')
+  const [seed, setSeed] = useState(0)
+  const qs = useMemo(() => shuffleOptions(pictureQuiz(x.words)), [x, seed])
+  const [flip, setFlip] = useState({})
+  return (
+    <div className="flex flex-col gap-5">
+      <div role="tablist" className="flex gap-1 p-1 bg-white border border-line rounded-2xl self-start">
+        {[['learn', 'O‘rganish'], ['quiz', 'Test']].map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setSeed(seed + 1) }} className={`h-10 px-4 rounded-xl font-semibold ${mode === k ? 'bg-ink text-white' : 'text-muted'}`}>{l}</button>)}
+      </div>
+      {mode === 'learn' ? (
+        <>
+          <p className="text-muted text-[15px]">Rasmni bosing — so‘z ovoz bilan o‘qiladi va tarjimasi chiqadi. Hammasini o‘rgangach, “Test” ga o‘ting.</p>
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
+            {x.words.map(([e, en, uz]) => (
+              <button key={en} onClick={() => { speak(en); setFlip((f) => ({ ...f, [en]: true })) }} className="card p-4 flex flex-col items-center gap-2 hover:border-ink transition">
+                <span className="text-5xl" aria-hidden>{e}</span>
+                <span className="font-bold text-lg">{en}</span>
+                <span className={`text-sm ${flip[en] ? 'text-muted' : 'invisible'}`}>{uz}</span>
+              </button>
+            ))}
+          </div>
+          <button className="btn-dark self-start" onClick={() => setMode('quiz')}>Testni boshlash<Icon name="arrow" /></button>
+        </>
+      ) : (
+        <div className="[&_li_button]:text-2xl">
+          <QuizBlock key={seed} questions={qs} onDone={(n, t) => onDone(n, t)} />
+        </div>
+      )}
     </div>
   )
 }

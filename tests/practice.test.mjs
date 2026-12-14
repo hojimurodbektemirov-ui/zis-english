@@ -4,7 +4,10 @@ import { LISTENING_EX, BUSINESS_EX } from '../src/data/practice/listening.js'
 import { DICTATION_TOPICS } from '../src/data/practice/dictation.js'
 import { ARTICLES, CONVERSATIONS } from '../src/data/practice/listenSpeak.js'
 import { sentences } from '../src/data/practice/helpers.js'
-import { diffWords, similarity, words } from '../src/lib/practice.js'
+import { diffWords, similarity, words, shuffleOptions, pictureQuiz } from '../src/lib/practice.js'
+import { READING_EX } from '../src/data/practice/reading.js'
+import { GRAMMAR, TENSES } from '../src/data/practice/grammar.js'
+import { PICTURE_TOPICS, VOCAB_EX, WORD_SKILLS } from '../src/data/practice/words.js'
 
 const norm = (s) => s.trim().toLowerCase().replace(/[.’'"]/g, '').replace(/\s+/g, ' ')
 
@@ -50,4 +53,21 @@ test('practice: nutq o‘xshashligi', () => {
   assert.equal(similarity('I go to school by bus.', 'i go to school by bus'), 100)
   assert.ok(similarity('I go to school by bus.', 'i go to school') < 80)
   assert.equal(similarity('Hello.', ''), 0)
+})
+
+test('practice: reading, grammar, vocabulary, word skills', () => {
+  const ids = new Set([...LISTENING_EX, ...BUSINESS_EX].map((x) => x.id))
+  for (const x of [...READING_EX, ...GRAMMAR, ...TENSES, ...VOCAB_EX, ...WORD_SKILLS, ...PICTURE_TOPICS]) { assert.ok(!ids.has(x.id), 'takror id ' + x.id); ids.add(x.id) }
+  for (const x of READING_EX) { assert.ok(x.text.length >= 1); checkQuestions(x.id, x.questions) }
+  for (const x of [...GRAMMAR, ...TENSES, ...WORD_SKILLS]) { assert.ok(x.rule, x.id); checkQuestions(x.id, x.questions) }
+  for (const x of VOCAB_EX) checkQuestions(x.id, x.questions)
+  for (const lv of ['A1', 'A2', 'B1', 'B2']) { assert.ok(GRAMMAR.filter((x) => x.level === lv).length >= 4, lv); assert.ok(WORD_SKILLS.filter((x) => x.level === lv).length >= 2, lv) }
+  for (const t of PICTURE_TOPICS) { assert.ok(t.words.length >= 8); assert.equal(new Set(t.words.map((w) => w[0])).size, t.words.length, t.id + ': rasmlar takrorlangan') }
+})
+
+test('practice: variantlarni aralashtirish javobni saqlaydi', () => {
+  for (const q of shuffleOptions([...GRAMMAR, ...VOCAB_EX].flatMap((x) => x.questions))) if (q.type === 'mcq') assert.ok(q.options[q.answer] !== undefined)
+  const orig = GRAMMAR[0].questions[0]; const sh = shuffleOptions([orig])[0]
+  assert.equal(sh.options[sh.answer], orig.options[orig.answer])
+  const pq = pictureQuiz(PICTURE_TOPICS[0].words); assert.equal(pq.length, 10); for (const q of pq) assert.equal(new Set(q.options).size, 4)
 })

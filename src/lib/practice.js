@@ -53,3 +53,21 @@ export function saveProgress(uid, id, pct) {
   try { localStorage.setItem(key(uid), JSON.stringify(p)) } catch (e) {}
   return first
 }
+
+// Test variantlarini aralashtirish (to'g'ri javob har doim "A" bo'lib qolmasin); answer indeksi yangilanadi
+export function shuffleOptions(qs, rnd = Math.random) {
+  return qs.map((q) => {
+    if (q.type !== 'mcq') return q
+    const idx = q.options.map((_, i) => i)
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]] }
+    return { ...q, options: idx.map((i) => q.options[i]), answer: idx.indexOf(q.answer) }
+  })
+}
+
+// Rasmli lug'at testi: har so'z uchun "qaysi rasm?" savoli, 3 ta chalg'ituvchi bilan
+export function pictureQuiz(words, rnd = Math.random) {
+  return words.map(([emoji, en], k) => {
+    const others = words.filter((_, j) => j !== k).map((w) => w[0]).sort(() => rnd() - 0.5).slice(0, 3)
+    return { type: 'mcq', text: `Which picture is “${en}”?`, options: [emoji, ...others], answer: 0, explain: '' }
+  })
+}
