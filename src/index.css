@@ -297,6 +297,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 .pick-team { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 8px 0 18px; border-radius: 16px; background: rgba(255, 255, 255, .1); color: #fff; }
 .pick-team strong { font: 700 30px/1 "Space Grotesk", Inter, sans-serif; color: #D4FF3A; font-variant-numeric: tabular-nums; }
 .pick-team input { width: 8.5em; height: 40px; padding: 0 6px; border-radius: 8px; background: transparent; font-weight: 600; font-size: 16px; }
+.pick-team input::placeholder, .wheel-title::placeholder { color: #fff; opacity: 1; }
 .pick-team input:hover { background: rgba(255, 255, 255, .08); }
 .pick-team button { width: 32px; height: 40px; display: grid; place-items: center; color: rgba(255, 255, 255, .7); }
 .pick-team button:hover { color: #fff; }

@@ -66,9 +66,9 @@ function tone(ctx, hz, at, sec, vol, type = 'triangle') {
 }
 
 // `control.current.spin()` — aylantirish; tugagach onDone(entry, rang)
-export default function WheelCanvas({ entries, colors, seconds, sound, control, onStart, onDone }) {
+export default function WheelCanvas({ L, entries, colors, seconds, sound, control, onStart, onDone }) {
   const ref = useRef(null)
-  const P = useRef(null); P.current = { entries, seconds, sound, colors, onStart, onDone }
+  const P = useRef(null); P.current = { label: L.spin, entries, seconds, sound, colors, onStart, onDone }
   const S = useRef({ rot: 0, sl: [], face: null, R: 0, size: 0, dpr: 1, spin: null, idle: true, win: -1, winT: 0, flick: 0, seg: -1, tickT: 0, raf: 0, last: 0 })
   const audio = useRef(null); const done = useRef(null)
 
@@ -101,8 +101,11 @@ export default function WheelCanvas({ entries, colors, seconds, sound, control, 
     const h = R * 0.2
     c.beginPath(); c.arc(0, 0, h * 1.14, 0, TAU); c.fillStyle = INK; c.fill()
     c.beginPath(); c.arc(0, 0, h, 0, TAU); c.fillStyle = LIME; c.fill()
-    c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${h * 0.33}px "Space Grotesk", Inter, sans-serif`
-    c.fillText(s.spin ? '…' : 'Aylantirish', 0, 0)
+    c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'
+    const label = s.spin ? '…' : P.current.label
+    const font = (px) => `700 ${px}px "Space Grotesk", Inter, sans-serif`
+    c.font = font(100); c.font = font(Math.min(h * 0.6, (h * 165) / c.measureText(label).width))
+    c.fillText(label, 0, 0)
     // Ko'rsatkich: har bo'lak chegarasida silkinadi
     c.save(); c.translate(rim + m * 0.03, 0); c.rotate(-s.flick * 0.45)
     c.beginPath(); c.moveTo(-m * 0.15, 0); c.lineTo(m * 0.012, -m * 0.05); c.lineTo(m * 0.012, m * 0.05); c.closePath()
@@ -153,6 +156,7 @@ export default function WheelCanvas({ entries, colors, seconds, sound, control, 
     kick()
   }
   useEffect(() => { S.current.win = -1; paint() }, [entries, colors])
+  useEffect(kick, [L])
   useEffect(() => {
     const cv = ref.current, s = S.current
     if (reducedMotion()) s.idle = false
@@ -170,7 +174,7 @@ export default function WheelCanvas({ entries, colors, seconds, sound, control, 
   }, [])
 
   return (
-    <button className="wheel-btn" onClick={spin} disabled={!entries.length} aria-label="G‘ildirakni aylantirish">
+    <button className="wheel-btn" onClick={spin} disabled={!entries.length} aria-label={L.spinLabel}>
       <canvas ref={ref} aria-hidden="true" />
     </button>
   )

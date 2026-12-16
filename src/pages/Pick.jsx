@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon, shuffle } from '../components/ui.jsx'
-import { parseQuestions, readQuestionFile, deal, scoreOf, resultText, MAX_QUESTIONS, SAMPLE } from '../lib/pick.js'
+import { parseQuestions, readQuestionFile, deal, scoreOf, leaders, MAX_QUESTIONS, SAMPLE } from '../lib/pick.js'
+import { useGameText } from '../lib/gameLang.js'
 
 const KEY = 'zis-pick'
 const DRAFT = 'zis-pick-draft'
-const TIMES = [[10, '10 soniya'], [20, '20 soniya (blits)'], [30, '30 soniya'], [45, '45 soniya'], [60, '1 daqiqa'], [90, '1,5 daqiqa'], [120, '2 daqiqa'], [180, '3 daqiqa'], [300, '5 daqiqa']]
+const TIMES = [10, 20, 30, 45, 60, 90, 120, 180, 300]
 const MAX_TEAMS = 6
-const TEAMS = [{ id: 1, name: '1-jamoa' }, { id: 2, name: '2-jamoa' }]
+// Nomi bo'sh jamoa tanlangan tilda (Team 1, Команда 1, 1-jamoa) ko'rinadi
+const TEAMS = [{ id: 1, name: '' }, { id: 2, name: '' }]
 const DEFAULTS = { teams: TEAMS, seconds: 60, bonus: true }
 const newGame = (list, old = DEFAULTS, sample = false) => ({ teams: old.teams, seconds: old.seconds, bonus: old.bonus, list, sample, cards: deal(list, shuffle) })
 
@@ -16,13 +18,14 @@ function load() {
     const g = JSON.parse(localStorage.getItem(KEY))
     const ok = (x) => Array.isArray(x) && x.length > 0 && x.every((c) => typeof c.q === 'string')
     // Eski saqlangan o'yinda ro'yxat o'rnida matn (text) turadi
-    if (ok(g.cards)) return { ...DEFAULTS, ...g, list: ok(g.list) ? g.list : parseQuestions(g.text), sample: g.sample ?? g.text === SAMPLE }
+    if (ok(g.cards)) return { ...DEFAULTS, ...g, teams: (g.teams || TEAMS).map((t) => (t.name === `${t.id}-jamoa` ? { ...t, name: '' } : t)), list: ok(g.list) ? g.list : parseQuestions(g.text), sample: g.sample ?? g.text === SAMPLE }
   } catch (e) {}
   return newGame(parseQuestions(SAMPLE), DEFAULTS, true)
 }
 
 // Raqam tanla (Pick a Number): raqamlangan konvertlar, har birining ichida tasodifiy savol
 export default function Pick() {
+  const { pick: L } = useGameText()
   const [game, setGame] = useState(load)
   const [open, setOpen] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -31,6 +34,8 @@ export default function Pick() {
   const left = game.cards.filter((c) => !c.done).length
   const setCard = (i, patch) => setGame((g) => ({ ...g, cards: g.cards.map((c, k) => (k === i ? { ...c, ...patch } : c)) }))
   const pick = (i) => { setOpen(i); setCard(i, { done: true }) }
+  const nameOf = (t) => t.name.trim() || L.team(t.id)
+  const result = () => { const { top, teams } = leaders(game.cards, game.teams); return teams.length ? (teams.length > 1 ? L.tie : L.win)(teams.map(nameOf).join(', '), top) : '' }
   const set = (patch) => setGame((g) => ({ ...g, ...patch }))
 
   // Raqam tortish: nur ochilmagan konvertlar ustida yugurib, sekinlashib bittasida to'xtaydi
@@ -55,48 +60,48 @@ export default function Pick() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h1 className="text-4xl sm:text-5xl font-bold">Raqam tanla</h1>
-          <p className="mt-2 text-muted text-lg">{game.sample ? 'Bu namuna o‘yin: 20 ta raqam ortida 20 ta savol.' : 'Raqamni bosing — ortidagi savol ochiladi.'}</p>
+          <h1 className="text-4xl sm:text-5xl font-bold">{L.title}</h1>
+          <p className="mt-2 text-muted text-lg">{game.sample ? L.sample : L.intro}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost" onClick={() => setGame(newGame(game.list, game, game.sample))} disabled={spin != null}><Icon name="refresh" />Qayta aralashtirish</button>
-          <button className="btn-indigo" onClick={() => setEditing(true)} disabled={spin != null}><Icon name="pen" />Savollarni kiritish</button>
+          <button className="btn-ghost" onClick={() => setGame(newGame(game.list, game, game.sample))} disabled={spin != null}><Icon name="refresh" />{L.reshuffle}</button>
+          <button className="btn-indigo" onClick={() => setEditing(true)} disabled={spin != null}><Icon name="pen" />{L.write}</button>
         </div>
       </div>
 
-      <section aria-label="Raqamlar taxtasi" className="pick-board">
+      <section aria-label={L.board} className="pick-board">
         <ol className="pick-grid">
           {game.cards.map((c, i) => (
             <li key={i}>
-              <button className={`pick-env ${c.done ? 'is-open' : ''} ${spin === i ? 'is-spin' : ''}`} onClick={() => spin == null && pick(i)} aria-label={`${i + 1}-raqam${c.done ? ', ochilgan' : ''}`}>
+              <button className={`pick-env ${c.done ? 'is-open' : ''} ${spin === i ? 'is-spin' : ''}`} onClick={() => spin == null && pick(i)} aria-label={L.num(i + 1) + (c.done ? `, ${L.opened}` : '')}>
                 <span className="pick-body" /><span className="pick-flap" /><span className="pick-seal">{i + 1}</span>
               </button>
             </li>
           ))}
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-          {left > 0 && <button className="btn bg-lime text-ink h-11" onClick={draw} disabled={spin != null}><Icon name="target" />Raqam tortish</button>}
-          <p className={left ? 'text-white/75' : 'text-xl font-bold text-lime'} aria-live="polite">{left ? `${left} ta raqam qoldi` : `Barcha raqamlar ochildi. ${resultText(game.cards, game.teams)}`}</p>
+          {left > 0 && <button className="btn bg-lime text-ink h-11" onClick={draw} disabled={spin != null}><Icon name="target" />{L.draw}</button>}
+          <p className={left ? 'text-white/75' : 'text-xl font-bold text-lime'} aria-live="polite">{left ? L.left(left) : `${L.over} ${result()}`}</p>
           <div className="pick-set sm:ml-auto">
-            <label title="Ba’zi konvertlardagi savol 2 ball beradi. Qaysi birida ekani ochilganda bilinadi."><input type="checkbox" checked={game.bonus} onChange={(e) => set({ bonus: e.target.checked })} />Sirli konvertlar (2 ball)</label>
-            <label>Savol vaqti<select value={game.seconds} onChange={(e) => set({ seconds: Number(e.target.value) })}>{TIMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+            <label title={L.bonusTip}><input type="checkbox" checked={game.bonus} onChange={(e) => set({ bonus: e.target.checked })} />{L.bonus}</label>
+            <label>{L.time}<select value={game.seconds} onChange={(e) => set({ seconds: Number(e.target.value) })}>{TIMES.map((v) => <option key={v} value={v}>{v < 60 ? L.sec(v) : L.min(v / 60)}{v === 20 && ` (${L.blitz})`}</option>)}</select></label>
           </div>
         </div>
-        <ul aria-label="Jamoalar hisobi" className="mt-4 flex flex-wrap gap-3">
+        <ul aria-label={L.scores} className="mt-4 flex flex-wrap gap-3">
           {game.teams.map((t) => (
             <li key={t.id} className="pick-team">
-              <strong aria-label={`${scoreOf(game.cards, t.id)} ball`}>{scoreOf(game.cards, t.id)}</strong>
-              <input value={t.name} maxLength={24} aria-label="Jamoa nomi" onChange={(e) => setTeams((ts) => ts.map((x) => (x.id === t.id ? { ...x, name: e.target.value } : x)))} />
-              <button onClick={() => setTeams((ts) => ts.filter((x) => x.id !== t.id))} aria-label={`${t.name} jamoasini olib tashlash`}><Icon name="x" size={16} /></button>
+              <strong aria-label={L.points(scoreOf(game.cards, t.id))}>{scoreOf(game.cards, t.id)}</strong>
+              <input value={t.name} maxLength={24} placeholder={L.team(t.id)} aria-label={L.teamName} onChange={(e) => setTeams((ts) => ts.map((x) => (x.id === t.id ? { ...x, name: e.target.value } : x)))} />
+              <button onClick={() => setTeams((ts) => ts.filter((x) => x.id !== t.id))} aria-label={L.dropTeam(nameOf(t))}><Icon name="x" size={16} /></button>
             </li>
           ))}
           {game.teams.length < MAX_TEAMS && (
-            <li><button className="btn h-14 text-white border border-white/25 hover:bg-white/10" onClick={() => setTeams((ts) => { const id = Math.max(0, ...ts.map((x) => x.id), ...game.cards.map((c) => c.won || 0)) + 1; return [...ts, { id, name: `${id}-jamoa` }] })}><Icon name="plus" />Jamoa qo‘shish</button></li>
+            <li><button className="btn h-14 text-white border border-white/25 hover:bg-white/10" onClick={() => setTeams((ts) => { const id = Math.max(0, ...ts.map((x) => x.id), ...game.cards.map((c) => c.won || 0)) + 1; return [...ts, { id, name: '' }] })}><Icon name="plus" />{L.addTeam}</button></li>
           )}
         </ul>
       </section>
 
-      {open != null && <Question n={open + 1} card={game.cards[open]} pts={game.bonus && game.cards[open].x2 ? 2 : 1} seconds={game.seconds} teams={game.teams} onWin={(id, pts) => setCard(open, { won: id, pts })} onClose={() => setOpen(null)} />}
+      {open != null && <Question n={open + 1} card={game.cards[open]} pts={game.bonus && game.cards[open].x2 ? 2 : 1} seconds={game.seconds} teams={game.teams} nameOf={nameOf} onWin={(id, pts) => setCard(open, { won: id, pts })} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -135,7 +140,8 @@ function beep(ctx, hz, sec) {
   o.start(); o.stop(ctx.currentTime + sec)
 }
 
-function Question({ n, card, pts, seconds, teams, onWin, onClose }) {
+function Question({ n, card, pts, seconds, teams, nameOf, onWin, onClose }) {
+  const { pick: L } = useGameText()
   const clock = useCountdown(seconds)
   const ref = useRef(null)
   const [shown, setShown] = useState(false)
@@ -146,30 +152,30 @@ function Question({ n, card, pts, seconds, teams, onWin, onClose }) {
       <div className="flex flex-col gap-7 p-6 sm:p-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span className="pick-num" aria-label={`${n}-raqam`}>{n}</span>
-            {pts > 1 && <p className="pop text-xl sm:text-2xl font-bold text-indigo">Sirli konvert: {pts} ball!</p>}
+            <span className="pick-num" aria-label={L.num(n)}>{n}</span>
+            {pts > 1 && <p className="pop text-xl sm:text-2xl font-bold text-indigo">{L.mystery(pts)}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span role="timer" className={`font-display text-4xl sm:text-5xl font-bold tabular-nums ${clock.left <= 10 ? 'text-red-700' : ''}`}>{Math.floor(clock.left / 60)}:{String(clock.left % 60).padStart(2, '0')}</span>
-            <button className="btn-ghost" onClick={clock.running ? clock.stop : clock.start}>{clock.running ? 'To‘xtatish' : clock.fresh ? 'Vaqtni boshlash' : clock.left ? 'Davom etish' : 'Qayta boshlash'}</button>
-            <button className="btn-ghost px-4" onClick={() => clock.add(10)} aria-label="10 soniya qo‘shish">+10 s</button>
+            <button className="btn-ghost" onClick={clock.running ? clock.stop : clock.start}>{clock.running ? L.stop : clock.fresh ? L.start : clock.left ? L.resume : L.again}</button>
+            <button className="btn-ghost px-4" onClick={() => clock.add(10)} aria-label={L.add10}>{L.plus10}</button>
           </div>
         </div>
-        {clock.left === 0 && <p role="alert" className="rounded-2xl bg-red-100 text-red-800 px-5 py-3 text-xl font-bold">Vaqt tugadi!</p>}
+        {clock.left === 0 && <p role="alert" className="rounded-2xl bg-red-100 text-red-800 px-5 py-3 text-xl font-bold">{L.timeUp}</p>}
         <p id="pick-q" className={`font-display font-bold tracking-tight leading-[1.2] whitespace-pre-line break-words ${size}`}>{card.q}</p>
         {shown && <p role="status" className="rounded-2xl bg-green-100 text-green-800 px-5 py-4 text-xl sm:text-3xl font-bold break-words">{card.a}</p>}
         {teams.length > 0 && (
-          <div role="group" aria-label="Qaysi jamoa topdi?" className="flex flex-wrap items-center gap-2">
-            <span className="text-muted font-semibold mr-1">Kim topdi?</span>
+          <div role="group" aria-label={L.who} className="flex flex-wrap items-center gap-2">
+            <span className="text-muted font-semibold mr-1">{L.who}</span>
             {teams.map((t) => {
               const on = card.won === t.id
-              return <button key={t.id} aria-pressed={on} onClick={() => { clock.stop(); onWin(on ? null : t.id, pts) }} className={on ? 'btn bg-lime text-ink' : 'btn-ghost'}>{on && <Icon name="check" size={18} />}{t.name || 'Nomsiz jamoa'}{on && ` +${card.pts || 1}`}</button>
+              return <button key={t.id} aria-pressed={on} onClick={() => { clock.stop(); onWin(on ? null : t.id, pts) }} className={on ? 'btn bg-lime text-ink' : 'btn-ghost'}>{on && <Icon name="check" size={18} />}{nameOf(t)}{on && ` +${card.pts || 1}`}</button>
             })}
           </div>
         )}
         <div className="flex flex-wrap gap-3">
-          {card.a && !shown && <button className="btn-indigo" onClick={() => { clock.stop(); setShown(true) }}>Javobni ko‘rsatish</button>}
-          <button className="btn-ghost" onClick={() => ref.current.close()}>Raqamlarga qaytish</button>
+          {card.a && !shown && <button className="btn-indigo" onClick={() => { clock.stop(); setShown(true) }}>{L.show}</button>}
+          <button className="btn-ghost" onClick={() => ref.current.close()}>{L.back}</button>
         </div>
       </div>
     </dialog>
@@ -187,6 +193,7 @@ function loadDraft(game) {
 }
 
 function Editor({ game, onCancel, onStart }) {
+  const { pick: L, err: E } = useGameText()
   const [rows, setRows] = useState(() => loadDraft(game))
   const [msg, setMsg] = useState(null)
   const file = useRef(null); const box = useRef(null); const focusTo = useRef(null)
@@ -212,28 +219,28 @@ function Editor({ game, onCancel, onStart }) {
     if (!found.length || (found.length === 1 && rows[i].q.trim())) return
     e.preventDefault()
     setRows((rs) => [...rs.slice(0, i), ...(rs[i].q.trim() ? [rs[i]] : []), ...found, ...rs.slice(i + 1)])
-    setMsg({ ok: true, text: `${found.length} ta savol qo‘yildi.` })
+    setMsg({ ok: true, text: L.pasted(found.length) })
   }
   async function upload(e) {
     const f = e.target.files[0]; e.target.value = ''
     if (!f) return
     try {
       const found = parseQuestions(await readQuestionFile(f))
-      if (!found.length) throw new Error(`“${f.name}” ichida matn topilmadi. Savollar rasm bo‘lsa, ularni yozib kiriting.`)
+      if (!found.length) throw new Error('empty')
       setRows((rs) => [...rs.filter((r) => r.q.trim() || r.a.trim()), ...found])
-      setMsg({ ok: true, text: `“${f.name}” faylidan ${found.length} ta savol qo‘shildi.` })
-    } catch (err) { setMsg({ ok: false, text: err.message }) }
+      setMsg({ ok: true, text: L.added(f.name, found.length) })
+    } catch (err) { setMsg({ ok: false, text: err.message === 'empty' ? E.empty(f.name) : E[err.message] || E.broken }) }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-4xl font-bold">Savollarni kiritish</h1>
-          <p className="mt-2 text-muted text-lg">Savolni yozib Enter bosing, keyin javobni. Yana Enter bossangiz, keyingi savol ochiladi.</p>
+          <h1 className="text-4xl font-bold">{L.write}</h1>
+          <p className="mt-2 text-muted text-lg">{L.editIntro}</p>
         </div>
-        <button className="btn-ghost" onClick={() => file.current.click()}><Icon name="plus" />Fayldan qo‘shish</button>
-        <input ref={file} type="file" accept=".docx,.txt" onChange={upload} className="hidden" aria-label="Savollar fayli" />
+        <button className="btn-ghost" onClick={() => file.current.click()}><Icon name="plus" />{L.file}</button>
+        <input ref={file} type="file" accept=".docx,.txt" onChange={upload} className="hidden" aria-label={L.fileLabel} />
       </div>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`rounded-2xl px-4 py-3 font-semibold ${msg.ok ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{msg.text}</p>}
 
@@ -242,24 +249,24 @@ function Editor({ game, onCancel, onStart }) {
           {rows.map((r, i) => (
             <li key={i} className="pick-row">
               <span className="pick-row-n" aria-hidden="true">{i + 1}</span>
-              <textarea data-q={i} rows={1} value={r.q} aria-label={`${i + 1}-savol`} placeholder={`${i + 1}-savol`} enterKeyHint="next" className="pick-q border border-line bg-white focus:border-indigo"
+              <textarea data-q={i} rows={1} value={r.q} aria-label={L.q(i + 1)} placeholder={L.q(i + 1)} enterKeyHint="next" className="pick-q border border-line bg-white focus:border-indigo"
                 onChange={(e) => edit(i, { q: e.target.value })} onPaste={(e) => paste(e, i)} onKeyDown={(e) => enter(e, () => box.current.querySelector(`[data-a="${i}"]`).focus())} />
-              <input data-a={i} value={r.a} aria-label={`${i + 1}-savolning javobi`} placeholder="Javob (ixtiyoriy)" enterKeyHint="next" className="input pick-a"
+              <input data-a={i} value={r.a} aria-label={L.a(i + 1)} placeholder={L.aHint} enterKeyHint="next" className="input pick-a"
                 onChange={(e) => edit(i, { a: e.target.value })} onKeyDown={(e) => enter(e, () => next(i))} />
-              <button onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, k) => k !== i) : [BLANK]))} aria-label={`${i + 1}-savolni o‘chirish`} className="pick-row-x w-10 h-12 grid place-items-center rounded-xl text-muted hover:text-red-700 hover:bg-red-50"><Icon name="x" size={18} /></button>
+              <button onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, k) => k !== i) : [BLANK]))} aria-label={L.dropQ(i + 1)} className="pick-row-x w-10 h-12 grid place-items-center rounded-xl text-muted hover:text-red-700 hover:bg-red-50"><Icon name="x" size={18} /></button>
             </li>
           ))}
         </ol>
-        <button className="btn-ghost self-start sm:ml-14" disabled={rows.length >= MAX_QUESTIONS} onClick={() => next(rows.length - 1)}><Icon name="plus" />{rows.length + 1}-savolni qo‘shish</button>
+        <button className="btn-ghost self-start sm:ml-14" disabled={rows.length >= MAX_QUESTIONS} onClick={() => next(rows.length - 1)}><Icon name="plus" />{L.addQ(rows.length + 1)}</button>
       </div>
-      <p className="text-[15px] text-muted max-w-3xl">Tayyor ro‘yxat bo‘lsa, uni nusxalab bitta qatorga qo‘ying: har bir abzas alohida savol bo‘ladi. Variantlarni yangi qatordan yozish uchun Shift + Enter bosing. Fayl Word (.docx) yoki .txt bo‘lsin, u qurilmangizdan chiqmaydi.</p>
+      <p className="text-[15px] text-muted max-w-3xl">{L.help}</p>
 
-      {orphan >= 0 && <p role="alert" className="rounded-2xl px-4 py-3 font-semibold bg-red-100 text-red-800">{orphan + 1}-qatorda javob bor, savol yo‘q. Savolni yozing yoki qatorni o‘chiring.</p>}
-      {tooMany && <p role="alert" className="rounded-2xl px-4 py-3 font-semibold bg-red-100 text-red-800">Bir o‘yinda ko‘pi bilan {MAX_QUESTIONS} ta savol bo‘ladi, hozir {list.length} ta. Ortiqchasini o‘chiring.</p>}
+      {orphan >= 0 && <p role="alert" className="rounded-2xl px-4 py-3 font-semibold bg-red-100 text-red-800">{L.orphan(orphan + 1)}</p>}
+      {tooMany && <p role="alert" className="rounded-2xl px-4 py-3 font-semibold bg-red-100 text-red-800">{L.tooMany(MAX_QUESTIONS, list.length)}</p>}
       <div className="flex flex-wrap gap-3">
-        <button className="btn-indigo" disabled={!list.length || tooMany || orphan >= 0} onClick={() => onStart(list, false)}>{list.length ? `${list.length} ta savol bilan boshlash` : 'O‘yinni boshlash'}</button>
-        <button className="btn-ghost" onClick={onCancel}>Taxtaga qaytish</button>
-        {!game.sample && <button className="btn-ghost" onClick={() => onStart(parseQuestions(SAMPLE), true)}>Namuna o‘yinini ochish</button>}
+        <button className="btn-indigo" disabled={!list.length || tooMany || orphan >= 0} onClick={() => onStart(list, false)}>{list.length ? L.goN(list.length) : L.go}</button>
+        <button className="btn-ghost" onClick={onCancel}>{L.toBoard}</button>
+        {!game.sample && <button className="btn-ghost" onClick={() => onStart(parseQuestions(SAMPLE), true)}>{L.openSample}</button>}
       </div>
     </div>
   )

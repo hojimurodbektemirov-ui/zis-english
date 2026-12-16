@@ -1,0 +1,20 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { GAME_TEXT } from '../src/data/gameText.js'
+
+const shape = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'object' ? shape(v) : typeof v === 'function' ? v.length : 'matn']))
+
+test('uch tilda kalitlar va parametrlar bir xil', () => {
+  assert.deepEqual(Object.keys(GAME_TEXT), ['en', 'ru', 'uz'])
+  assert.deepEqual(shape(GAME_TEXT.ru), shape(GAME_TEXT.en))
+  assert.deepEqual(shape(GAME_TEXT.uz), shape(GAME_TEXT.en))
+})
+
+test('sahifalar ishlatgan har bir kalit lug‘atda bor', () => {
+  for (const [file, part] of [['pages/Pick.jsx', 'pick'], ['pages/Wheel.jsx', 'wheel'], ['components/WheelCanvas.jsx', 'wheel']]) {
+    const keys = [...readFileSync(new URL('../src/' + file, import.meta.url), 'utf8').matchAll(/\bL\.(\w+)/g)].map((m) => m[1])
+    assert.ok(keys.length > 0, file)
+    for (const k of keys) assert.ok(k in GAME_TEXT.en[part], `${file}: L.${k}`)
+  }
+})

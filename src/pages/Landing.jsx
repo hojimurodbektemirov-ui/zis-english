@@ -68,12 +68,12 @@ export default function Landing() {
             <span className="btn-dark self-start mt-auto">Mashq qilish <Icon name="arrow" size={18} /></span>
           </Link>
           <Link to="/pick" className="bg-ink text-white rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
-            <span className="font-display text-5xl font-bold tracking-[-0.03em] text-lime">Raqam tanla</span>
+            <span className="font-display text-5xl font-bold tracking-[-0.03em] text-lime">Pick a Number</span>
             <p className="text-white/80 leading-relaxed">Intellektual o‘yin: har raqam ortida bitta savol. O‘z savollaringizni yozing yoki Word fayl yuklang.</p>
             <span className="btn-lime self-start mt-auto">O‘ynash <Icon name="arrow" size={18} /></span>
           </Link>
           <Link to="/wheel" className="bg-indigo text-white rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
-            <span className="font-display text-5xl font-bold tracking-[-0.03em]">G‘ildirak</span>
+            <span className="font-display text-5xl font-bold tracking-[-0.03em]">Spin the Wheel</span>
             <p className="text-white/85 leading-relaxed">Doskaga kim chiqadi? Ismlarni yozing, g‘ildirakni aylantiring — u o‘zi tanlaydi.</p>
             <span className="btn bg-white text-[#0B1020] self-start mt-auto">Aylantirish <Icon name="arrow" size={18} /></span>
           </Link>

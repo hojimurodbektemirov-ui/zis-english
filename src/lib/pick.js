@@ -24,12 +24,9 @@ export function parseQuestions(text) {
 
 // Ball alohida saqlanmaydi: jamoa topgan savollar (card.won = team.id) sanaladi, shuning uchun hisob adashmaydi
 export const scoreOf = (cards, id) => cards.reduce((s, c) => s + (c.won === id ? c.pts || 1 : 0), 0)
-export function resultText(cards, teams) {
-  const s = teams.map((t) => ({ name: t.name.trim() || 'Nomsiz jamoa', n: scoreOf(cards, t.id) }))
-  const top = Math.max(0, ...s.map((x) => x.n))
-  if (!top) return ''
-  const win = s.filter((x) => x.n === top).map((x) => x.name)
-  return win.length > 1 ? `Durang: ${win.join(', ')} — ${top} balldan` : `G‘olib: ${win[0]} — ${top} ball`
+export function leaders(cards, teams) {
+  const top = Math.max(0, ...teams.map((t) => scoreOf(cards, t.id)))
+  return { top, teams: top ? teams.filter((t) => scoreOf(cards, t.id) === top) : [] }
 }
 
 // Savollarni raqamlarga tarqatadi; taxminan har yettinchisi — sirli konvert (2 ball)
@@ -38,12 +35,13 @@ export function deal(list, shuffle) {
   return shuffle(list).map(({ q, a }, i) => ({ q, a, done: false, x2: lucky.has(i) }))
 }
 
+// Xato — kod (big, type, broken); matni tanlangan tilda src/data/gameText.js dan olinadi
 export async function readQuestionFile(file) {
-  if (file.size > 10 * 1024 * 1024) throw new Error('Fayl 10 MB dan katta. Faqat savollar bor faylni yuklang.')
+  if (file.size > 10 * 1024 * 1024) throw new Error('big')
   const buf = await file.arrayBuffer()
   if (/\.docx$/i.test(file.name)) return docxText(buf)
   if (/\.txt$/i.test(file.name)) return plainText(buf)
-  throw new Error('Faqat .docx yoki .txt fayl o‘qiladi. Word’da “Saqlash turi: .docx” qilib saqlang yoki matnni nusxalab qo‘ying.')
+  throw new Error('type')
 }
 
 function plainText(buf) {
@@ -54,7 +52,7 @@ function plainText(buf) {
 
 // .docx — zip arxiv; undan faqat word/document.xml kerak, shuning uchun kutubxona qo'shilmagan
 export async function docxText(buf) {
-  const bad = () => new Error('Bu Word faylini o‘qib bo‘lmadi. Uni qayta .docx qilib saqlang yoki matnni nusxalab qo‘ying.')
+  const bad = () => new Error('broken')
   let xml
   try {
     const v = new DataView(buf)
