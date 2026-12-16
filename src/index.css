@@ -307,3 +307,27 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 @keyframes pick-out { from { opacity: 0; transform: translateY(60px) scale(.9) } to { opacity: 1; transform: none } }
 @keyframes pick-dim { from { opacity: 0 } to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .pick-card, .pick-card::backdrop { animation: none; } .pick-env, .pick-env * { transition: none; } }
+
+/* ───────── G'ildirak (Wheel.jsx, WheelCanvas.jsx) ───────── */
+.wheel-stage { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; border-radius: 32px; padding: clamp(14px, 2vw, 24px);
+  background: radial-gradient(circle at 50% 52%, #39337F 0, #1A1D42 42%, #0B1020 76%); }
+.wheel-stage:fullscreen { border-radius: 0; padding: 24px 32px; }
+.wheel-box { width: min(100%, calc(100dvh - 250px)); min-width: min(100%, 280px); aspect-ratio: 1; margin: auto; }
+.wheel-stage:fullscreen .wheel-box { width: min(94vw, calc(100dvh - 150px)); }
+.wheel-btn { display: block; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; }
+.wheel-btn:disabled { cursor: not-allowed; }
+.wheel-btn:focus-visible { outline: 3px solid #D4FF3A; outline-offset: 2px; }
+.wheel-btn canvas { display: block; width: 100%; height: 100%; }
+.wheel-title { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border-radius: 12px; background: transparent; color: #fff; font: 700 clamp(20px, 2.4vw, 28px)/1 "Space Grotesk", Inter, sans-serif; letter-spacing: -.02em; text-overflow: ellipsis; }
+.wheel-title:hover { background: rgba(255, 255, 255, .08); }
+.wheel-tool { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 14px; color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; background: rgba(255, 255, 255, .1); }
+.wheel-tool:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+.wheel-tool:disabled { opacity: .5; }
+.wheel-title:focus-visible, .wheel-tool:focus-visible { outline: 3px solid #D4FF3A; outline-offset: 1px; }
+.wheel-note { position: absolute; left: 50%; top: 76px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; }
+/* Oyna butun ekranni egallaydi: konfetti ham uning ichida, kartaning ustida uchadi */
+.wheel-win { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 20px; background: transparent; }
+.wheel-win[open] { display: grid; place-items: center; }
+.wheel-win::backdrop { background: rgba(5, 8, 20, .72); }
+.wheel-win-card { width: min(680px, 100%); max-height: 90dvh; overflow: auto; border-radius: 28px; animation: pick-out .4s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .wheel-win-card { animation: none; } }

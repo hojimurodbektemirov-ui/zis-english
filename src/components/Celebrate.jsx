@@ -7,7 +7,7 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 const PALETTE = ['#D4FF3A', '#4338CA', '#FFC93C', '#F25C54', '#2F7BF6', '#18794E', '#ffffff']
 
 // Konfetti: ekran ustida qisqa (≈2.4 s) portlash. `burst` o'zgarganda qayta otiladi.
-export function Confetti({ burst, origin = { x: 0.5, y: 0.35 }, count = 150 }) {
+export function Confetti({ burst, origin = { x: 0.5, y: 0.35 }, count = 150, root }) {
   const ref = useRef(null)
   useEffect(() => {
     if (!burst || reducedMotion()) return
@@ -41,7 +41,7 @@ export function Confetti({ burst, origin = { x: 0.5, y: 0.35 }, count = 150 }) {
   }, [burst])
   if (!burst || typeof document === 'undefined') return null
   // Portal: ota elementdagi transform/backdrop-filter `fixed` joylashuvni buzmasin
-  return createPortal(<canvas ref={ref} aria-hidden="true" className="fixed inset-0 w-screen h-screen pointer-events-none z-[60]" />, document.body)
+  return createPortal(<canvas ref={ref} aria-hidden="true" className="fixed inset-0 w-screen h-screen pointer-events-none z-[60]" />, root || document.body)
 }
 
 // Raqamni 0 dan qiymatgacha silliq sanab chiqadi

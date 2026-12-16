@@ -11,6 +11,7 @@ import Ielts from './pages/Ielts.jsx'
 import Cefr from './pages/Cefr.jsx'
 import Practice from './pages/Practice.jsx'
 import Pick from './pages/Pick.jsx'
+import Wheel from './pages/Wheel.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
 import VoiceSettings from './components/VoiceSettings.jsx'
 import { Login } from './pages/Auth.jsx'
@@ -92,6 +93,8 @@ export default function App() {
         <Route path="/practice/:section/:id" element={<PublicLayout wide><Practice /></PublicLayout>} />
         {/* Ochiq: Raqam tanla — o'qituvchi o'z savollarini raqamlar ortiga yashiradi */}
         <Route path="/pick" element={<PublicLayout wide><Pick /></PublicLayout>} />
+        {/* Ochiq: G'ildirak — ro'yxatdan tasodifiy ism tanlash */}
+        <Route path="/wheel" element={<PublicLayout wide><Wheel /></PublicLayout>} />
         <Route path="/login" element={user ? <AfterLogin /> : <Login />} />
         <Route path="/register" element={<Navigate to="/login" />} />
         <Route path="/app/*" element={user ? <Shell /> : <Navigate to="/login" />} />
@@ -136,8 +139,8 @@ function Shell() {
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
           <Link to="/app" aria-label="Bosh sahifa"><Logo kid={kid} compact={user.role === 'student'} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
-          <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1">
-            {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
+          <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto">
+            {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/wheel', 'G‘ildirak'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 shrink-0 whitespace-nowrap rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
           </nav>
           <div className="flex-1" />
           <ThemeToggle />

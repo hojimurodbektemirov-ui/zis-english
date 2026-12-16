@@ -58,7 +58,7 @@ export default function Landing() {
           </ul>
         </section>
 
-        <section className="grid gap-5 lg:grid-cols-2">
+        <section className="grid gap-5 lg:grid-cols-3">
           <Link to="/practice" className="bg-[#EEF0FF] rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
             <div className="flex-1 flex flex-col gap-2">
               <p className="eyebrow">Ochiq · login shart emas</p>
@@ -71,6 +71,11 @@ export default function Landing() {
             <span className="font-display text-5xl font-bold tracking-[-0.03em] text-lime">Raqam tanla</span>
             <p className="text-white/80 leading-relaxed">Intellektual o‘yin: har raqam ortida bitta savol. O‘z savollaringizni yozing yoki Word fayl yuklang.</p>
             <span className="btn-lime self-start mt-auto">O‘ynash <Icon name="arrow" size={18} /></span>
+          </Link>
+          <Link to="/wheel" className="bg-indigo text-white rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
+            <span className="font-display text-5xl font-bold tracking-[-0.03em]">G‘ildirak</span>
+            <p className="text-white/85 leading-relaxed">Doskaga kim chiqadi? Ismlarni yozing, g‘ildirakni aylantiring — u o‘zi tanlaydi.</p>
+            <span className="btn bg-white text-[#0B1020] self-start mt-auto">Aylantirish <Icon name="arrow" size={18} /></span>
           </Link>
         </section>
 

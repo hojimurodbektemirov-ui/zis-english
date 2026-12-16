@@ -8,7 +8,7 @@ import VoiceSettings from './VoiceSettings.jsx'
 export default function PublicLayout({ children, wide = false }) {
   const { user } = useApp()
   const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
-  const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
+  const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/wheel', 'G‘ildirak'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
     .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">
