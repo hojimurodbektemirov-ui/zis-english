@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { speak as voiceSpeak } from '../lib/voice.js'
 import { avatarOf } from '../lib/engine.js'
+import { Confetti, CountUp, LevelUpModal } from './Celebrate.jsx'
 
 const P = {
   flame: 'M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
@@ -92,24 +93,31 @@ export function Bar({ pct, color = '#4338CA', track = '#EEF0F7', h = 10 }) {
   )
 }
 
-// Mukofot oynasi: XP, tanga, daraja, streak xabarlari
+// Mukofot oynasi: XP sanab chiqadi, zanjir/kvest/daraja bo'lsa — konfetti, yangi darajada — markaziy oyna
 export function RewardToast({ result, onClose }) {
-  useEffect(() => { if (!result) return; const t = setTimeout(onClose, result.levelUp || result.questsDone ? 5200 : 3200); return () => clearTimeout(t) }, [result, onClose])
-  if (!result) return null
-  if (!result.ok) return (
-    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pop bg-ink text-white rounded-2xl px-5 py-4 shadow-2xl max-w-[92vw]">{result.reason}</div>
-  )
+  const [lvl, setLvl] = useState(null)
+  useEffect(() => { if (result?.ok && result.levelUp) setLvl(result.level) }, [result])
+  useEffect(() => { if (!result) return; const t = setTimeout(onClose, result.levelUp || result.questsDone ? 5200 : 3400); return () => clearTimeout(t) }, [result, onClose])
+  const big = result?.ok && (result.levelUp || result.questsDone || result.streakUp)
   return (
-    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pop bg-ink text-white rounded-3xl px-6 py-5 shadow-2xl w-[min(420px,92vw)]">
-      <div className="flex items-center gap-5">
-        <div className="font-display text-4xl font-bold text-lime">+{result.xp} XP</div>
-        <div className="flex items-center gap-1.5 text-sun font-bold text-lg"><Icon name="coin" />+{result.coins}</div>
-        {result.boosted && <span className="chip bg-lime text-ink">2x</span>}
-      </div>
-      <div className="text-[13px] text-white/60 mt-1">aniqlik ×{result.factors?.accuracy?.toFixed(2)} · streak ×{result.factors?.streak?.toFixed(2)} · takror ×{result.factors?.repeat}</div>
-      {result.streakUp && <div className="mt-2 flex items-center gap-2 text-[15px] font-semibold"><Icon name="flame" className="text-orange-400" />Zanjir: {result.streak} kun</div>}
-      {result.messages?.map((m) => <div key={m} className="mt-1.5 text-[15px] font-semibold text-lime">{m}</div>)}
-    </div>
+    <>
+      {big && <Confetti burst={result} origin={{ x: 0.5, y: result.levelUp ? 0.4 : 0.85 }} />}
+      {lvl != null && <LevelUpModal level={lvl} coins={10 * lvl} onClose={() => setLvl(null)} />}
+      {result && !result.ok && <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pop bg-ink text-white rounded-2xl px-5 py-4 shadow-2xl max-w-[92vw]">{result.reason}</div>}
+      {result?.ok && (
+        <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 toast-in bg-ink text-white rounded-3xl px-6 py-5 shadow-2xl w-[min(420px,92vw)] overflow-hidden">
+          <span className="toast-shine" aria-hidden="true" />
+          <div className="relative flex items-center gap-5">
+            <div className="font-display text-4xl font-bold text-lime tabular-nums">+<CountUp value={result.xp} /> XP</div>
+            <div className="flex items-center gap-1.5 text-sun font-bold text-lg coin-spin"><Icon name="coin" />+{result.coins}</div>
+            {result.boosted && <span className="chip bg-lime text-ink">2x</span>}
+          </div>
+          <div className="relative text-[13px] text-white/60 mt-1">aniqlik ×{result.factors?.accuracy?.toFixed(2)} · streak ×{result.factors?.streak?.toFixed(2)} · takror ×{result.factors?.repeat}</div>
+          {result.streakUp && <div className="relative mt-2 flex items-center gap-2 text-[15px] font-semibold"><Icon name="flame" className="text-orange-400 flicker" fill="#FDBA74" />Zanjir: {result.streak} kun</div>}
+          {result.messages?.map((m) => <div key={m} className="relative mt-1.5 text-[15px] font-semibold text-lime">{m}</div>)}
+        </div>
+      )}
+    </>
   )
 }
 
