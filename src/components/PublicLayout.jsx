@@ -3,20 +3,34 @@ import { useApp } from '../App.jsx'
 import { Icon, Logo, ThemeToggle, ZisMark, ItMark } from './ui.jsx'
 import zisLogo from '../assets/zis-school.webp'
 import VoiceSettings from './VoiceSettings.jsx'
+import { useGameLang, setGameLang } from '../lib/gameLang.js'
+
+// O'yin sahifalari (Pick a Number, Spin the Wheel) uch tilda; boshlang'ich til — inglizcha
+function LangSwitch({ lang }) {
+  return (
+    <div role="group" aria-label="Language" className="flex shrink-0 rounded-xl bg-paper p-1">
+      {[['en', 'English'], ['ru', 'Русский'], ['uz', 'O‘zbekcha']].map(([k, l]) => (
+        <button key={k} lang={k} aria-label={l} title={l} aria-pressed={lang === k} onClick={() => setGameLang(k)} className={`h-8 w-8 sm:w-9 rounded-lg text-[13px] font-bold ${lang === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{k.toUpperCase()}</button>
+      ))}
+    </div>
+  )
+}
 
 // Ochiq sahifalar (darslar, IELTS, CEFR) uchun umumiy sarlavha. Login shart emas.
-export default function PublicLayout({ children, wide = false }) {
+export default function PublicLayout({ children, wide = false, langs = false }) {
+  const lang = useGameLang()
   const { user } = useApp()
   const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
-  const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/wheel', 'G‘ildirak'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
+  const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
     .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <header className="bg-white border-b border-line sticky top-0 z-30">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
-          <Link to="/" aria-label="Bosh sahifa"><Logo compact /></Link>
-          <nav aria-label="Bo‘limlar" className="hidden lg:flex items-center gap-1 ml-4">{links}</nav>
+          <Link to="/" aria-label="Bosh sahifa" className="shrink-0"><Logo compact /></Link>
+          <nav aria-label="Bo‘limlar" className="hidden xl:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
+          {langs && <LangSwitch lang={lang} />}
           <ThemeToggle />
           <VoiceSettings />
           {user
@@ -24,9 +38,9 @@ export default function PublicLayout({ children, wide = false }) {
             : <Link to="/login" className="btn-dark h-10 px-3 sm:px-4">Kirish</Link>}
         </div>
       </header>
-      {/* Telefonda bo'limlar alohida qatorda: sarlavha balandligi o'zgarmaydi (imtihon taymeri unga tayanadi) */}
-      <nav aria-label="Bo‘limlar" className="lg:hidden bg-white border-b border-line px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto">{links}</nav>
-      <main className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'}`}>{children}</main>
+      {/* Tor ekranda bo'limlar alohida qatorda: sarlavha balandligi o'zgarmaydi (imtihon taymeri unga tayanadi) */}
+      <nav aria-label="Bo‘limlar" className="xl:hidden [scrollbar-width:none] bg-white border-b border-line px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto">{links}</nav>
+      <main lang={langs ? lang : undefined} className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'}`}>{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
           <div className="flex flex-wrap items-center gap-4">

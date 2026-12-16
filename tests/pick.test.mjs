@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { parseQuestions, docxText, readQuestionFile, deal, scoreOf, resultText, SAMPLE } from '../src/lib/pick.js'
+import { parseQuestions, docxText, readQuestionFile, deal, scoreOf, leaders, SAMPLE } from '../src/lib/pick.js'
 
 test('har abzas bitta savol; bo‘sh qatorlar va raqamlash hisobga olinmaydi', () => {
   const r = parseQuestions('1. Birinchi savol?\r\n\r\n2) Ikkinchi savol?\n   \n3-savol: Uchinchi?\nTo‘rtinchi?\n3.5 km necha metr?')
@@ -20,10 +20,11 @@ test('namuna — 20 ta savol, hammasining javobi bor', () => {
 
 test('g‘olib va durang topilgan savollardan hisoblanadi', () => {
   const teams = [{ id: 1, name: 'Burgut' }, { id: 2, name: 'Lochin' }]
-  assert.equal(resultText([{ won: 1 }, { won: 1 }, { won: 2 }, {}], teams), 'G‘olib: Burgut — 2 ball')
-  assert.equal(resultText([{ won: 1 }, { won: 2 }, { won: null }], teams), 'Durang: Burgut, Lochin — 1 balldan')
-  assert.equal(resultText([{ won: 9 }, {}], teams), '')
-  assert.equal(resultText([{}], []), '')
+  const top = (cards, ts = teams) => { const r = leaders(cards, ts); return [r.top, ...r.teams.map((x) => x.name)] }
+  assert.deepEqual(top([{ won: 1 }, { won: 1 }, { won: 2 }, {}]), [2, 'Burgut'])
+  assert.deepEqual(top([{ won: 1 }, { won: 2 }, { won: null }]), [1, 'Burgut', 'Lochin'])
+  assert.deepEqual(top([{ won: 9 }, {}]), [0])
+  assert.deepEqual(top([{}], []), [0])
 })
 
 test('tarqatish: hech bir savol yo‘qolmaydi, 20 tadan 3 tasi sirli', () => {
@@ -53,7 +54,7 @@ test('Word fayl: 5 abzas — 5 savol', async () => {
   assert.deepEqual(parseQuestions(text).map((x) => x.q), ['One & two?', 'Second?', 'Third?', 'Fourth?', 'Fifth?'])
 })
 test('buzilgan yoki mos kelmagan fayl tushunarli xato beradi', async () => {
-  await assert.rejects(docxText(new Uint8Array(50).buffer), /Word faylini/)
-  await assert.rejects(docxText(new ArrayBuffer(0)), /Word faylini/)
-  await assert.rejects(readQuestionFile(new File(['x'], 'a.pdf')), /\.docx/)
+  await assert.rejects(docxText(new Uint8Array(50).buffer), /broken/)
+  await assert.rejects(docxText(new ArrayBuffer(0)), /broken/)
+  await assert.rejects(readQuestionFile(new File(['x'], 'a.pdf')), /type/)
 })
