@@ -5,7 +5,7 @@ import { GAME_TEXT } from '../data/gameText.js'
 const KEY = 'zis-game-lang'
 const subs = new Set()
 let lang = 'en'
-try { const s = localStorage.getItem(KEY); if (Object.hasOwn(GAME_TEXT, s)) lang = s } catch (e) {}
+try { const s = localStorage.getItem(KEY); if (['ru', 'uz'].includes(s)) lang = s } catch (e) {}
 
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f) }
 export function setGameLang(l) { lang = l; try { localStorage.setItem(KEY, l) } catch (e) {} subs.forEach((f) => f()) }

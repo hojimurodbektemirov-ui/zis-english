@@ -95,7 +95,7 @@ export default function Wheel() {
 
   const TABS = [['names', L.names, entries.length], ['results', L.results, wheel.results.length], ['settings', L.settings]]
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] items-stretch">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] min-[1800px]:grid-cols-[minmax(0,1fr)_460px] items-stretch">
       <section ref={stage} aria-label={L.title} className="wheel-stage">
         <div className="relative flex items-center gap-2">
           <h1 className="sr-only">{L.title}</h1>
@@ -107,7 +107,7 @@ export default function Wheel() {
           <WheelCanvas L={L} entries={entries} colors={colors} seconds={opts.seconds} sound={opts.sound} control={control} onStart={() => { setSpinning(true); setWinner(null) }} onDone={done} />
         </div>
         <p className="relative text-center text-white/70 text-[15px]" aria-live="polite">
-          {!entries.length ? L.empty : spinning ? L.spinning : wheel.results[0] ? <>{L.last} <b className="text-white">{wheel.results[0]}</b></> : <>{L.hint}<span className="hidden lg:inline"> {L.or} <kbd className="font-sans font-semibold text-white">Ctrl + Enter</kbd></span></>}
+          {!entries.length ? L.empty : spinning ? L.spinning : wheel.results[0] ? <>{L.last} <b className="text-white">{wheel.results[0]}</b></> : <>{L.hint}<span className="hidden [@media(hover:hover)]:inline"> {L.or} <kbd className="font-sans font-semibold text-white">Ctrl + Enter</kbd></span></>}
         </p>
         {note && <p role={note.ok ? 'status' : 'alert'} className={`wheel-note pop ${note.ok ? 'bg-lime text-ink' : 'bg-red-100 text-red-800'}`}>{note.text}</p>}
         {winner && <Winner win={winner} opts={opts} onClose={() => close(opts.autoRemove)} onRemove={() => close(true)} />}

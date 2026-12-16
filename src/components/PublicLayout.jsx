@@ -6,11 +6,12 @@ import VoiceSettings from './VoiceSettings.jsx'
 import { useGameLang, setGameLang } from '../lib/gameLang.js'
 
 // O'yin sahifalari (Pick a Number, Spin the Wheel) uch tilda; boshlang'ich til — inglizcha
-function LangSwitch({ lang }) {
+// `full` — telefonda sarlavhaga sig'magani uchun sahifa tepasidagi keng qator
+function LangSwitch({ lang, full }) {
   return (
-    <div role="group" aria-label="Language" className="flex shrink-0 rounded-xl bg-paper p-1">
+    <div role="group" aria-label="Language" className={full ? 'sm:hidden flex rounded-2xl bg-white border border-line p-1 mb-4 -mt-3' : 'hidden sm:flex shrink-0 rounded-xl bg-paper p-1'}>
       {[['en', 'English'], ['ru', 'Русский'], ['uz', 'O‘zbekcha']].map(([k, l]) => (
-        <button key={k} lang={k} aria-label={l} title={l} aria-pressed={lang === k} onClick={() => setGameLang(k)} className={`h-8 w-8 sm:w-9 rounded-lg text-[13px] font-bold ${lang === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{k.toUpperCase()}</button>
+        <button key={k} lang={k} aria-label={l} title={l} aria-pressed={lang === k} onClick={() => setGameLang(k)} className={`${full ? 'h-10 flex-1 rounded-xl text-[15px]' : 'h-9 w-10 rounded-lg text-[13px]'} font-bold ${lang === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{full ? l : k.toUpperCase()}</button>
       ))}
     </div>
   )
@@ -26,7 +27,7 @@ export default function PublicLayout({ children, wide = false, langs = false }) 
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <header className="bg-white border-b border-line sticky top-0 z-30">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
+        <div className={`max-w-[1240px] ${langs ? 'min-[1800px]:max-w-[1720px]' : ''} mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4`}>
           <Link to="/" aria-label="Bosh sahifa" className="shrink-0"><Logo compact /></Link>
           <nav aria-label="Bo‘limlar" className="hidden xl:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
@@ -40,7 +41,7 @@ export default function PublicLayout({ children, wide = false, langs = false }) 
       </header>
       {/* Tor ekranda bo'limlar alohida qatorda: sarlavha balandligi o'zgarmaydi (imtihon taymeri unga tayanadi) */}
       <nav aria-label="Bo‘limlar" className="xl:hidden [scrollbar-width:none] bg-white border-b border-line px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto">{links}</nav>
-      <main lang={langs ? lang : undefined} className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'}`}>{children}</main>
+      <main lang={langs ? lang : undefined} className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} ${langs ? 'min-[1800px]:max-w-[1720px]' : ''}`}>{langs && <LangSwitch lang={lang} full />}{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
           <div className="flex flex-wrap items-center gap-4">

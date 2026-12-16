@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/zis-english/' : '/',
   plugins: [react()],
-  build: { sourcemap: false },
+  // Eski Android doskalar va iPhone'lar: sintaksis Chrome 70 / Safari 13 gacha tushiriladi
+  build: { sourcemap: false, target: ['chrome70', 'safari13', 'firefox78'] },
   esbuild: command === 'build' ? { legalComments: 'none' } : {},
 }))
