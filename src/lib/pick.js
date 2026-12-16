@@ -22,6 +22,16 @@ export function parseQuestions(text) {
   return out
 }
 
+// Ball alohida saqlanmaydi: jamoa topgan savollar (card.won = team.id) sanaladi, shuning uchun hisob adashmaydi
+export const scoreOf = (cards, id) => cards.filter((c) => c.won === id).length
+export function resultText(cards, teams) {
+  const s = teams.map((t) => ({ name: t.name.trim() || 'Nomsiz jamoa', n: scoreOf(cards, t.id) }))
+  const top = Math.max(0, ...s.map((x) => x.n))
+  if (!top) return ''
+  const win = s.filter((x) => x.n === top).map((x) => x.name)
+  return win.length > 1 ? `Durang: ${win.join(', ')} — ${top} balldan` : `G‘olib: ${win[0]} — ${top} ball`
+}
+
 export async function readQuestionFile(file) {
   if (file.size > 10 * 1024 * 1024) throw new Error('Fayl 10 MB dan katta. Faqat savollar bor faylni yuklang.')
   const buf = await file.arrayBuffer()

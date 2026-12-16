@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { parseQuestions, docxText, readQuestionFile, SAMPLE } from '../src/lib/pick.js'
+import { parseQuestions, docxText, readQuestionFile, resultText, SAMPLE } from '../src/lib/pick.js'
 
 test('har abzas bitta savol; bo‘sh qatorlar va raqamlash hisobga olinmaydi', () => {
   const r = parseQuestions('1. Birinchi savol?\r\n\r\n2) Ikkinchi savol?\n   \n3-savol: Uchinchi?\nTo‘rtinchi?\n3.5 km necha metr?')
@@ -16,6 +16,14 @@ test('namuna — 20 ta savol, hammasining javobi bor', () => {
   const s = parseQuestions(SAMPLE)
   assert.equal(s.length, 20)
   assert.ok(s.every((x) => x.q && x.a))
+})
+
+test('g‘olib va durang topilgan savollardan hisoblanadi', () => {
+  const teams = [{ id: 1, name: 'Burgut' }, { id: 2, name: 'Lochin' }]
+  assert.equal(resultText([{ won: 1 }, { won: 1 }, { won: 2 }, {}], teams), 'G‘olib: Burgut — 2 ball')
+  assert.equal(resultText([{ won: 1 }, { won: 2 }, { won: null }], teams), 'Durang: Burgut, Lochin — 1 balldan')
+  assert.equal(resultText([{ won: 9 }, {}], teams), '')
+  assert.equal(resultText([{}], []), '')
 })
 
 function zip(files) {
