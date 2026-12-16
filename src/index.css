@@ -255,3 +255,25 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
   .goal-arc, .medal-hover { transition: none; }
   .toast-in { transform: translateX(-50%); }
 }
+
+/* ───────── Raqam tanla: muhrlangan konvertlar taxtasi (Pick.jsx) ───────── */
+.pick-board { background: #0B1020; border-radius: 32px; padding: clamp(18px, 4vw, 44px); }
+[data-theme='dark'] .pick-board { background: #161c30; }
+.pick-grid { display: grid; gap: clamp(8px, 1.6vw, 20px); grid-template-columns: repeat(auto-fit, minmax(max(84px, 12.5%), 1fr)); }
+.pick-env { position: relative; display: block; width: 100%; max-width: 220px; aspect-ratio: 5 / 4; container-type: inline-size; transition: transform .15s; }
+.pick-env:hover { transform: translateY(-4px); }
+.pick-env:focus-visible { outline: 3px solid #D4FF3A; outline-offset: 4px; border-radius: 10px; }
+/* Yopiq qopqoq tanani yopadi, ochilganda shu balandlikda tepaga qayriladi */
+.pick-body { position: absolute; inset: 28% 0 0; border-radius: 0 0 8% 8% / 0 0 11% 11%; background: #5B55E0; transition: background .4s; }
+.pick-flap { position: absolute; inset: 28% 0 auto; height: 28%; background: #8F8BF2; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .35s cubic-bezier(.3,.7,.3,1), background .4s; }
+.pick-seal { position: absolute; left: 50%; top: 64%; width: 44cqw; height: 44cqw; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%;
+  background: #D4FF3A; color: #0B1020; font: 700 22cqw/1 "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; transition: background .4s, color .4s; }
+.pick-env.is-open .pick-body { background: #232A45; }
+.pick-env.is-open .pick-flap { transform: scaleY(-1); background: #1A2038; }
+.pick-env.is-open .pick-seal { background: transparent; color: #98A1BD; }
+.pick-card { width: min(980px, 94vw); max-height: 90vh; border-radius: 28px; animation: pick-out .4s cubic-bezier(.2,.8,.2,1) .22s both; }
+.pick-card::backdrop { background: rgba(5, 8, 20, .78); animation: pick-dim .3s ease-out .15s both; }
+.pick-num { display: grid; place-items: center; min-width: 72px; height: 72px; align-self: flex-start; border-radius: 50%; background: #D4FF3A; color: #0B1020; font: 700 34px/1 "Space Grotesk", Inter, sans-serif; }
+@keyframes pick-out { from { opacity: 0; transform: translateY(60px) scale(.9) } to { opacity: 1; transform: none } }
+@keyframes pick-dim { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .pick-card, .pick-card::backdrop { animation: none; } .pick-env, .pick-env * { transition: none; } }

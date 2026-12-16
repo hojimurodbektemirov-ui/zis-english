@@ -58,14 +58,19 @@ export default function Landing() {
           </ul>
         </section>
 
-        <section>
-          <Link to="/practice" className="bg-[#EEF0FF] rounded-[28px] p-8 flex flex-col sm:flex-row sm:items-center gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
+        <section className="grid gap-5 lg:grid-cols-2">
+          <Link to="/practice" className="bg-[#EEF0FF] rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
             <div className="flex-1 flex flex-col gap-2">
               <p className="eyebrow">Ochiq · login shart emas</p>
               <span className="font-display text-5xl font-bold tracking-[-0.03em] text-indigo">English Practice</span>
               <p className="text-ink/80 leading-relaxed max-w-2xl">Listening, Reading, Grammar, Vocabulary, Word Skills, Speaking, Writing, diktant, tinglab-takrorlash va Business English — Beginner’dan B2 gacha, javoblari bilan.</p>
             </div>
-            <span className="btn-dark self-start sm:self-center">Mashq qilish <Icon name="arrow" size={18} /></span>
+            <span className="btn-dark self-start mt-auto">Mashq qilish <Icon name="arrow" size={18} /></span>
+          </Link>
+          <Link to="/pick" className="bg-ink text-white rounded-[28px] p-8 flex flex-col gap-5 transition hover:-translate-y-1 hover:shadow-chunk">
+            <span className="font-display text-5xl font-bold tracking-[-0.03em] text-lime">Raqam tanla</span>
+            <p className="text-white/80 leading-relaxed">Intellektual o‘yin: har raqam ortida bitta savol. O‘z savollaringizni yozing yoki Word fayl yuklang.</p>
+            <span className="btn-lime self-start mt-auto">O‘ynash <Icon name="arrow" size={18} /></span>
           </Link>
         </section>
 

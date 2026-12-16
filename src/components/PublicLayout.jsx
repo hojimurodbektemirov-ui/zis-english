@@ -7,18 +7,15 @@ import VoiceSettings from './VoiceSettings.jsx'
 // Ochiq sahifalar (darslar, IELTS, CEFR) uchun umumiy sarlavha. Login shart emas.
 export default function PublicLayout({ children, wide = false }) {
   const { user } = useApp()
-  const link = ({ isActive }) => `h-10 px-3 rounded-xl grid place-items-center font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
+  const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
+  const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Raqam tanla'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
+    .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <header className="bg-white border-b border-line sticky top-0 z-30">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
           <Link to="/" aria-label="Bosh sahifa"><Logo compact /></Link>
-          <nav aria-label="Bo‘limlar" className="flex items-center gap-1 ml-1 sm:ml-4">
-            <NavLink end to="/" className={(a) => `${link(a)} hidden sm:grid`}>Darslar</NavLink>
-            <NavLink to="/practice" className={link}>Practice</NavLink>
-            <NavLink to="/ielts" className={link}>IELTS</NavLink>
-            <NavLink to="/cefr" className={link}>CEFR</NavLink>
-          </nav>
+          <nav aria-label="Bo‘limlar" className="hidden lg:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
           <ThemeToggle />
           <VoiceSettings />
@@ -27,6 +24,8 @@ export default function PublicLayout({ children, wide = false }) {
             : <Link to="/login" className="btn-dark h-10 px-3 sm:px-4">Kirish</Link>}
         </div>
       </header>
+      {/* Telefonda bo'limlar alohida qatorda: sarlavha balandligi o'zgarmaydi (imtihon taymeri unga tayanadi) */}
+      <nav aria-label="Bo‘limlar" className="lg:hidden bg-white border-b border-line px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto">{links}</nav>
       <main className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'}`}>{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
