@@ -1,5 +1,5 @@
 # main ga har push qilinganda saytni yig'ib, GitHub Pages'ga joylaydi:
-# https://xojimurodbektemirov.uz/zis-english/
+# Settings > Pages dagi domen o'zgarsa, qayta ishga tushirish kerak (Actions > Run workflow).
 name: Deploy to GitHub Pages
 
 on:
@@ -27,7 +27,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
