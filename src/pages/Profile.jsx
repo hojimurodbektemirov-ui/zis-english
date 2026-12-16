@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Link } from 'react-router-dom'
 import { api, MODE } from '../lib/api.js'
@@ -6,6 +6,7 @@ import * as E from '../lib/engine.js'
 import { Stat, UserAvatar } from '../components/ui.jsx'
 import AvatarPicker from '../components/AvatarPicker.jsx'
 import Roadmap from '../components/Roadmap.jsx'
+import { ActivityCard, AchievementsCard, IeltsGoalCard, useProgressData } from '../components/Progress.jsx'
 
 const BADGES = { streak30: '30 kunlik zanjir', streak100: '100 kunlik zanjir', diamond_top3: 'Olmos ligasi Top-3' }
 
@@ -13,6 +14,8 @@ export default function Profile() {
   const { user, setUser, toast } = useApp()
   const [name, setName] = useState(user.fullName)
   const lp = E.levelProgress(user.xp || 0)
+  const progress = useProgressData(E.EARNS_XP(user.role) ? user : null)
+  useEffect(() => { if (progress && location.hash === '#yutuqlar') document.getElementById('yutuqlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [progress])
   async function save(e) { e.preventDefault(); const u = await api.updateProfile({ fullName: name }); setUser(u); toast({ ok: false, reason: 'Saqlandi' }) }
   async function reset() { if (!confirm('Demo ma’lumotlari boshlang‘ich holatga qaytariladi. Davom etasizmi?')) return; await api.resetDemo(); location.href = import.meta.env.BASE_URL }
   return (
@@ -29,6 +32,9 @@ export default function Profile() {
             <Stat label="Tangalar" value={user.coins} />
             <Stat label="Liga" value={E.TIERS[user.leagueTier - 1].name} />
           </div>
+          <div id="yutuqlar" className="scroll-mt-24"><AchievementsCard data={progress} user={user} /></div>
+          <ActivityCard data={progress} user={user} />
+          {E.bandOf(user.grade) === 'exam' && <IeltsGoalCard data={progress} user={user} />}
           <Roadmap user={user} />
           <section className="card p-6 flex flex-col gap-3">
             <h2 className="text-xl font-bold">Ota-ona uchun kod</h2>
@@ -46,6 +52,8 @@ export default function Profile() {
             <Stat label="Tangalar" value={user.coins || 0} />
             <Stat label="Liga" value={E.TIERS[(user.leagueTier || 1) - 1].name} sub="Ustozlar va adminlar ligasi" />
           </div>
+          <AchievementsCard data={progress} user={user} />
+          <ActivityCard data={progress} user={user} />
           <p className="text-sm text-muted">XP darslar, IELTS/CEFR darslari, o‘yinlar, duel, uy vazifasi berish va kupon so‘rovlarini ko‘rib chiqish uchun yoziladi. <Link to="/app/rating" className="text-indigo font-semibold">Umumiy reyting</Link></p>
           {(user.badges || []).length > 0 && <section className="card p-6"><h2 className="text-xl font-bold mb-3">Nishonlar</h2><div className="flex flex-wrap gap-2">{user.badges.map((b, i) => <span key={i} className="chip bg-lime">{BADGES[b] || b}</span>)}</div></section>}
         </>

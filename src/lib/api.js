@@ -103,6 +103,8 @@ const demo = {
     u.avatar = id; save(db); return pub(u)
   },
   async updateProfile(patch) { const db = load(); const id = localStorage.getItem(SESSION); const u = db.users.find((x) => x.id === id); Object.assign(u, { fullName: patch.fullName ?? u.fullName }); save(db); return pub(u) },
+  // O'z faolligim (faollik xaritasi va yutuqlar uchun): oxirgi `days` kun
+  async myActivity(days = 365) { const db = load(); const id = localStorage.getItem(SESSION); const from = Date.now() - days * 864e5; return db.logs.filter((l) => l.userId === id && Date.parse(l.at) >= from).map(({ activity, accuracy, xp, at }) => ({ activity, accuracy, xp, at })) },
   async daily() { const db = load(); const id = localStorage.getItem(SESSION); const d = db.daily[id]; return d && d.day === E.dayOf() ? d : E.newDaily(E.dayOf()) },
   async award(input) {
     if (E.ACTIVITIES[input.activity]?.staff) return { ok: false, reason: 'Bu faoliyat avtomatik yoziladi' }
@@ -248,6 +250,12 @@ const live = {
   },
   async updateProfile(patch) { must(await sb.from('profiles').update({ full_name: patch.fullName }).eq('id', await uid())); return me() },
   async daily() { const d = (await sb.from('daily_stats').select('*').eq('user_id', await uid()).eq('day', E.dayOf()).maybeSingle()).data; return d ? { day: d.day, xp: d.xp, coins: d.coins, counts: d.counts, refRuns: d.ref_runs, questsClaimed: d.quests_claimed } : E.newDaily(E.dayOf()) },
+  // RLS: o'quvchi faqat o'z yozuvlarini o'qiydi (log_read)
+  async myActivity(days = 365) {
+    const id = await uid(); if (!id) return []
+    const rows = must(await sb.from('activity_log').select('activity, accuracy, xp, created_at').eq('user_id', id).gte('created_at', new Date(Date.now() - days * 864e5).toISOString()).order('created_at', { ascending: false }).limit(5000))
+    return rows.map((r) => ({ activity: r.activity, accuracy: r.accuracy, xp: r.xp, at: r.created_at }))
+  },
   async award({ activity, accuracy = 1, ref, topic }) { const r = must(await sb.rpc('award_activity', { p_activity: activity, p_accuracy: accuracy, p_ref: ref, p_topic: topic })); return { ...r, profile: await me() } },
   async reviewWord(key, correct) { must(await sb.rpc('review_word', { p_key: key, p_correct: correct })) },
   async reviews() { const rows = must(await sb.from('word_reviews').select('*').eq('user_id', await uid())); return Object.fromEntries(rows.map((r) => [r.word_key, { box: r.box, due: r.due, wrong: r.wrong_count }])) },
