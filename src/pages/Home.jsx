@@ -7,6 +7,7 @@ import { kidsLessons, middleUnits, examTopics } from '../lib/quiz.js'
 import { Icon, Bar } from '../components/ui.jsx'
 import Koko from '../components/Koko.jsx'
 import Roadmap from '../components/Roadmap.jsx'
+import { DailyGoalCard, ActivityCard, AchievementsCard, IeltsGoalCard, useProgressData } from '../components/Progress.jsx'
 
 export default function Home() {
   const { user, setUser, daily, toast } = useApp()
@@ -24,9 +25,9 @@ export default function Home() {
   const next = band === 'kids' ? kidsLessons(user.grade)[0] : band === 'middle' ? middleUnits(user.grade)[0] : examTopics()[0]
   const nextHref = band === 'kids' ? `/app/lesson/kids/${next.id}` : band === 'middle' ? `/app/lesson/unit/${next.id}` : `/app/lesson/grammar/${next.id}`
   const todayXp = daily?.xp || 0
-  const streakSafe = user.streakLastDay === E.dayOf()
   const canRepair = user.streakBrokenOn && E.dayDiff(E.dayOf(), user.streakBrokenOn) <= 1 && user.streakRepairMonth !== E.dayOf().slice(0, 7)
   const predicted = E.predictScore(mocks, 'ielts')
+  const progress = useProgressData(user)
 
   async function repair() { const r = await api.repairStreak(); if (r.profile) setUser(r.profile); toast(r.ok ? { ok: false, reason: 'Zanjir tiklandi!' } : r) }
   async function join(e) { e.preventDefault(); const r = await api.joinClass(code); if (r.profile) setUser(r.profile); if (r.ok) setCls(await api.myClass()); toast(r.ok ? { ok: false, reason: `${r.class} sinfiga qo‘shildingiz` } : r) }
@@ -41,9 +42,10 @@ export default function Home() {
         </div>
       )}
 
-      <section className={`rounded-[28px] p-7 sm:p-9 flex flex-wrap gap-6 items-center relative overflow-hidden ${kid ? 'bg-sky text-white' : band === 'exam' ? 'bg-ink text-white' : 'bg-indigo text-white'}`}>
+      <section className={`hero rounded-[28px] p-7 sm:p-9 flex flex-wrap gap-6 items-center relative overflow-hidden ${kid ? 'bg-sky text-white' : band === 'exam' ? 'bg-ink text-white' : 'bg-indigo text-white'}`}>
+        <span className="hero-glow" aria-hidden="true"><i /><i /><i /></span>
         {kid && <Koko size={150} className="bob shrink-0" mood="happy" />}
-        <div className="flex-[999_1_380px] min-w-0 flex flex-col gap-3">
+        <div className="relative flex-[999_1_380px] min-w-0 flex flex-col gap-3">
           {kid && <div className="self-start bg-white text-ink rounded-[22px_22px_22px_6px] px-5 py-3 font-kid font-semibold text-lg">Hello, {user.fullName.split(' ')[0]}! Bugun o‘ynaymizmi?</div>}
           <p className="text-sm font-bold uppercase tracking-[.08em] opacity-80">{E.BAND_LABEL[band]} · {user.grade}-sinf{cls ? ` · ${cls.name}` : ''}</p>
           <h1 className={`text-4xl sm:text-5xl font-bold leading-[1.05] ${kid ? 'font-kid' : ''}`}>{kid ? 'O‘ynab o‘rganamiz!' : band === 'exam' ? 'Bugun maqsad sari bir qadam.' : `Salom, ${user.fullName.split(' ')[0]}!`}</h1>
@@ -52,12 +54,12 @@ export default function Home() {
             {due > 0 && <Link to="/app/words" className="btn h-12 px-5 bg-white/15 text-white hover:bg-white/25">Takrorlash: {due} ta so‘z</Link>}
           </div>
         </div>
-        <div className="flex-[1_1_260px] min-w-0 bg-white/10 border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
-          <div className="flex justify-between text-sm"><span className="font-semibold">Bugun</span><span className="opacity-80">{todayXp} XP</span></div>
-          <Bar pct={(todayXp / E.STREAK_MIN_XP) * 100} color="#D4FF3A" track="rgba(255,255,255,.15)" />
-          <p className="text-sm opacity-85">{streakSafe ? 'Zanjir bugun saqlandi!' : `Zanjirni saqlash uchun yana ${Math.max(0, E.STREAK_MIN_XP - todayXp)} XP`}</p>
-        </div>
+        <DailyGoalCard user={user} todayXp={todayXp} />
       </section>
+
+      <ActivityCard data={progress} user={user} />
+
+      {band === 'exam' && <IeltsGoalCard data={progress} user={user} />}
 
       {!kid && <Roadmap user={user} />}
 
@@ -96,6 +98,8 @@ export default function Home() {
           )}
         </section>
       </div>
+
+      <AchievementsCard data={progress} user={user} compact />
 
       <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))]">
         <section className="card p-6 flex flex-col gap-3">
