@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { parseQuestions, docxText, readQuestionFile, resultText, SAMPLE } from '../src/lib/pick.js'
+import { parseQuestions, docxText, readQuestionFile, deal, scoreOf, resultText, SAMPLE } from '../src/lib/pick.js'
 
 test('har abzas bitta savol; bo‘sh qatorlar va raqamlash hisobga olinmaydi', () => {
   const r = parseQuestions('1. Birinchi savol?\r\n\r\n2) Ikkinchi savol?\n   \n3-savol: Uchinchi?\nTo‘rtinchi?\n3.5 km necha metr?')
@@ -24,6 +24,15 @@ test('g‘olib va durang topilgan savollardan hisoblanadi', () => {
   assert.equal(resultText([{ won: 1 }, { won: 2 }, { won: null }], teams), 'Durang: Burgut, Lochin — 1 balldan')
   assert.equal(resultText([{ won: 9 }, {}], teams), '')
   assert.equal(resultText([{}], []), '')
+})
+
+test('tarqatish: hech bir savol yo‘qolmaydi, 20 tadan 3 tasi sirli', () => {
+  const list = parseQuestions(SAMPLE)
+  const cards = deal(list, (a) => [...a].reverse())
+  assert.deepEqual(cards.map((c) => c.q).sort(), list.map((c) => c.q).sort())
+  assert.equal(cards.filter((c) => c.x2).length, 3)
+  assert.equal(deal(list.slice(0, 2), (a) => a).filter((c) => c.x2).length, 0)
+  assert.equal(scoreOf([{ won: 1, pts: 2 }, { won: 1 }, { won: 2, pts: 2 }, { won: null, pts: 2 }], 1), 3)
 })
 
 function zip(files) {
