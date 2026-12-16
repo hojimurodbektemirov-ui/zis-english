@@ -261,7 +261,7 @@ export function RulePlayer({ x, color, soft, onDone }) {
           <p className="text-[16px] leading-relaxed">{x.rule}</p>
           {x.examples?.length > 0 && <ul className="flex flex-col gap-1.5">{x.examples.map((e) => (
             <li key={e} className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: soft }}>
-              <button className="w-8 h-8 rounded-full grid place-items-center bg-white shrink-0" onClick={() => speak(e)} aria-label="Eshitish"><Icon name="speaker" size={16} /></button>
+              <button className="w-10 h-10 rounded-full grid place-items-center bg-white shrink-0" onClick={() => speak(e)} aria-label="Eshitish"><Icon name="speaker" size={16} /></button>
               <span className="font-semibold">{e}</span>
             </li>))}</ul>}
         </div>

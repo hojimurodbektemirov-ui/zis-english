@@ -245,5 +245,5 @@ export function lessonGuide(kind, unitId) {
   const u = byId[unitId]; const at = GUIDE_AT[kind]
   if (!u || !at) return null
   const plans = lessonPlans(u.grade, unitId)
-  return plans.at(at[0])?.lessons[at[1]] || null
+  return plans[at[0] < 0 ? plans.length + at[0] : at[0]]?.lessons[at[1]] || null
 }

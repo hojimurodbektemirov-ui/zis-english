@@ -85,10 +85,11 @@ export default function WheelCanvas({ L, entries, colors, seconds, sound, contro
     for (let i = 0; i < BULBS; i++) {
       const on = won ? Math.floor((t - s.winT) / 160) % 2 === 0 : s.spin ? (i + Math.floor(t / 70)) % 4 === 0 : i % 2 === 0
       const a = (i + 0.5) / BULBS * TAU
-      c.beginPath(); c.arc(Math.cos(a) * (rim - m * 0.009), Math.sin(a) * (rim - m * 0.009), m * 0.014, 0, TAU)
-      c.fillStyle = on ? LIME : '#56608C'; c.shadowColor = LIME; c.shadowBlur = on ? m * 0.05 : 0; c.fill()
+      const x = Math.cos(a) * (rim - m * 0.009), y = Math.sin(a) * (rim - m * 0.009)
+      // Nur shadowBlur bilan emas, shaffof doira bilan: kuchsiz doska va telefonlarda ham silliq aylanadi
+      if (on) { c.beginPath(); c.arc(x, y, m * 0.027, 0, TAU); c.fillStyle = 'rgba(212,255,58,.25)'; c.fill() }
+      c.beginPath(); c.arc(x, y, m * 0.014, 0, TAU); c.fillStyle = on ? LIME : '#56608C'; c.fill()
     }
-    c.shadowBlur = 0
     // Yuz
     c.save(); c.rotate(s.rot)
     if (s.face) c.drawImage(s.face, -R, -R, R * 2, R * 2)
@@ -163,7 +164,7 @@ export default function WheelCanvas({ L, entries, colors, seconds, sound, contro
     const ro = new ResizeObserver(() => {
       const size = cv.clientWidth
       if (!size || size === s.size) return
-      s.size = size; s.dpr = Math.min(2, window.devicePixelRatio || 1); s.R = (size / 2) * 0.9
+      s.size = size; s.dpr = Math.min(2, (window.devicePixelRatio || 1) * cv.getBoundingClientRect().width / size); /* CSS zoom (4K doska) ham hisobda */ s.R = (size / 2) * 0.9
       cv.width = cv.height = Math.round(size * s.dpr)
       paint()
     })
