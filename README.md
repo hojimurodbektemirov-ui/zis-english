@@ -41,6 +41,16 @@ npm run build      # dist/ — istalgan statik xostingga (Vercel, Netlify)
 - **Do‘kon**: 7 mahsulot, cheklovlar serverda; kuponlar o‘qituvchi tasdig‘i bilan, rad etilsa tanga qaytadi.
 - **Xavfsizlik**: RLS — o‘quvchi faqat o‘zini, o‘qituvchi o‘z sinfini, ota-ona bog‘langan farzandini ko‘radi; ball ustunlarini to‘g‘ridan-to‘g‘ri o‘zgartirib bo‘lmaydi.
 
+## Taraqqiyot va motivatsiya (o'quvchi bosh sahifasi va profil)
+
+- **Kunlik maqsad**: 20 / 40 / 70 / 120 XP — o'quvchi o'zi tanlaydi, halqa bilan ko'rsatiladi, bajarilganda konfetti. Zanjir qoidasi o'zgarmaydi (kuniga 20 XP).
+- **Faollik**: shu haftaning olov lentasi (Du–Ya) va oxirgi 6 oylik faollik xaritasi, eng uzun zanjir, faol kunlar.
+- **Yutuqlar**: 10 ta yutuq × 4 bosqich (Bronza → Olmos): zanjir, XP, yod olingan so'zlar, darslar, 100% natijalar, duel, AI/mock, erta va kechki mashq, liga. Yangi bosqich ochilganda bayram banneri.
+- **IELTS maqsadi** (8–11-sinf): maqsad band, imtihon sanasigacha kunlar, Listening/Reading/Writing/Speaking bo'yicha oxirgi natijalar va eng zaif ko'nikmaga havola.
+- **Mukofot animatsiyalari**: XP sanab chiqadi, zanjir/kvest/darajada konfetti, yangi darajada markaziy oyna. `prefers-reduced-motion` da animatsiyalar o'chadi.
+
+Hammasi mavjud jadvallardan (`activity_log`, `word_reviews`, `exam_results`, `mock_results`) o'qiladi — yangi SQL kerak emas. Maqsad va imtihon sanasi brauzerda saqlanadi.
+
 ## Sahifalar va kirish huquqi
 
 | Yo‘l | Kim uchun |
