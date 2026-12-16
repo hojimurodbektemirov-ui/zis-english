@@ -23,13 +23,19 @@ export function parseQuestions(text) {
 }
 
 // Ball alohida saqlanmaydi: jamoa topgan savollar (card.won = team.id) sanaladi, shuning uchun hisob adashmaydi
-export const scoreOf = (cards, id) => cards.filter((c) => c.won === id).length
+export const scoreOf = (cards, id) => cards.reduce((s, c) => s + (c.won === id ? c.pts || 1 : 0), 0)
 export function resultText(cards, teams) {
   const s = teams.map((t) => ({ name: t.name.trim() || 'Nomsiz jamoa', n: scoreOf(cards, t.id) }))
   const top = Math.max(0, ...s.map((x) => x.n))
   if (!top) return ''
   const win = s.filter((x) => x.n === top).map((x) => x.name)
   return win.length > 1 ? `Durang: ${win.join(', ')} — ${top} balldan` : `G‘olib: ${win[0]} — ${top} ball`
+}
+
+// Savollarni raqamlarga tarqatadi; taxminan har yettinchisi — sirli konvert (2 ball)
+export function deal(list, shuffle) {
+  const lucky = new Set(shuffle(list.map((_, i) => i)).slice(0, Math.round(list.length / 7)))
+  return shuffle(list).map(({ q, a }, i) => ({ q, a, done: false, x2: lucky.has(i) }))
 }
 
 export async function readQuestionFile(file) {
