@@ -18,16 +18,17 @@ function LangSwitch({ lang, full }) {
 }
 
 // Ochiq sahifalar (darslar, IELTS, CEFR) uchun umumiy sarlavha. Login shart emas.
-export default function PublicLayout({ children, wide = false, langs = false }) {
+// `night` — bosh sahifa: to'q sarlavha, sahnalar ekranning chetigacha
+export default function PublicLayout({ children, wide = false, langs = false, night = false }) {
   const lang = useGameLang()
   const { user } = useApp()
-  const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
+  const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${night ? `lp-nav ${isActive ? 'is-on' : ''}` : isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
   const links = [['/', 'Darslar'], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
     .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">
-      <header className="bg-white border-b border-line sticky top-0 z-30">
-        <div className={`max-w-[1240px] ${langs ? 'min-[1800px]:max-w-[1720px]' : ''} mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4`}>
+      <header className={`${night ? 'lp-head' : 'bg-white border-line'} border-b sticky top-0 z-30`}>
+        <div className={`${night ? 'px-[clamp(16px,4vw,56px)]' : 'max-w-[1240px] px-4 sm:px-6'} ${langs ? 'min-[1800px]:max-w-[1720px]' : ''} mx-auto h-[68px] flex items-center gap-2 sm:gap-4`}>
           <Link to="/" aria-label="Bosh sahifa" className="shrink-0"><Logo compact /></Link>
           <nav aria-label="Bo‘limlar" className="hidden xl:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
@@ -35,13 +36,13 @@ export default function PublicLayout({ children, wide = false, langs = false }) 
           <ThemeToggle />
           <VoiceSettings />
           {user
-            ? <Link to="/app" className="btn-dark h-10 px-4"><Icon name="user" size={18} /><span className="hidden sm:inline">Kabinet</span></Link>
-            : <Link to="/login" className="btn-dark h-10 px-3 sm:px-4">Kirish</Link>}
+            ? <Link to="/app" className={`${night ? 'btn-lime' : 'btn-dark'} h-10 px-4`}><Icon name="user" size={18} /><span className="hidden sm:inline">Kabinet</span></Link>
+            : <Link to="/login" className={`${night ? 'btn-lime' : 'btn-dark'} h-10 px-3 sm:px-4`}>Kirish</Link>}
         </div>
       </header>
       {/* Tor ekranda bo'limlar alohida qatorda: sarlavha balandligi o'zgarmaydi (imtihon taymeri unga tayanadi) */}
-      <nav aria-label="Bo‘limlar" className="xl:hidden [scrollbar-width:none] bg-white border-b border-line px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto">{links}</nav>
-      <main lang={langs ? lang : undefined} className={`flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} ${langs ? 'min-[1800px]:max-w-[1720px]' : ''}`}>{langs && <LangSwitch lang={lang} full />}{children}</main>
+      <nav aria-label="Bo‘limlar" className={`${night ? 'lp-head' : 'bg-white border-line'} xl:hidden [scrollbar-width:none] border-b px-2 sm:px-4 py-1 flex items-center sm:gap-1 overflow-x-auto`}>{links}</nav>
+      <main lang={langs ? lang : undefined} className={night ? 'flex-1' : `flex-1 w-full mx-auto px-4 sm:px-6 py-8 ${wide ? 'max-w-[1240px]' : 'max-w-[1040px]'} ${langs ? 'min-[1800px]:max-w-[1720px]' : ''}`}>{langs && <LangSwitch lang={lang} full />}{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="max-w-[1240px] mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
           <div className="flex flex-wrap items-center gap-4">
@@ -61,9 +62,3 @@ export default function PublicLayout({ children, wide = false, langs = false }) 
     </div>
   )
 }
-
-// Sinf ranglari: 1–4 Kids, 5–7 o'rta, 8–11 imtihon bosqichi
-export const GRADE_STYLE = (g) => (g <= 4
-  ? { bg: 'bg-[#FFF3CC]', num: 'text-ink', band: 'Kids · o‘yin orqali' }
-  : g <= 7 ? { bg: 'bg-indigo-soft', num: 'text-indigo', band: 'Darslik + grammatika' }
-    : { bg: 'bg-ink text-white', num: 'text-lime', band: 'Imtihonga tayyorgarlik' })

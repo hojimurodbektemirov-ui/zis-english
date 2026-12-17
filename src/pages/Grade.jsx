@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { gradeLessons } from '../lib/quiz.js'
 import { BOOKS } from '../data/content.js'
 import { Icon, speak } from '../components/ui.jsx'
-import { GRADE_STYLE } from '../components/PublicLayout.jsx'
+import ParticleGlyph from '../components/ParticleGlyph.jsx'
 import { PrimaryGrade } from './Primary.jsx'
 
 // Ochiq sinf sahifasi: barcha unitlar, so'zlar (bosib eshitish) va dars tugmasi. Login shart emas.
@@ -10,7 +10,6 @@ export default function Grade() {
   const g = +useParams().grade
   if (!(g >= 1 && g <= 11)) return <Navigate to="/" />
   if (g <= 4) return <PrimaryGrade g={g} />
-  const st = GRADE_STYLE(g)
   const lessons = gradeLessons(g)
   const kid = g <= 4
   return (
@@ -21,12 +20,11 @@ export default function Grade() {
         ))}
       </nav>
 
-      <section className={`${st.bg} rounded-[28px] p-7 sm:p-9 flex flex-wrap items-end gap-6`}>
-        <span className={`font-display text-[96px] leading-[.85] font-bold tracking-[-0.05em] ${st.num}`}>{g}</span>
-        <div className="flex-1 min-w-[220px]">
-          <p className="text-sm font-bold uppercase tracking-wide opacity-70">{st.band}</p>
-          <h1 className="text-4xl font-bold">{g}-sinf · English</h1>
-          <p className="opacity-80 mt-1">{kid ? 'Rasmli so‘zlar, tinglash va juftini topish o‘yinlari.' : `${BOOKS[g]?.book} · lug‘at, tinglash, yozish va grammatika.`} {lessons.length} ta dars.</p>
+      <section className="gr-hero">
+        <ParticleGlyph glyph={String(g)} />
+        <div>
+          <h1>{g}-sinf ingliz tili</h1>
+          <p>{g <= 7 ? 'Darslik va grammatika' : 'Imtihonga tayyorgarlik'}. {BOOKS[g]?.book}: lug‘at, tinglash, yozish va grammatika. {lessons.length} ta dars.</p>
         </div>
       </section>
 

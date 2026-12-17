@@ -4,7 +4,6 @@ import { PRIMARY, primaryUnit, speakerGender } from '../data/primary/index.js'
 import { KID_STEPS } from '../lib/quiz.js'
 import { Icon, speak } from '../components/ui.jsx'
 import { speakDialog, stopSpeaking } from '../lib/voice.js'
-import { GRADE_STYLE } from '../components/PublicLayout.jsx'
 
 const unitLabel = (u) => (u.review ? u.title : u.n ? `Unit ${u.n}` : 'Welcome')
 const weekRange = (u) => (u.weeks.length > 1 ? `${u.weeks[0].replace('-hafta', '')}–${u.weeks[u.weeks.length - 1]}` : u.weeks[0])
@@ -12,12 +11,11 @@ const weekRange = (u) => (u.weeks.length > 1 ? `${u.weeks[0].replace('-hafta', '
 // 1–4-sinf sahifasi: o'quv rejasi bo'yicha unitlar, har birida 4 ta interaktiv qadam va dars ishlanmasi
 export function PrimaryGrade({ g }) {
   const G = PRIMARY[g]
-  const st = GRADE_STYLE(g)
   return (
     <div className="flex flex-col gap-6">
       <GradeNav g={g} />
-      <section className={`${st.bg} rounded-[28px] p-7 sm:p-9 flex flex-wrap items-end gap-6`}>
-        <span className={`font-display text-[96px] leading-[.85] font-bold tracking-[-0.05em] ${st.num}`}>{g}</span>
+      <section className="gr-kids">
+        <b aria-hidden="true">{g}</b>
         <div className="flex-1 min-w-[240px]">
           <p className="text-sm font-bold uppercase tracking-wide opacity-70">{G.level} · {G.book}</p>
           <h1 className="text-4xl font-bold font-kid">{g}-sinf · English</h1>
