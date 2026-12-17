@@ -75,7 +75,7 @@ export function LevelUpModal({ level, coins, onClose }) {
             <defs><linearGradient id="lvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E8FF8A" /><stop offset="1" stopColor="#A6D80F" /></linearGradient></defs>
             <path d="M60 6 106 32v56L60 114 14 88V32z" fill="url(#lvg)" />
             <path d="M60 16 97 37v46L60 104 23 83V37z" fill="none" stroke="#0B1020" strokeOpacity=".18" strokeWidth="3" />
-            <text x="60" y="74" textAnchor="middle" fontFamily="Space Grotesk, Inter, sans-serif" fontWeight="700" fontSize="42" fill="#0B1020">{level}</text>
+            <text x="60" y="74" textAnchor="middle" fontFamily="Bricolage Grotesque, Inter, sans-serif" fontWeight="700" fontSize="42" fill="#0B1020">{level}</text>
           </svg>
         </div>
         <p className="eyebrow !text-lime">Yangi daraja</p>

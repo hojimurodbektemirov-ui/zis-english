@@ -29,7 +29,7 @@ function paintFace(entries, sl, colors, R, dpr) {
   c.textAlign = 'right'; c.textBaseline = 'middle'
   sl.forEach((s, i) => {
     const angle = Math.min(s.to - s.from, Math.PI / 2)
-    const font = (p) => `700 ${p}px "Space Grotesk", Inter, sans-serif`
+    const font = (p) => `700 ${p}px "Bricolage Grotesque", Inter, sans-serif`
     c.font = font(100)
     const width = (t) => c.measureText(t).width / 100
     // Harflar bo'lakning ichki (tor) uchiga ham sig'adigan o'lcham; `rows` — qatorlar soni
@@ -104,7 +104,7 @@ export default function WheelCanvas({ L, entries, colors, seconds, sound, contro
     c.beginPath(); c.arc(0, 0, h, 0, TAU); c.fillStyle = LIME; c.fill()
     c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'
     const label = s.spin ? '…' : P.current.label
-    const font = (px) => `700 ${px}px "Space Grotesk", Inter, sans-serif`
+    const font = (px) => `700 ${px}px "Bricolage Grotesque", Inter, sans-serif`
     c.font = font(100); c.font = font(Math.min(h * 0.6, (h * 165) / c.measureText(label).width))
     c.fillText(label, 0, 0)
     // Ko'rsatkich: har bo'lak chegarasida silkinadi

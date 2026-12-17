@@ -267,7 +267,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 .pick-body { position: absolute; inset: 28% 0 0; border-radius: 0 0 8% 8% / 0 0 11% 11%; background: #5B55E0; transition: background .4s; }
 .pick-flap { position: absolute; inset: 28% 0 auto; height: 28%; background: #8F8BF2; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .35s cubic-bezier(.3,.7,.3,1), background .4s; }
 .pick-seal { position: absolute; left: 50%; top: 64%; width: 44%; aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%;
-  background: #D4FF3A; color: #0B1020; font: 700 clamp(20px, 2.4vw, 38px)/1 "Space Grotesk", Inter, sans-serif; font-size: 22cqw; font-variant-numeric: tabular-nums; transition: background .4s, color .4s; }
+  background: #D4FF3A; color: #0B1020; font: 700 clamp(20px, 2.4vw, 38px)/1 "Bricolage Grotesque", Inter, sans-serif; font-size: 22cqw; font-variant-numeric: tabular-nums; transition: background .4s, color .4s; }
 .pick-env.is-open .pick-body { background: #232A45; }
 .pick-env.is-open .pick-flap { transform: scaleY(-1); background: #1A2038; }
 .pick-env.is-open .pick-seal { background: transparent; color: #98A1BD; }
@@ -284,7 +284,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 .pick-set :focus-visible { outline: 3px solid #D4FF3A; outline-offset: 2px; }
 /* Savol qatori: raqam, savol, javob, o'chirish; telefonda javob savol ostiga tushadi */
 .pick-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 300px) 40px; gap: 12px; align-items: start; }
-.pick-row-n { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 2px; border-radius: 50%; background: #D4FF3A; color: #0B1020; font: 700 18px/1 "Space Grotesk", Inter, sans-serif; }
+.pick-row-n { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 2px; border-radius: 50%; background: #D4FF3A; color: #0B1020; font: 700 18px/1 "Bricolage Grotesque", Inter, sans-serif; }
 .pick-q { width: 100%; min-height: 48px; max-height: 300px; padding: 11px 16px; border-radius: 16px; font-size: 16px; line-height: 1.5; outline: none; resize: vertical; field-sizing: content; }
 .pick-a { font-size: 16px; }
 @media (max-width: 767px) {
@@ -295,7 +295,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 }
 /* Jamoa kartasi: ball, nom (shu yerning o'zida tahrirlanadi), olib tashlash */
 .pick-team { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 8px 0 18px; border-radius: 16px; background: rgba(255, 255, 255, .1); color: #fff; }
-.pick-team strong { font: 700 30px/1 "Space Grotesk", Inter, sans-serif; color: #D4FF3A; font-variant-numeric: tabular-nums; }
+.pick-team strong { font: 700 30px/1 "Bricolage Grotesque", Inter, sans-serif; color: #D4FF3A; font-variant-numeric: tabular-nums; }
 .pick-team input { width: 8.5em; height: 40px; padding: 0 6px; border-radius: 8px; background: transparent; font-weight: 600; font-size: 16px; }
 .pick-team input::placeholder, .wheel-title::placeholder { color: #fff; opacity: 1; }
 .pick-team input:hover { background: rgba(255, 255, 255, .08); }
@@ -304,7 +304,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 .pick-team :focus-visible { outline: 3px solid #D4FF3A; }
 .pick-card { width: min(980px, 94vw); max-height: 90vh; border-radius: 28px; animation: pick-out .4s cubic-bezier(.2,.8,.2,1) .22s both; }
 .pick-card::backdrop { background: rgba(5, 8, 20, .78); animation: pick-dim .3s ease-out .15s both; }
-.pick-num { display: grid; place-items: center; min-width: 72px; height: 72px; align-self: flex-start; border-radius: 50%; background: #D4FF3A; color: #0B1020; font: 700 34px/1 "Space Grotesk", Inter, sans-serif; }
+.pick-num { display: grid; place-items: center; min-width: 72px; height: 72px; align-self: flex-start; border-radius: 50%; background: #D4FF3A; color: #0B1020; font: 700 34px/1 "Bricolage Grotesque", Inter, sans-serif; }
 @keyframes pick-out { from { opacity: 0; transform: translateY(60px) scale(.9) } to { opacity: 1; transform: none } }
 @keyframes pick-dim { from { opacity: 0 } to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .pick-card, .pick-card::backdrop { animation: none; } .pick-env, .pick-env * { transition: none; } }
@@ -319,7 +319,7 @@ li:hover > .medal-hover { transform: translateY(-3px) rotate(-6deg) scale(1.06);
 .wheel-btn:disabled { cursor: not-allowed; }
 .wheel-btn:focus-visible { outline: 3px solid #D4FF3A; outline-offset: 2px; }
 .wheel-btn canvas { display: block; width: 100%; height: 100%; }
-.wheel-title { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border-radius: 12px; background: transparent; color: #fff; font: 700 clamp(20px, 2.4vw, 28px)/1 "Space Grotesk", Inter, sans-serif; letter-spacing: -.02em; text-overflow: ellipsis; }
+.wheel-title { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border-radius: 12px; background: transparent; color: #fff; font: 700 clamp(20px, 2.4vw, 28px)/1 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.02em; text-overflow: ellipsis; }
 .wheel-title:hover { background: rgba(255, 255, 255, .08); }
 .wheel-tool { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 14px; color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; background: rgba(255, 255, 255, .1); }
 .wheel-tool:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
@@ -361,3 +361,142 @@ button, a, label, select, summary { touch-action: manipulation; }
   .wheel-stage:fullscreen .wheel-box { width: calc(50vh - 150px); }
   .wheel-win { width: 50vw; height: 50vh; }
 }
+
+/* ───────── Bosh sahifa (Landing.jsx): to'liq kenglikdagi sahnalar ───────── */
+/* Ranglar rejimga bog'liq emas (har sahna o'z rangida), faqat mashqlar bo'limi yorug'/qorong'i rejimga moslashadi */
+.lp-wrap { width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px); }
+.lp-head { background: #17104F; border-color: rgba(255,255,255,.1); color: #fff; }
+.lp-head > div > button, .lp-head > div > div > button { color: #CFCBFF; }
+.lp-head > div > button:hover, .lp-head > div > div > button:hover { color: #fff; background: rgba(255,255,255,.12); }
+.lp-head .zm-b { fill: #D4FF3A !important; }
+.lp-head .zm-z { stroke: #0B1020 !important; }
+.lp-nav { color: #CFCBFF; }
+.lp-nav:hover { color: #fff; background: rgba(255,255,255,.1); }
+.lp-nav.is-on { color: #fff; background: rgba(255,255,255,.16); }
+
+.lp-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - 68px); color: #fff; padding: clamp(12px, 2vw, 28px) clamp(16px, 4vw, 56px) 24px;
+  background: radial-gradient(60% 60% at 50% 46%, rgba(112,98,255,.55), transparent 70%), linear-gradient(#17104F 0, #2A1D93 62%, #4A3BE0 100%); }
+.lp-word { font: 800 24.4vw/.74 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.02em; text-align: center; white-space: nowrap; margin: 1.4vw -4vw 0; padding-bottom: .03em; user-select: none;
+  color: #5A4EEB; color: transparent; background: linear-gradient(#8A80FF, #4437CF 92%); -webkit-background-clip: text; background-clip: text; }
+.lp-glyph { position: absolute; left: 50%; top: 0; width: min(100%, 1100px); height: calc(100% - 70px); transform: translateX(-50%); pointer-events: none; }
+.lp-hero-text { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 24px 0; }
+.lp-lede { max-width: 400px; }
+.lp-lede h1 { font-weight: 700; font-size: clamp(30px, 3vw, 46px); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.lp-lede h1 span { white-space: nowrap; }
+.lp-lede p { margin-top: 16px; font-size: 18px; line-height: 1.55; color: #DEDBFF; }
+.lp-rail { position: relative; display: grid; grid-template-columns: repeat(11, 1fr); gap: clamp(4px, .6vw, 10px); }
+.lp-rail a { display: grid; place-items: center; height: clamp(52px, 6vw, 76px); border-radius: 16px; background: rgba(13,8,56,.5); font: 700 clamp(20px, 2.2vw, 32px)/1 "Bricolage Grotesque", Inter, sans-serif; color: #fff; transition: background .25s, color .25s; }
+.lp-rail a.is-on { background: #D4FF3A; color: #0B1020; }
+.lp-head :focus-visible, .lp-hero :focus-visible, .lp-exams :focus-visible, .lp-band-exam :focus-visible { outline-color: #D4FF3A; }
+
+.lp-wod { width: min(340px, 100%); }
+.lp-wod header { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 15px; color: #DEDBFF; }
+.lp-wod header > span:first-child { margin-right: auto; }
+.lp-wod header button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.lp-wod header button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+.lp-wod header button:disabled { opacity: .35; }
+.lp-wod-word { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lp-wod-word strong { font: 700 34px/1.1 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lp-wod-word button { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #D4FF3A; color: #0B1020; }
+.lp-ipa { color: #D4FF3A; }
+.lp-wod-ex { display: block; text-align: left; margin-top: 10px; font-size: 16px; line-height: 1.45; }
+.lp-wod-ex small { display: block; font-size: 15px; color: #DEDBFF; }
+.lp-wod-ex:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Sinflar: har bosqich bitta rangli tasma, raqamning o'zi havola */
+.lp-band { padding: clamp(36px, 5vw, 72px) 0; }
+.lp-band .lp-wrap { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: end; }
+.lp-band h2 { font-size: clamp(28px, 2.8vw, 42px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.lp-band p { margin-top: 12px; font-size: 17px; line-height: 1.5; }
+.lp-band ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.lp-band a { display: block; border-radius: 18px; }
+.lp-band b { display: block; font: 800 clamp(84px, 12vw, 190px)/.8 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.03em; margin-bottom: 18px; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.lp-band a:hover b { transform: translateY(-10px); }
+.lp-band a span { display: block; font-weight: 700; font-size: 19px; }
+.lp-band a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.lp-band small { display: block; font-size: 15px; }
+.lp-band-kids { background: #FFC93C; color: #2A1A00; }
+.lp-band-kids b, .lp-band-kids h2 { font-family: Fredoka, sans-serif; letter-spacing: 0; }
+.lp-band-mid { background: #D6D2FF; color: #1E1466; }
+.lp-band-mid b { color: #4338CA; }
+.lp-band-exam { background: #0B1020; color: #E6E9F2; }
+.lp-band-exam b { color: #D4FF3A; }
+
+.lp-practice { padding: clamp(56px, 8vw, 120px) 0; }
+.lp-practice .lp-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.lp-practice-head { position: sticky; top: 110px; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.lp-practice h2 { font-size: clamp(46px, 6.4vw, 100px); font-weight: 800; line-height: .9; letter-spacing: -.025em; }
+.lp-practice-head p { font-size: 18px; line-height: 1.55; max-width: 420px; }
+.lp-practice ul { border-top-width: 1px; }
+.lp-practice li { border-bottom-width: 1px; }
+.lp-practice li a { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: baseline; gap: 16px; padding: 15px 0; transition: padding .25s; }
+.lp-practice li b { font: 700 clamp(24px, 2.5vw, 36px)/1.1 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.025em; }
+.lp-practice li small { font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+.lp-practice li a:hover { padding-left: 14px; }
+.lp-practice li a:hover b { color: var(--c); }
+[data-theme='dark'] .lp-practice li a:hover b { color: #D4FF3A; }
+
+.lp-games { display: grid; grid-template-columns: 1fr 1fr; }
+.lp-game { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-height: clamp(560px, 50vw, 760px); padding: clamp(28px, 4vw, 56px); color: #0B1020; }
+.lp-game h2 { font-size: clamp(40px, 5vw, 78px); font-weight: 800; line-height: .92; letter-spacing: -.025em; }
+.lp-game p { max-width: 400px; font-size: 18px; line-height: 1.5; }
+.lp-game-pick { background: #D4FF3A; }
+.lp-game-wheel { background: #FF9C8F; }
+.lp-go { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 26px; border-radius: 16px; background: #0B1020; color: #fff; font-weight: 600; font-size: 16px; }
+.lp-game:hover .lp-go { background: #000; }
+.lp-envs { position: absolute; left: 6%; right: -8%; bottom: -5%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4% 5%; transform: rotate(-6deg); }
+.lp-envs .pick-env { max-width: none; }
+.lp-game-pick .pick-seal { background: #0B1020; color: #D4FF3A; }
+.lp-wheel { position: absolute; left: 50%; bottom: 0; width: min(88%, 620px); aspect-ratio: 1; translate: -50% 46%; border-radius: 50%; border: 14px solid #0B1020;
+  background: radial-gradient(circle, #D4FF3A 0 11%, #0B1020 11.4% 13%, transparent 13.4%), conic-gradient(#5B55E0 0 45deg, #D4FF3A 0 90deg, #2F7BF6 0 135deg, #FFC93C 0 180deg, #18794E 0 225deg, #F25C54 0 270deg, #fff 0 315deg, #0F766E 0); }
+/* G'ildirak sahifa surilgani sari aylanadi (qo'llamaydigan brauzerda jim turadi) */
+@supports (animation-timeline: view()) { .lp-wheel { animation: lp-turn linear both; animation-timeline: view(); } }
+@keyframes lp-turn { from { rotate: 0deg } to { rotate: 420deg } }
+
+.lp-exams { background: #17104F; color: #fff; padding: clamp(48px, 7vw, 110px) 0; }
+.lp-exams .lp-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); }
+.lp-exam { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; border-radius: 20px; }
+.lp-exam h2 { font-size: clamp(108px, 15vw, 240px); font-weight: 800; line-height: .78; letter-spacing: -.025em; transition: color .25s; }
+.lp-exam:hover h2 { color: #D4FF3A; }
+.lp-exam p { max-width: 460px; font-size: 18px; line-height: 1.55; color: #DEDBFF; }
+.lp-exam .lp-go { margin-top: auto; background: #fff; color: #17104F; }
+.lp-account { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.2); }
+.lp-account p { max-width: 720px; font-size: 18px; line-height: 1.55; color: #DEDBFF; }
+.lp-account b { color: #fff; }
+
+/* Sinf sahifasi: tanlangan raqam shu yerda ham zarralardan yig'iladi */
+.gr-hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 320px; padding: clamp(24px, 4vw, 40px); border-radius: 28px; color: #fff; background: radial-gradient(50% 90% at 76% 50%, rgba(112,98,255,.6), transparent 72%), linear-gradient(120deg, #17104F, #3A2CC0); }
+.gr-hero canvas { position: absolute; right: 0; top: 0; width: 52%; height: 100%; }
+.gr-hero div { position: relative; max-width: 480px; }
+.gr-hero h1 { font-size: clamp(38px, 5vw, 60px); font-weight: 800; line-height: .95; letter-spacing: -.025em; }
+.gr-hero p { margin-top: 12px; font-size: 17px; line-height: 1.5; color: #DEDBFF; }
+
+.gr-kids { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 36px; padding: clamp(24px, 4vw, 40px); border-radius: 28px; background: #FFC93C; color: #2A1A00; }
+.gr-kids > b { font: 700 clamp(120px, 17vw, 200px)/.76 Fredoka, sans-serif; }
+.gr-kids h1 { font-size: clamp(34px, 4.4vw, 52px); }
+@media (max-width: 1279px) { .lp-hero { min-height: calc(100vh - 117px); } }
+@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) { .lp-glyph { height: calc(100% - 270px); } }
+@media (max-width: 1023px) {
+  .lp-band .lp-wrap, .lp-practice .lp-wrap { grid-template-columns: 1fr; }
+  .lp-practice-head { position: static; }
+}
+@media (max-width: 767px) {
+  .lp-hero { min-height: 0; padding-bottom: 20px; }
+  .lp-word { margin-top: 10px; }
+  .lp-glyph { height: 400px; top: -10px; }
+  .lp-hero-text { display: contents; }
+  .lp-lede { position: relative; max-width: none; margin: 285px 0 24px; }
+  .lp-lede h1 { font-size: 36px; }
+  .lp-wod { position: relative; order: 2; width: 100%; margin-top: 28px; }
+  .lp-rail { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .lp-rail a { height: 56px; font-size: 24px; }
+  .lp-band ul { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
+  .lp-games, .lp-exams .lp-wrap { grid-template-columns: 1fr; }
+  .lp-game { min-height: 560px; }
+  .lp-practice li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .lp-practice li a > span { display: none; }
+  .gr-hero { min-height: 380px; }
+  .gr-hero canvas { width: 100%; height: 62%; }
+}
+@media (min-width: 3000px) { .lp-hero { min-height: calc(50vh - 68px); } .lp-word { font-size: 12.2vw; margin: .7vw -2vw 0; } }
+@media (prefers-reduced-motion: reduce) { .lp-wheel { animation: none; } .lp-band b, .lp-practice li a { transition: none; } }

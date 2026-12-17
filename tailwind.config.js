@@ -10,8 +10,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
-        kid: ['Fredoka', '"Space Grotesk"', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Inter', 'sans-serif'],
+        kid: ['Fredoka', '"Bricolage Grotesque"', 'sans-serif'],
       },
       boxShadow: { chunk: '0 5px 0 rgba(0,0,0,.18)' },
     },

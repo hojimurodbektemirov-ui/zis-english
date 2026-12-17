@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { Icon, Bar } from '../components/ui.jsx'
+import ParticleGlyph from '../components/ParticleGlyph.jsx'
 import { History } from '../components/ExamKit.jsx'
 import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, ReadingPlayer, PictureVocab, SpeakingPlayer, WritingPlayer, articleLines } from '../components/PracticeKit.jsx'
 import { useApp } from '../App.jsx'
@@ -110,10 +111,12 @@ function Hub() {
   const prog = readProgress(user?.id)
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-[#EEF0FF] rounded-[28px] p-7 sm:p-9">
-        <p className="eyebrow">English Practice</p>
-        <h1 className="text-4xl sm:text-5xl font-bold">Ko‘nikmalar <span className="text-indigo">mashqlari</span></h1>
-        <p className="text-ink/75 mt-2 max-w-2xl">Listening, Reading, Grammar, Vocabulary, Word Skills, Speaking, Writing, diktant va tinglab-takrorlash — Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+      <div className="gr-hero">
+        <ParticleGlyph glyph="Aa" />
+        <div>
+        <h1>English Practice</h1>
+        <p>O‘nta ko‘nikma bo‘yicha mashqlar, Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        </div>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
         {SECTIONS.map((S) => {
