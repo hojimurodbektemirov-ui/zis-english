@@ -80,7 +80,7 @@ export function Logo({ kid = false, compact = false }) {
   return (
     <span className="flex items-center gap-2.5">
       <ZisMark className="w-10 h-10 shrink-0" />
-      <span className={`font-bold text-[21px] tracking-tight ${kid ? 'font-kid' : 'font-display'} ${compact ? 'hidden sm:inline' : ''}`}>ZIS English</span>
+      <span className={`whitespace-nowrap font-bold text-[21px] tracking-tight ${kid ? 'font-kid' : 'font-display'} ${compact ? 'hidden sm:inline' : ''}`}>ZIS English</span>
     </span>
   )
 }
