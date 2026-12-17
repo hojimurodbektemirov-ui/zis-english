@@ -115,7 +115,7 @@ function Hub() {
         <ParticleGlyph glyph="Aa" />
         <div>
         <h1>English Practice</h1>
-        <p>O‘nta ko‘nikma bo‘yicha mashqlar, Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        <p>O‘n bir bo‘limda mashqlar, Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
         </div>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">

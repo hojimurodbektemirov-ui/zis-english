@@ -370,6 +370,10 @@ button, a, label, select, summary { touch-action: manipulation; }
 .lp-head > div > button:hover, .lp-head > div > div > button:hover { color: #fff; background: rgba(255,255,255,.12); }
 .lp-head .zm-b { fill: #D4FF3A !important; }
 .lp-head .zm-z { stroke: #0B1020 !important; }
+.lp-lang { background: #17104F; }
+.lp-head .lp-lang { background: rgba(255,255,255,.1); }
+.lp-lang button { color: #CFCBFF; }
+.lp-lang button[aria-pressed='true'] { background: #fff !important; color: #17104F !important; }
 .lp-nav { color: #CFCBFF; }
 .lp-nav:hover { color: #fff; background: rgba(255,255,255,.1); }
 .lp-nav.is-on { color: #fff; background: rgba(255,255,255,.16); }
@@ -382,7 +386,6 @@ button, a, label, select, summary { touch-action: manipulation; }
 .lp-hero-text { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 24px 0; }
 .lp-lede { max-width: 400px; }
 .lp-lede h1 { font-weight: 700; font-size: clamp(30px, 3vw, 46px); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
-.lp-lede h1 span { white-space: nowrap; }
 .lp-lede p { margin-top: 16px; font-size: 18px; line-height: 1.55; color: #DEDBFF; }
 .lp-rail { position: relative; display: grid; grid-template-columns: repeat(11, 1fr); gap: clamp(4px, .6vw, 10px); }
 .lp-rail a { display: grid; place-items: center; height: clamp(52px, 6vw, 76px); border-radius: 16px; background: rgba(13,8,56,.5); font: 700 clamp(20px, 2.2vw, 32px)/1 "Bricolage Grotesque", Inter, sans-serif; color: #fff; transition: background .25s, color .25s; }
@@ -416,7 +419,7 @@ button, a, label, select, summary { touch-action: manipulation; }
 .lp-band a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .lp-band small { display: block; font-size: 15px; }
 .lp-band-kids { background: #FFC93C; color: #2A1A00; }
-.lp-band-kids b, .lp-band-kids h2 { font-family: Fredoka, sans-serif; letter-spacing: 0; }
+.lp-band-kids b, .lp-band-kids h2 { font-family: Fredoka, Inter, sans-serif; letter-spacing: 0; }
 .lp-band-mid { background: #D6D2FF; color: #1E1466; }
 .lp-band-mid b { color: #4338CA; }
 .lp-band-exam { background: #0B1020; color: #E6E9F2; }
