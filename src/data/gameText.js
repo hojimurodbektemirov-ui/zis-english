@@ -1,6 +1,29 @@
-// Pick a Number va Spin the Wheel matnlari uch tilda. Kalitlar hamma tilda bir xil (tests/gameText.test.mjs tekshiradi).
+// Bosh sahifa, Pick a Number va Spin the Wheel matnlari uch tilda. Kalitlar hamma tilda bir xil (tests/gameText.test.mjs tekshiradi).
+// Brauzerlar o'zbekcha oy nomlarini bilmaydi, shuning uchun ular qo'lda yozilgan
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 export const GAME_TEXT = {
   en: {
+    nav: { lessons: 'Lessons', home: 'Home', menu: 'Sections', login: 'Log in', cabinet: 'My account' },
+    home: {
+      h1: 'English for grades 1 to 11', lede: 'Pick your grade and start right away. It is free and you do not need an account.', rail: 'Choose your grade',
+      grade: (n) => `Grade ${n}`, gradeStat: (d, w) => `${d} lessons, ${w} words`, grades: 'Grades',
+      bands: {
+        kids: ['Learning through play', 'Picture words, listening, balloons and matching pairs. Every word is spoken aloud.'],
+        mid: ['Coursebook and grammar', 'Vocabulary, dictation and grammar rules that follow the units of the coursebook.'],
+        exam: ['Getting ready for exams', 'Longer texts, written work and tasks in the style of real exams.'],
+      },
+      practice: 'From beginner to B2. After each answer you see at once what was right and what was wrong. No account needed.', practiceGo: 'Start practising', items: (n) => `${n}`,
+      skills: {
+        listening: 'Dialogues and talks', tests: 'Tests by level', dictation: 'Write what you hear', 'listen-speak': 'Listen and repeat', reading: 'Texts with questions', grammar: 'Rules and exercises',
+        vocabulary: 'Words by topic', 'word-skills': 'How words work', speaking: 'Say it out loud', writing: 'Letters and essays', business: 'English at work',
+      },
+      games: 'Classroom games', pick: 'There is a question behind every number. Write your own or upload them from a Word file.', pickGo: 'Play',
+      wheel: 'Who comes to the board? Type the names, spin, and the wheel decides.', wheelGo: 'Spin',
+      ielts: 'Reading, Listening, Writing and Speaking practice, a band calculator and strategies.', cefr: 'Levels from A1 to C2, a 24-question level test and the Multilevel score scale.', open: 'Open', locked: 'Log in to open',
+      more: 'Get more with a student account.', moreText: 'Your results are saved, you earn XP, keep a daily streak, join leagues and duels, and your teacher sees your progress.', moreGo: 'Log in',
+      wod: 'Word of the day', today: 'Today', prev: 'Previous word', next: 'Next word', say: (w) => `Listen to the word ${w}`,
+      date: (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+    },
     close: 'Close',
     err: { big: 'The file is larger than 10 MB. Upload a file that contains only the list.', type: 'Only .docx and .txt files can be read. In Word, save the file as .docx, or copy and paste the text.', broken: 'This Word file could not be read. Save it as .docx again, or copy and paste the text.', empty: (f) => `No text was found in “${f}”. If it contains pictures, type the text in by hand.` },
     pick: {
@@ -27,6 +50,27 @@ export const GAME_TEXT = {
     },
   },
   ru: {
+    nav: { lessons: 'Уроки', home: 'Главная', menu: 'Разделы', login: 'Войти', cabinet: 'Кабинет' },
+    home: {
+      h1: 'Английский с 1 по 11 класс', lede: 'Выберите класс и начните сразу. Это бесплатно, регистрация не нужна.', rail: 'Выберите класс',
+      grade: (n) => `${n} класс`, gradeStat: (d, w) => `Уроков: ${d}, слов: ${w}`, grades: 'Классы',
+      bands: {
+        kids: ['Учимся играя', 'Слова с картинками, аудирование, шарики и поиск пар. Каждое слово звучит вслух.'],
+        mid: ['Учебник и грамматика', 'Слова, диктанты и правила по темам учебника.'],
+        exam: ['Подготовка к экзаменам', 'Сложные тексты, письменные работы и задания в формате экзамена.'],
+      },
+      practice: 'С нуля до B2. После ответа сразу видно, что верно, а что нет. Входить в аккаунт не нужно.', practiceGo: 'Начать упражнения', items: (n) => `${n}`,
+      skills: {
+        listening: 'Аудирование', tests: 'Тесты по уровням', dictation: 'Диктант', 'listen-speak': 'Слушай и повторяй', reading: 'Чтение', grammar: 'Грамматика',
+        vocabulary: 'Лексика', 'word-skills': 'Работа со словом', speaking: 'Говорение', writing: 'Письмо', business: 'Английский для работы',
+      },
+      games: 'Игры для класса', pick: 'За каждым числом спрятан вопрос. Напишите свои вопросы или загрузите их из файла Word.', pickGo: 'Играть',
+      wheel: 'Кто пойдёт к доске? Впишите имена и крутите: колесо выберет само.', wheelGo: 'Крутить',
+      ielts: 'Упражнения по Reading, Listening, Writing и Speaking, калькулятор баллов и стратегии.', cefr: 'Уровни от A1 до C2, тест на уровень из 24 вопросов и шкала баллов Multilevel.', open: 'Открыть', locked: 'Войти и открыть',
+      more: 'С аккаунтом ученика возможностей больше.', moreText: 'Результаты сохраняются, вы получаете XP, ведёте серию дней, участвуете в лигах и дуэлях, а учитель видит ваши успехи.', moreGo: 'Войти в аккаунт',
+      wod: 'Слово дня', today: 'Сегодня', prev: 'Предыдущее слово', next: 'Следующее слово', say: (w) => `Послушать слово ${w}`,
+      date: (d) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+    },
     close: 'Закрыть',
     err: { big: 'Файл больше 10 МБ. Загрузите файл, в котором только список.', type: 'Читаются только файлы .docx и .txt. Сохраните файл в Word как .docx или скопируйте и вставьте текст.', broken: 'Не удалось прочитать этот файл Word. Сохраните его заново как .docx или скопируйте и вставьте текст.', empty: (f) => `В файле «${f}» нет текста. Если там картинки, введите текст вручную.` },
     pick: {
@@ -53,6 +97,27 @@ export const GAME_TEXT = {
     },
   },
   uz: {
+    nav: { lessons: 'Darslar', home: 'Bosh sahifa', menu: 'Bo‘limlar', login: 'Kirish', cabinet: 'Kabinet' },
+    home: {
+      h1: '1-sinfdan 11-sinfgacha ingliz tili', lede: 'Sinfingizni tanlang va darhol boshlang. Bepul, ro‘yxatdan o‘tish shart emas.', rail: 'Sinfni tanlang',
+      grade: (n) => `${n}-sinf`, gradeStat: (d, w) => `${d} dars, ${w} so‘z`, grades: 'Sinflar',
+      bands: {
+        kids: ['O‘yin orqali', 'Rasmli so‘zlar, tinglash, sharlar va juftini topish. Har bir so‘z ovoz bilan aytiladi.'],
+        mid: ['Darslik va grammatika', 'Darslik unitlari bo‘yicha lug‘at, tinglab yozish va qoidalar.'],
+        exam: ['Imtihonga tayyorgarlik', 'Murakkab matnlar, yozma ishlar va imtihon uslubidagi topshiriqlar.'],
+      },
+      practice: 'Yangi boshlovchidan B2 gacha. Javobdan keyin xato va to‘g‘ri variant darhol ko‘rinadi. Login shart emas.', practiceGo: 'Mashqni boshlash', items: (n) => `${n} ta`,
+      skills: {
+        listening: 'Tinglab tushunish', tests: 'Daraja testlari', dictation: 'Diktant', 'listen-speak': 'Tinglab, takrorlash', reading: 'O‘qib tushunish', grammar: 'Grammatika',
+        vocabulary: 'Lug‘at', 'word-skills': 'So‘z ko‘nikmalari', speaking: 'Gapirish', writing: 'Yozish', business: 'Ish joyidagi ingliz tili',
+      },
+      games: 'Sinf uchun o‘yinlar', pick: 'Har raqam ortida bitta savol. O‘z savollaringizni yozing yoki Word fayldan yuklang.', pickGo: 'O‘ynash',
+      wheel: 'Doskaga kim chiqadi? Ismlarni yozing va aylantiring, g‘ildirak o‘zi tanlaydi.', wheelGo: 'Aylantirish',
+      ielts: 'Reading, Listening, Writing va Speaking mashqlari, band kalkulyatori va strategiyalar.', cefr: 'A1 dan C2 gacha darajalar, 24 savollik daraja testi va Multilevel ball shkalasi.', open: 'Ochish', locked: 'Login bilan kirish',
+      more: 'O‘quvchi hisobi bilan ko‘proq.', moreText: 'Natijalar saqlanadi, XP, kunlik zanjir, liga va duel ochiladi, o‘qituvchi yutuqlaringizni ko‘radi.', moreGo: 'Hisobga kirish',
+      wod: 'Kun so‘zi', today: 'Bugun', prev: 'Oldingi kun so‘zi', next: 'Keyingi kun so‘zi', say: (w) => `${w} so‘zini tinglash`,
+      date: (d) => `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}`,
+    },
     close: 'Yopish',
     err: { big: 'Fayl 10 MB dan katta. Faqat ro‘yxat bor faylni yuklang.', type: 'Faqat .docx yoki .txt fayl o‘qiladi. Word’da .docx qilib saqlang yoki matnni nusxalab qo‘ying.', broken: 'Bu Word faylini o‘qib bo‘lmadi. Uni qayta .docx qilib saqlang yoki matnni nusxalab qo‘ying.', empty: (f) => `“${f}” ichida matn topilmadi. Rasm bo‘lsa, matnni qo‘lda kiriting.` },
     pick: {

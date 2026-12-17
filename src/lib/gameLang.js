@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { GAME_TEXT } from '../data/gameText.js'
 
-// Pick a Number va Spin the Wheel tili: en (boshlang'ich) · ru · uz. Tanlov brauzerda saqlanadi.
+// Bosh sahifa, Pick a Number va Spin the Wheel tili: en (boshlang'ich) · ru · uz. Tanlov brauzerda saqlanadi.
 const KEY = 'zis-game-lang'
 const subs = new Set()
 let lang = 'en'
