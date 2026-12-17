@@ -377,7 +377,7 @@ button, a, label, select, summary { touch-action: manipulation; }
 .lp-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - 68px); color: #fff; padding: clamp(12px, 2vw, 28px) clamp(16px, 4vw, 56px) 24px;
   background: radial-gradient(60% 60% at 50% 46%, rgba(112,98,255,.55), transparent 70%), linear-gradient(#17104F 0, #2A1D93 62%, #4A3BE0 100%); }
 .lp-word { font: 800 24.4vw/.74 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.02em; text-align: center; white-space: nowrap; margin: 1.4vw -4vw 0; padding-bottom: .03em; user-select: none;
-  color: #5A4EEB; color: transparent; background: linear-gradient(#8A80FF, #4437CF 92%); -webkit-background-clip: text; background-clip: text; }
+  color: #6055EC; }
 .lp-glyph { position: absolute; left: 50%; top: 0; width: min(100%, 1100px); height: calc(100% - 70px); transform: translateX(-50%); pointer-events: none; }
 .lp-hero-text { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 24px 0; }
 .lp-lede { max-width: 400px; }
