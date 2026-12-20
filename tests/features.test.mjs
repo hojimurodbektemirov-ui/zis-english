@@ -73,3 +73,15 @@ test('Kun so‘zi: har kuni yangi, 60 ta to‘liq yozuv, yarim tunda (Toshkent) 
   assert.equal(dayNumber(Date.UTC(2026, 11, 10, 19, 0)), d + 1) // 00:00 Toshkent
   assert.equal(wordOfDay(-1).en, WORDS.at(-1)[0])
 })
+
+test('Stories: A1–C2, har hikoyada uch tilda teng paragraf, lug‘at va to‘g‘ri test', async () => {
+  const { STORIES, STORY_LEVELS } = await import('../src/data/stories.js')
+  assert.deepEqual([...new Set(STORIES.map((s) => s.level))], STORY_LEVELS)
+  assert.equal(new Set(STORIES.map((s) => s.id)).size, STORIES.length)
+  for (const s of STORIES) {
+    assert.ok(s.en.length > 0 && s.en.length === s.uz.length && s.en.length === s.ru.length, s.id)
+    assert.ok([s.title, s.tUz, s.tRu, s.scene, ...s.en, ...s.uz, ...s.ru].every(Boolean), s.id)
+    assert.ok(s.ru.every((p) => /[а-яё]/i.test(p)) && s.words.every((w) => w.length === 3 && w.every(Boolean)), s.id)
+    assert.ok(s.questions.length >= 4 && s.questions.every((q) => q.type === 'tf' ? ['TRUE', 'FALSE'].includes(q.answer) : q.options[q.answer]), s.id)
+  }
+})

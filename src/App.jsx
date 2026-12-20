@@ -10,6 +10,7 @@ import KidGames from './pages/KidGames.jsx'
 import Ielts from './pages/Ielts.jsx'
 import Cefr from './pages/Cefr.jsx'
 import Practice from './pages/Practice.jsx'
+import Stories from './pages/Stories.jsx'
 import Pick from './pages/Pick.jsx'
 import Wheel from './pages/Wheel.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
@@ -92,6 +93,8 @@ export default function App() {
         <Route path="/practice/:section" element={<PublicLayout wide><Practice /></PublicLayout>} />
         <Route path="/practice/:section/:id" element={<PublicLayout wide><Practice /></PublicLayout>} />
         {/* Ochiq: Raqam tanla — o'qituvchi o'z savollarini raqamlar ortiga yashiradi */}
+        <Route path="/stories" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
+        <Route path="/stories/:id" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
         <Route path="/pick" element={<PublicLayout wide langs><Pick /></PublicLayout>} />
         {/* Ochiq: G'ildirak — ro'yxatdan tasodifiy ism tanlash */}
         <Route path="/wheel" element={<PublicLayout wide langs><Wheel /></PublicLayout>} />
