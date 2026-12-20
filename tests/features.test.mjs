@@ -116,3 +116,14 @@ test('Vocab Tests: 12 ta test, rasmlar bor, krossvord kesishmalari mos', async (
     }
   }
 })
+
+test('IELTS Listening Words: transkripsiya va ikki tarjima to‘liq, takror yo‘q', async () => {
+  const { COMMON_WORDS, MAP_WORDS } = await import('../src/data/ieltsWords.js')
+  const all = COMMON_WORDS.flatMap(([, , w]) => w)
+  assert.ok(all.length >= 280, 'so‘zlar soni: ' + all.length)
+  assert.equal(new Set(all.map((w) => w[0].toLowerCase())).size, all.length, 'takror so‘z bor')
+  for (const w of all) assert.ok(w.length === 4 && w.every(Boolean) && /[а-яё]/i.test(w[3]) && !/[/]/.test(w[1]), w[0])
+  const maps = MAP_WORDS.flatMap(([, , w]) => w)
+  assert.ok(maps.length >= 55)
+  for (const w of maps) assert.ok(w.length === 5 && w.every(Boolean) && /[а-яё]/i.test(w[3]) && /[.?]$/.test(w[4]), w[0])
+})
