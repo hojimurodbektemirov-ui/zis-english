@@ -89,12 +89,13 @@ export default function App() {
         <Route path="/ielts" element={<RequireLogin><PublicLayout wide><Ielts /></PublicLayout></RequireLogin>} />
         <Route path="/cefr" element={<RequireLogin><PublicLayout wide><Cefr /></PublicLayout></RequireLogin>} />
         {/* Ochiq: Practice — ko'nikmalar mashqlari (natija va XP — hisobga kirganlarga) */}
+        <Route path="/practice/stories" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
+        <Route path="/practice/stories/:id" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
         <Route path="/practice" element={<PublicLayout wide><Practice /></PublicLayout>} />
         <Route path="/practice/:section" element={<PublicLayout wide><Practice /></PublicLayout>} />
         <Route path="/practice/:section/:id" element={<PublicLayout wide><Practice /></PublicLayout>} />
         {/* Ochiq: Raqam tanla — o'qituvchi o'z savollarini raqamlar ortiga yashiradi */}
-        <Route path="/stories" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
-        <Route path="/stories/:id" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
+        <Route path="/stories/*" element={<Navigate to="/practice/stories" replace />} />
         <Route path="/pick" element={<PublicLayout wide langs><Pick /></PublicLayout>} />
         {/* Ochiq: G'ildirak — ro'yxatdan tasodifiy ism tanlash */}
         <Route path="/wheel" element={<PublicLayout wide langs><Wheel /></PublicLayout>} />

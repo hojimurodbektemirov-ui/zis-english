@@ -16,7 +16,7 @@ export default function Stories() {
   const L = useGameText().stories
   if (id) {
     const i = STORIES.findIndex((s) => s.id === id)
-    return i < 0 ? <Navigate to="/stories" replace /> : <Story key={id} s={STORIES[i]} next={STORIES[i + 1]} />
+    return i < 0 ? <Navigate to="/practice/stories" replace /> : <Story key={id} s={STORIES[i]} next={STORIES[i + 1]} />
   }
   return (
     <div className="flex flex-col gap-10">
@@ -42,7 +42,7 @@ export default function Stories() {
 function Cover({ s, L }) {
   const ru = useGameLang() === 'ru'
   return (
-    <Link to={`/stories/${s.id}`} className="st-cover">
+    <Link to={`/practice/stories/${s.id}`} className="st-cover">
       <span className="st-scene" aria-hidden="true">{s.scene}</span>
       <span>
         <strong>{s.title}</strong>
@@ -62,7 +62,7 @@ function Story({ s, next }) {
   useEffect(() => { window.scrollTo(0, 0); return stopSpeaking }, [])
   return (
     <article className={`st-read st-${s.level}`}>
-      <Link to="/stories" className="st-back"><Icon name="arrow" size={18} className="rotate-180" />{L.back}</Link>
+      <Link to="/practice/stories" className="st-back"><Icon name="arrow" size={18} className="rotate-180" />{L.back}</Link>
       <header className="st-head">
         <span className="st-scene" aria-hidden="true">{s.scene}</span>
         <div>
@@ -107,7 +107,7 @@ function Story({ s, next }) {
         <QuizBlock key={s.id} questions={qs} />
       </section>
 
-      {next && <Link to={`/stories/${next.id}`} className="st-next"><span>{L.next}</span><strong>{next.level} {next.title}</strong></Link>}
+      {next && <Link to={`/practice/stories/${next.id}`} className="st-next"><span>{L.next}</span><strong>{next.level} {next.title}</strong></Link>}
     </article>
   )
 }
