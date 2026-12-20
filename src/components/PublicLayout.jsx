@@ -25,7 +25,7 @@ export default function PublicLayout({ children, wide = false, langs = false, ni
   const { user } = useApp()
   const L = GAME_TEXT[langs ? lang : 'uz'].nav // qolgan sahifalar hozircha faqat o'zbekcha
   const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${night ? `lp-nav ${isActive ? 'is-on' : ''}` : isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
-  const links = [['/', L.lessons], ['/practice', 'Practice'], ['/stories', 'Stories'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
+  const links = [['/', L.lessons], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR']]
     .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">

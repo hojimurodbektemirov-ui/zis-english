@@ -115,7 +115,7 @@ function Hub() {
         <ParticleGlyph glyph="Aa" />
         <div>
         <h1>English Practice</h1>
-        <p>O‘n bir bo‘limda mashqlar, Beginner’dan B2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        <p>O‘n ikki bo‘limda mashqlar, Beginner’dan C2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
         </div>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
@@ -130,6 +130,11 @@ function Hub() {
             </Link>
           )
         })}
+        <Link to="/practice/stories" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: '#FFF4E0' }}>📚</span>
+          <div><h2 className="text-xl font-bold">Stories</h2><p className="text-sm font-semibold" style={{ color: '#B45309' }}>Hikoyalar</p></div>
+          <p className="text-muted text-[15px] leading-relaxed flex-1">A1 dan C2 gacha 12 ta iliq hikoya: audio, o‘zbekcha va ruscha tarjima, asosiy so‘zlar va test.</p>
+        </Link>
       </div>
       {user && <History rows={rows} />}
     </div>
