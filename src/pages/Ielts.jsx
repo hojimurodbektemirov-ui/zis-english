@@ -8,6 +8,7 @@ import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
 import Course from '../components/Course.jsx'
+import ListeningWords from '../components/ListeningWords.jsx'
 import { IELTS_COURSE } from '../data/course/ielts.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
 
@@ -17,6 +18,7 @@ const TABS = [['course', 'Darslar'], ['overview', 'Umumiy'], ['mock', 'To‘liq 
 export default function Ielts() {
   const { user } = useApp()
   const [tab, setTab] = useState('course')
+  const [lsub, setLsub] = useState('words')
   const { rows, save, status, error } = useExamResults('ielts')
   return (
     <div className="flex flex-col gap-6">
@@ -31,7 +33,9 @@ export default function Ielts() {
       {tab === 'overview' && <Overview rows={rows} />}
       {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
-      {tab === 'listening' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
+      {tab === 'listening' && <Tabs tabs={[['words', 'Listening Words'], ['test', 'Section 1 testi']]} value={lsub} onChange={setLsub} />}
+      {tab === 'listening' && lsub === 'words' && <ListeningWords />}
+      {tab === 'listening' && lsub === 'test' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
       {tab === 'writing' && <Writing onDone={(task, r, text, prompt) => save({ section: 'writing', label: 'Writing ' + task, band: r.overall, details: { task, prompt, text, criteria: r.criteria, words: r.stats.words } })} />}
       {tab === 'speaking' && <Speaking />}
     </div>
