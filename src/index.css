@@ -549,3 +549,89 @@ button, a, label, select, summary { touch-action: manipulation; }
   .st-p p[lang='en'] { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .st-cover { transition: none; } .st-cover:hover { transform: none; } }
+
+/* Vocab Tests: Upper-Intermediate lug'at testlari */
+.vt-picture { --k: #C2410C; --k-soft: #FFF1E7; } .vt-match { --k: #4338CA; --k-soft: #EEEDFF; } .vt-choose { --k: #0F766E; --k-soft: #E3F5F1; }
+.vt-type { --k: #BE185D; --k-soft: #FDEAF3; } .vt-crossword { --k: #A16207; --k-soft: #FDF5DC; }
+.vt-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); list-style: none; padding: 0; margin: 0; }
+.vt-card { position: relative; display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 22px 22px 18px; border-radius: 24px; background: var(--k-soft); border: 1.5px solid transparent; color: #17153A; transition: border-color .15s, transform .15s; }
+.vt-card:hover { border-color: var(--k); transform: translateY(-2px); }
+.vt-card:focus-visible, .vt-cross button:focus-visible { outline: 3px solid var(--k); outline-offset: 3px; }
+.vt-num { font: 800 44px/1 "Bricolage Grotesque", Inter, sans-serif; color: var(--k); }
+.vt-card .vt-num { position: absolute; top: 18px; right: 20px; opacity: .9; }
+.vt-kind { font-size: 13px; font-weight: 700; color: var(--k); }
+.vt-card strong { font: 700 21px/1.2 "Bricolage Grotesque", Inter, sans-serif; padding-right: 56px; }
+.vt-card small { color: #57536F; font-size: 14px; }
+.vt-peek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 6px; }
+.vt-peek svg { width: 100%; height: auto; aspect-ratio: 1; background: #FFFDF7; border-radius: 14px; padding: 6px; }
+.vt-peek.is-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.vt-peek i { font-style: normal; font-size: 14px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #FFFDF7; color: var(--k); }
+.vt-card .vt-best { margin-top: auto; padding-top: 6px; font-weight: 600; }
+
+.vt-unit { display: flex; flex-direction: column; gap: 28px; max-width: 1040px; width: 100%; margin: 0 auto; }
+.vt-head { display: flex; gap: 22px; align-items: flex-start; padding: 28px; border-radius: 28px; background: var(--k-soft); color: #17153A; }
+.vt-head .vt-num { font-size: clamp(56px, 8vw, 88px); line-height: .85; }
+.vt-head h1 { font: 800 clamp(30px, 4.4vw, 44px)/1.05 "Bricolage Grotesque", Inter, sans-serif; margin: 4px 0 10px; }
+.vt-task { font-size: 18px; font-weight: 600; }
+.vt-task-tr { color: #57536F; margin-top: 2px; }
+
+.vt-badge { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--k); color: #fff; font-weight: 800; font-size: 14px; }
+.vt-pics { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); list-style: none; padding: 0; margin: 0; }
+.vt-pics li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: #FFFDF7; border: 1.5px solid #ECE6D6; }
+.vt-pics .vt-badge { position: absolute; top: 12px; left: 12px; }
+.vt-art { width: 100%; height: auto; aspect-ratio: 1; }
+.vt-pics li.is-ok { border-color: #16A34A; } .vt-pics li.is-bad { border-color: #DC2626; }
+
+.vt-rows { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.vt-rows li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 18px; background: #fff; border: 1px solid #E6E4F0; }
+.vt-rows li > div { flex: 1; min-width: 0; }
+select.vt-field { width: auto; max-width: calc(100% - 12px); text-overflow: ellipsis; }
+.vt-rows p { font-size: 18px; line-height: 2.1; color: #17153A; }
+.vt-base { font-style: normal; font-weight: 800; letter-spacing: .02em; margin-left: 10px; padding: 3px 9px; border-radius: 8px; background: var(--k-soft); color: var(--k); font-size: 15px; }
+
+.vt-field { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 12px; margin: 0 6px; border-radius: 12px; border: 1.5px solid #CFCBE3; background: #fff; color: #17153A; max-width: 100%; vertical-align: middle; }
+.vt-pics .vt-field { margin: 0; width: 100%; }
+.vt-field:focus { outline: none; border-color: var(--k); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k) 25%, transparent); }
+input.vt-field { width: 15ch; }
+.vt-field.is-ok { border-color: #16A34A; background: #F0FBF3; } .vt-field.is-bad { border-color: #DC2626; background: #FEF2F2; }
+
+.vt-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; line-height: 1.4; color: #3F3B5C; }
+.vt-fb button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--k-soft); color: var(--k); }
+.vt-fb b { color: #B91C1C; } .vt-fb.is-ok b { color: #15803D; }
+
+.vt-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: sticky; bottom: 12px; z-index: 5; padding: 12px; border-radius: 20px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border: 1px solid #E6E4F0; box-shadow: 0 8px 30px rgba(23, 21, 58, .08); }
+.vt-score { margin-left: auto; font-weight: 800; font-size: 18px; color: var(--k); }
+
+.vt-cross { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.vt-grid-x { display: grid; gap: 3px; width: 100%; }
+.vt-void { aspect-ratio: 1; }
+.vt-cell { position: relative; aspect-ratio: 1; background: #fff; border: 2px solid #17153A; border-radius: 6px; }
+.vt-cell b { position: absolute; top: 1px; left: 3px; font-size: 10px; line-height: 1; font-weight: 800; color: var(--k); pointer-events: none; }
+.vt-cell input { width: 100%; height: 100%; text-align: center; font: 800 clamp(13px, 2.6vw, 20px)/1 Inter, sans-serif; text-transform: uppercase; background: transparent; border: 0; padding: 0; color: #17153A; caret-color: var(--k); }
+.vt-cell input:focus { outline: none; background: var(--k-soft); }
+.vt-cell.is-ok { background: #E7F8EC; } .vt-cell.is-bad { background: #FDECEC; }
+.vt-clues { display: flex; flex-direction: column; gap: 22px; }
+.vt-clues h2 { font: 700 20px/1.2 "Bricolage Grotesque", Inter, sans-serif; margin-bottom: 8px; }
+.vt-clues ol { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.vt-clues li { display: flex; flex-direction: column; gap: 4px; }
+.vt-clues button { text-align: left; font-size: 16px; line-height: 1.45; padding: 6px 8px; margin: -6px -8px; border-radius: 10px; color: #17153A; }
+.vt-clues button:hover { background: var(--k-soft); }
+.vt-clues button b { color: var(--k); margin-right: 4px; }
+.vt-len { color: #8A86A3; }
+
+[data-theme='dark'] .vt-rows li, [data-theme='dark'] .vt-actions { background: #1E1B3A; border-color: #2E2A55; }
+[data-theme='dark'] .vt-rows p, [data-theme='dark'] .vt-clues button, [data-theme='dark'] .vt-clues h2 { color: #F1F0FA; }
+[data-theme='dark'] .vt-fb, [data-theme='dark'] .vt-len { color: #B9B5DA; }
+[data-theme='dark'] .vt-clues button:hover { background: #2A2650; }
+@media (max-width: 760px) {
+  .vt-cross { grid-template-columns: 1fr; }
+  .vt-head { flex-direction: column; gap: 6px; padding: 22px; }
+  .vt-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .vt-pics li { padding: 10px; border-radius: 18px; }
+  .vt-pics .vt-field { font-size: 15px; padding: 6px 8px; }
+  .vt-rows li { padding: 14px; gap: 10px; }
+  .vt-rows p { font-size: 17px; }
+  .vt-score { margin-left: 0; width: 100%; }
+  .vt-actions { position: static; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vt-card { transition: none; } .vt-card:hover { transform: none; } }
