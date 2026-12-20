@@ -85,3 +85,34 @@ test('Stories: A1–C2, har hikoyada uch tilda teng paragraf, lug‘at va to‘g
     assert.ok(s.questions.length >= 4 && s.questions.every((q) => q.type === 'tf' ? ['TRUE', 'FALSE'].includes(q.answer) : q.options[q.answer]), s.id)
   }
 })
+
+test('Vocab Tests: 12 ta test, rasmlar bor, krossvord kesishmalari mos', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { VOCAB_UNITS, norm } = await import('../src/data/vocabTests.js')
+  const art = readFileSync(new URL('../src/components/VocabArt.jsx', import.meta.url), 'utf8')
+  assert.equal(VOCAB_UNITS.length, 12)
+  assert.equal(new Set(VOCAB_UNITS.map((u) => u.id)).size, 12)
+  assert.equal(norm('  Look  It’Up '), "look it'up")
+  for (const u of VOCAB_UNITS) {
+    assert.ok(['picture', 'match', 'choose', 'type', 'crossword'].includes(u.kind), u.id)
+    assert.ok(u.title && u.tUz && /[а-яё]/i.test(u.tRu) && u.task.en && u.task.uz && /[а-яё]/i.test(u.task.ru), u.id)
+    for (const x of u.items) {
+      assert.ok(x.answer && x.uz && /[а-яё]/i.test(x.ru), u.id + ' ' + x.answer)
+      if (u.kind === 'picture') assert.ok(art.includes(`\n  ${x.art}: `), 'rasm yo‘q: ' + x.art)
+      if (u.kind === 'choose' || u.kind === 'type') assert.equal(x.prompt.split('___').length, 2, x.prompt)
+      if (x.options) assert.ok(x.options.includes(x.answer), x.prompt)
+    }
+    if (u.kind === 'crossword') {
+      const [w, h] = u.size, grid = {}
+      for (const x of u.items) {
+        const [r, c, d] = x.at
+        ;[...x.answer.toUpperCase()].forEach((ch, k) => {
+          const rr = d === 'd' ? r + k : r, cc = d === 'a' ? c + k : c, key = rr + ',' + cc
+          assert.ok(rr < h && cc < w, x.answer)
+          assert.ok(!grid[key] || grid[key] === ch, 'kesishma: ' + x.answer)
+          grid[key] = ch
+        })
+      }
+    }
+  }
+})

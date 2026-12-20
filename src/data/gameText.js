@@ -4,6 +4,7 @@ const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avg
 export const GAME_TEXT = {
   en: {
     stories: { lede: 'Short, cosy stories from A1 to C2. Read in English, open the translation when you need it, learn the key words and check yourself.', words: (n) => `${n} words`, back: 'All stories', listen: 'Listen', stop: 'Stop', showTr: 'Show translation', hideTr: 'Hide translation', vocab: 'Key words', test: 'Check yourself', next: 'Next story', say: (w) => `Listen to ${w}`, para: (n) => `Listen to paragraph ${n}` },
+    vocab: { lede: 'Upper-Intermediate vocabulary tests: pictures, matching, phrasal verbs, idioms, word building and crosswords. Every answer comes with a translation.', kinds: { picture: 'Pictures', match: 'Matching', choose: 'Choose the word', type: 'Write the word', crossword: 'Crossword' }, unit: (n) => `Test ${n}`, count: (n) => `${n} questions`, best: (n, t) => `Best: ${n}/${t}`, back: 'All tests', check: 'Check', show: 'Show answers', again: 'Try again', score: (n, t) => `${n} out of ${t} correct`, next: 'Next test', choose: 'Choose…', typeHere: 'Type here', answer: (n) => `Answer ${n}`, across: 'Across', down: 'Down', cell: (r, c) => `Row ${r}, column ${c}`, say: (w) => `Listen: ${w}` },
     nav: { lessons: 'Lessons', home: 'Home', menu: 'Sections', login: 'Log in', cabinet: 'My account' },
     home: {
       h1: 'English for grades 1 to 11', lede: 'Pick your grade and start right away. It is free and you do not need an account.', rail: 'Choose your grade',
@@ -52,6 +53,7 @@ export const GAME_TEXT = {
   },
   ru: {
     stories: { lede: 'Короткие уютные истории от A1 до C2. Читайте по-английски, открывайте перевод, когда нужно, учите ключевые слова и проверяйте себя.', words: (n) => `Слов: ${n}`, back: 'Все истории', listen: 'Слушать', stop: 'Стоп', showTr: 'Показать перевод', hideTr: 'Скрыть перевод', vocab: 'Ключевые слова', test: 'Проверьте себя', next: 'Следующая история', say: (w) => `Послушать ${w}`, para: (n) => `Послушать абзац ${n}` },
+    vocab: { lede: 'Тесты по лексике уровня Upper-Intermediate: картинки, сопоставление, фразовые глаголы, идиомы, словообразование и кроссворды. К каждому ответу есть перевод.', kinds: { picture: 'Картинки', match: 'Сопоставление', choose: 'Выберите слово', type: 'Напишите слово', crossword: 'Кроссворд' }, unit: (n) => `Тест ${n}`, count: (n) => `Вопросов: ${n}`, best: (n, t) => `Лучший результат: ${n}/${t}`, back: 'Все тесты', check: 'Проверить', show: 'Показать ответы', again: 'Заново', score: (n, t) => `Правильно: ${n} из ${t}`, next: 'Следующий тест', choose: 'Выберите…', typeHere: 'Впишите ответ', answer: (n) => `Ответ ${n}`, across: 'По горизонтали', down: 'По вертикали', cell: (r, c) => `Строка ${r}, столбец ${c}`, say: (w) => `Послушать: ${w}` },
     nav: { lessons: 'Уроки', home: 'Главная', menu: 'Разделы', login: 'Войти', cabinet: 'Кабинет' },
     home: {
       h1: 'Английский с 1 по 11 класс', lede: 'Выберите класс и начните сразу. Это бесплатно, регистрация не нужна.', rail: 'Выберите класс',
@@ -100,6 +102,7 @@ export const GAME_TEXT = {
   },
   uz: {
     stories: { lede: 'A1 dan C2 gacha qisqa, iliq hikoyalar. Inglizcha o‘qing, kerak bo‘lsa tarjimani oching, asosiy so‘zlarni o‘rganing va o‘zingizni sinang.', words: (n) => `${n} so‘z`, back: 'Barcha hikoyalar', listen: 'Tinglash', stop: 'To‘xtatish', showTr: 'Tarjimani ko‘rsatish', hideTr: 'Tarjimani yashirish', vocab: 'Asosiy so‘zlar', test: 'O‘zingizni sinang', next: 'Keyingi hikoya', say: (w) => `${w} so‘zini tinglash`, para: (n) => `${n}-paragrafni tinglash` },
+    vocab: { lede: 'Upper-Intermediate darajasidagi lug‘at testlari: rasmlar, moslashtirish, frazali fe’llar, iboralar, so‘z yasash va krossvordlar. Har bir javobning tarjimasi bor.', kinds: { picture: 'Rasmlar', match: 'Moslashtirish', choose: 'So‘zni tanlang', type: 'So‘zni yozing', crossword: 'Krossvord' }, unit: (n) => `${n}-test`, count: (n) => `${n} ta savol`, best: (n, t) => `Eng yaxshi natija: ${n}/${t}`, back: 'Barcha testlar', check: 'Tekshirish', show: 'Javoblarni ko‘rsatish', again: 'Qaytadan', score: (n, t) => `${t} tadan ${n} tasi to‘g‘ri`, next: 'Keyingi test', choose: 'Tanlang…', typeHere: 'Javobni yozing', answer: (n) => `${n}-javob`, across: 'Gorizontal', down: 'Vertikal', cell: (r, c) => `${r}-qator, ${c}-ustun`, say: (w) => `Tinglash: ${w}` },
     nav: { lessons: 'Darslar', home: 'Bosh sahifa', menu: 'Bo‘limlar', login: 'Kirish', cabinet: 'Kabinet' },
     home: {
       h1: '1-sinfdan 11-sinfgacha ingliz tili', lede: 'Sinfingizni tanlang va darhol boshlang. Bepul, ro‘yxatdan o‘tish shart emas.', rail: 'Sinfni tanlang',
