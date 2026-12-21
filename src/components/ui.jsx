@@ -141,6 +141,10 @@ export function Stat({ label, value, sub, tone }) {
   )
 }
 
+// Ma'lumotdagi qat'iy rang (daraja, bo'lim) — matn (tone) yoki och fon (tint) sifatida rejimga moslashadi; qiymatlar index.css da
+export const tone = (c) => `color-mix(in oklab, ${c} var(--tone-k), var(--tone-to))`
+export const tint = (c) => `color-mix(in srgb, ${c} var(--tint-k), var(--tint-to))`
+
 export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
 
 // Rejim: oddiy · ko'zni asrash (sepiya, o'qish uchun) · qorong'i. Tanlov brauzerda saqlanadi.

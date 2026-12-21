@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Icon, Bar, speak } from './ui.jsx'
+import { Icon, Bar, speak, tone, tint } from './ui.jsx'
 import { QuizBlock } from './ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from './WordLookup.jsx'
 import { reviewWriting } from '../lib/localAi.js'
@@ -64,7 +64,7 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
         {nextUp && <button className="btn-dark self-start" onClick={() => setOpen(nextUp.id)}><Icon name="arrow" />{nDone ? 'Davom etish' : 'Boshlash'}: {nextUp.title}</button>}
         {!nextUp && <p className="chip bg-green-100 text-green-800 self-start">Barcha darslar tugatildi — endi to‘liq testlarni ishlang!</p>}
         {studied.length >= 4 && (
-          <div className="rounded-2xl p-4 flex flex-wrap items-center gap-3" style={{ background: soft }}>
+          <div className="rounded-2xl p-4 flex flex-wrap items-center gap-3" style={{ background: tint(soft) }}>
             <span className="text-2xl" aria-hidden="true">🔁</span>
             <span className="flex-1 min-w-[200px]"><span className="block font-bold">Kunlik takrorlash</span><span className="block text-sm text-ink/75">{due ? `Bugun ${due} ta so‘zni takrorlash vaqti keldi (oraliq takrorlash usuli).` : 'Bugungi takrorlash bajarildi. Ertaga yangi so‘zlar qaytadi.'}</span></span>
             <button className="btn-dark h-11" onClick={() => setReview({ vocab: studied })}>{due ? 'Takrorlash' : 'Baribir mashq qilish'}</button>
@@ -74,7 +74,7 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
 
       {course.roadmap && (
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
-          {course.roadmap.map(([t, d]) => <div key={t} className="rounded-2xl p-4" style={{ background: soft }}><p className="font-bold" style={{ color }}>{t}</p><p className="text-[14px] text-ink/80 mt-1 leading-relaxed">{d}</p></div>)}
+          {course.roadmap.map(([t, d]) => <div key={t} className="rounded-2xl p-4" style={{ background: tint(soft) }}><p className="font-bold" style={{ color: tone(color) }}>{t}</p><p className="text-[14px] text-ink/80 mt-1 leading-relaxed">{d}</p></div>)}
         </div>
       )}
 
@@ -90,7 +90,7 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
             <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">
               {m.lessons.map((l, i) => (
                 <button key={l.id} onClick={() => setOpen(l.id)} className="card p-4 text-left flex gap-3 items-start hover:border-ink transition">
-                  <span className="w-10 h-10 rounded-xl grid place-items-center font-bold shrink-0" style={done.has(l.id) ? { background: color, color: '#fff' } : { background: soft, color }}>
+                  <span className="w-10 h-10 rounded-xl grid place-items-center font-bold shrink-0" style={done.has(l.id) ? { background: color, color: '#fff' } : { background: tint(soft), color: tone(color) }}>
                     {done.has(l.id) ? <Icon name="check" size={18} /> : i + 1}
                   </span>
                   <span className="flex-1 min-w-0">
@@ -114,10 +114,10 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
     <LookupProvider>
       <div className="flex flex-col gap-5 max-w-4xl">
         <button className="btn-ghost h-10 self-start" onClick={onBack}><Icon name="back" />Barcha darslar</button>
-        <header className="rounded-[24px] p-6 sm:p-8" style={{ background: soft }}>
+        <header className="rounded-[24px] p-6 sm:p-8" style={{ background: tint(soft) }}>
           <p className="eyebrow">{lesson.module.title} · {lesson.level} · {lesson.minutes} daqiqa</p>
           <h2 className="text-3xl sm:text-4xl font-bold mt-1">{lesson.title}</h2>
-          {lesson.goal && <p className="mt-3 text-ink/80 leading-relaxed"><strong style={{ color }}>Maqsad:</strong> {lesson.goal}</p>}
+          {lesson.goal && <p className="mt-3 text-ink/80 leading-relaxed"><strong style={{ color: tone(color) }}>Maqsad:</strong> {lesson.goal}</p>}
         </header>
 
         {lesson.sections?.map((s, i) => <Section key={i} s={s} color={color} />)}
@@ -128,7 +128,7 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {lesson.vocab.map(([en, uz]) => (
                 <div key={en} className="flex gap-2 items-start">
-                  <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color }} aria-label={`${en} — talaffuz`}><Icon name="speaker" size={16} /></button>
+                  <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label={`${en} — talaffuz`}><Icon name="speaker" size={16} /></button>
                   <span><dt className="inline font-semibold">{en}</dt> <dd className="inline text-muted">— {uz}</dd></span>
                 </div>
               ))}
@@ -140,7 +140,7 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
           <article className="card p-6 sm:p-8">
             <p className="eyebrow mb-1">Matn · notanish so‘zni bosing</p>
             <h3 className="text-2xl font-bold mb-3">{lesson.passage.title}</h3>
-            {lesson.passage.paragraphs.map(([k, p]) => <p key={k} className="leading-relaxed mb-3 text-[16px]">{k && <strong className="mr-2" style={{ color }}>{k}</strong>}<LookupText text={p} /></p>)}
+            {lesson.passage.paragraphs.map(([k, p]) => <p key={k} className="leading-relaxed mb-3 text-[16px]">{k && <strong className="mr-2" style={{ color: tone(color) }}>{k}</strong>}<LookupText text={p} /></p>)}
             <MarkedWords />
           </article>
         )}
@@ -175,7 +175,7 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
 function Section({ s, color }) {
   return (
     <div className={`card p-6 flex flex-col gap-3 ${s.tone === 'tip' ? 'border-2' : ''}`} style={s.tone === 'tip' ? { borderColor: color } : undefined}>
-      {s.h && <h3 className="text-xl font-bold">{s.tone === 'tip' && <span style={{ color }}>★ </span>}{s.h}</h3>}
+      {s.h && <h3 className="text-xl font-bold">{s.tone === 'tip' && <span style={{ color: tone(color) }}>★ </span>}{s.h}</h3>}
       {s.p && (Array.isArray(s.p) ? s.p : [s.p]).map((t, i) => <p key={i} className="leading-relaxed text-ink/85">{t}</p>)}
       {s.list && <ul className="flex flex-col gap-1.5">{s.list.map((t, i) => <li key={i} className="flex gap-2 leading-relaxed"><span className="mt-2 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: color }} />{t}</li>)}</ul>}
       {s.table && (
@@ -190,7 +190,7 @@ function Section({ s, color }) {
         <ul className="flex flex-col gap-2">
           {s.ex.map(([en, uz], i) => (
             <li key={i} className="rounded-2xl bg-paper px-4 py-3 flex gap-3 items-start">
-              <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color }} aria-label="Eshitish"><Icon name="speaker" size={18} /></button>
+              <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label="Eshitish"><Icon name="speaker" size={18} /></button>
               <span><span className="block font-semibold">{en}</span>{uz && <span className="block text-[14px] text-muted">{uz}</span>}</span>
             </li>
           ))}
@@ -224,7 +224,7 @@ function Audio({ audio, color }) {
         <div className="flex-1 min-w-[200px]"><h3 className="text-xl font-bold">{audio.title}</h3><p className="text-sm text-muted">Avval savollarni o‘qing, keyin tinglang.</p>{!ok && <p className="text-sm text-red-700">Brauzeringiz ovozli o‘qishni qo‘llamaydi — Chrome yoki Edge’dan foydalaning.</p>}</div>
         <button className="btn-ghost h-10" onClick={() => setShow(!show)}>{show ? 'Matnni yashirish' : 'Matnni ko‘rish'}</button>
       </div>
-      {show && <div className="flex flex-col gap-1.5 text-[15px] border-t border-line pt-3">{audio.script.map(([w, l], i) => <p key={i}><strong className="mr-2" style={{ color }}>{audio.names[w]}:</strong>{l}</p>)}</div>}
+      {show && <div className="flex flex-col gap-1.5 text-[15px] border-t border-line pt-3">{audio.script.map(([w, l], i) => <p key={i}><strong className="mr-2" style={{ color: tone(color) }}>{audio.names[w]}:</strong>{l}</p>)}</div>}
     </div>
   )
 }
@@ -244,7 +244,7 @@ function Task({ task, color, onDone }) {
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn-ghost h-11" onClick={() => speak(task.prompt)}><Icon name="speaker" />Savolni eshitish</button>
           <button className="btn-dark" onClick={() => setLeft(task.seconds || 60)}><Icon name="clock" />Taymer: {task.seconds || 60} soniya</button>
-          {left > 0 && <span className="font-display text-3xl font-bold" aria-live="polite" style={{ color }}>{left}</span>}
+          {left > 0 && <span className="font-display text-3xl font-bold" aria-live="polite" style={{ color: tone(color) }}>{left}</span>}
         </div>
         <p className="text-sm text-muted">Javobingizni telefoningizga yozib oling va qayta tinglang: pauzalar, “ee…” lar va takrorlangan so‘zlarni sanang.</p>
       </div>

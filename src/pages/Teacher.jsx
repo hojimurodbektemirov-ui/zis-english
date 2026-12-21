@@ -6,7 +6,7 @@ import { Icon, Stat, Bar, Empty } from '../components/ui.jsx'
 import ClassExamResults from '../components/ClassExamResults.jsx'
 import StaffXp from '../components/StaffXp.jsx'
 
-const cellStyle = (v) => v == null ? 'bg-paper text-gray-500' : v < 50 ? 'bg-[#C2410C] text-white' : v < 70 ? 'bg-[#FED7AA] text-[#7C2D12]' : v < 85 ? 'bg-[#BFDBFE] text-[#1E3A8A]' : 'bg-[#1D4ED8] text-white'
+const cellStyle = (v) => v == null ? 'bg-paper text-muted' : v < 50 ? 'bg-[#C2410C] text-white' : v < 70 ? 'bg-[#FED7AA] text-[#7C2D12]' : v < 85 ? 'bg-[#BFDBFE] text-[#1E3A8A]' : 'bg-[#1D4ED8] text-white'
 
 export default function Teacher() {
   const { user, toast, refresh } = useApp()
@@ -41,7 +41,7 @@ export default function Teacher() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap justify-between items-end gap-4">
         <div><p className="eyebrow">O‘qituvchi paneli</p><h1 className="text-4xl font-bold">{cls ? `${cls.name} sinf` : 'Sinflarim'}</h1>{cls && <p className="text-muted mt-1">Qo‘shilish kodi: <strong className="tracking-widest text-ink">{cls.joinCode}</strong></p>}</div>
-        <div role="group" aria-label="Sinf" className="flex gap-2 flex-wrap">{classes.map((c) => <button key={c.id} onClick={() => setCid(c.id)} className={c.id === cid ? 'btn-dark h-11' : 'btn-ghost h-11'}>{c.name} <span className="opacity-60 text-sm">{c.students}</span></button>)}</div>
+        <div role="group" aria-label="Sinf" className="flex gap-2 flex-wrap">{classes.map((c) => <button key={c.id} onClick={() => setCid(c.id)} className={c.id === cid ? 'btn-dark h-11' : 'btn-ghost h-11'}>{c.name} <span className="opacity-85 text-sm">{c.students}</span></button>)}</div>
       </div>
       {user.role === 'teacher' && <StaffXp />}
 

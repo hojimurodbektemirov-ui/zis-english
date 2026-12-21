@@ -48,7 +48,7 @@ export default function Home() {
         {kid && <Koko size={150} className="bob shrink-0" mood="happy" />}
         <div className="relative flex-[999_1_380px] min-w-0 flex flex-col gap-3">
           {kid && <div className="self-start bg-white text-ink rounded-[22px_22px_22px_6px] px-5 py-3 font-kid font-semibold text-lg">Hello, {user.fullName.split(' ')[0]}! Bugun o‘ynaymizmi?</div>}
-          <p className="text-sm font-bold uppercase tracking-[.08em] opacity-80">{E.BAND_LABEL[band]} · {user.grade}-sinf{cls ? ` · ${cls.name}` : ''}</p>
+          <p className="text-sm font-bold uppercase tracking-[.08em] opacity-95">{E.BAND_LABEL[band]} · {user.grade}-sinf{cls ? ` · ${cls.name}` : ''}</p>
           <h1 className={`text-4xl sm:text-5xl font-bold leading-[1.05] ${kid ? 'font-kid' : ''}`}>{kid ? 'O‘ynab o‘rganamiz!' : band === 'exam' ? 'Bugun maqsad sari bir qadam.' : `Salom, ${user.fullName.split(' ')[0]}!`}</h1>
           <div className="flex flex-wrap gap-3 mt-2">
             <Link to={nextHref} className={kid ? 'kid-btn bg-sun text-ink h-14 px-7 text-lg inline-flex items-center' : 'btn-lime h-14 px-6'}>Darsni davom ettirish <Icon name="arrow" /></Link>

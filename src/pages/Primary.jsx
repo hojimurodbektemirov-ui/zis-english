@@ -17,10 +17,10 @@ export function PrimaryGrade({ g }) {
       <section className="gr-kids">
         <b aria-hidden="true">{g}</b>
         <div className="flex-1 min-w-[240px]">
-          <p className="text-sm font-bold uppercase tracking-wide opacity-70">{G.level} · {G.book}</p>
+          <p className="text-sm font-bold uppercase tracking-wide opacity-90">{G.level} · {G.book}</p>
           <h1 className="text-4xl font-bold font-kid">{g}-sinf · English</h1>
           <p className="opacity-80 mt-1 max-w-2xl">{G.profile}</p>
-          <p className="opacity-80 mt-1 text-sm">Haftasiga 7 dars × 45 daqiqa · {G.period} · {G.units.filter((u) => !u.review).length} unit + {G.units.filter((u) => u.review).length} takror</p>
+          <p className="opacity-95 mt-1 text-sm">Haftasiga 7 dars × 45 daqiqa · {G.period} · {G.units.filter((u) => !u.review).length} unit + {G.units.filter((u) => u.review).length} takror</p>
         </div>
       </section>
 

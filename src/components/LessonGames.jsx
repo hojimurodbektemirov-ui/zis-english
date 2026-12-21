@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Icon, shuffle } from './ui.jsx'
+import { Icon, shuffle, tone } from './ui.jsx'
 import { speak, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import { useApp } from '../App.jsx'
 import { EARNS_XP } from '../lib/engine.js'
@@ -121,7 +121,7 @@ export function Cards({ vocab, userId, color, onFinish, limit = 20 }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <p className="text-sm text-muted">Qolgan kartalar: {queue.length} · esladingiz: {firstTry.current}</p>
-      <button onClick={() => setFlip(!flip)} className="w-full max-w-md min-h-[200px] rounded-[28px] border-2 p-6 grid place-items-center text-center transition pop" key={card[0] + flip} style={{ borderColor: color, background: flip ? color + '12' : '#fff' }} aria-label="Kartani aylantirish">
+      <button onClick={() => setFlip(!flip)} className="w-full max-w-md min-h-[200px] rounded-[28px] border-2 p-6 grid place-items-center text-center transition pop" key={card[0] + flip} style={{ borderColor: color, background: flip ? color + '12' : 'var(--surface)' }} aria-label="Kartani aylantirish">
         <span>
           <span className="block font-display text-3xl sm:text-4xl font-bold">{flip ? card[1] : card[0]}</span>
           <span className="block text-sm text-muted mt-2">{flip ? card[0] : 'Tarjimasini eslang, keyin bosing'}</span>
@@ -317,7 +317,7 @@ function Blitz({ lesson, color, onFinish }) {
       <div className="flex items-center gap-4">
         <div className={`w-16 h-16 rounded-full grid place-items-center font-display text-2xl font-bold ${left <= 10 ? 'bg-red-100 text-red-700' : 'bg-white border border-line'}`} role="timer">{left}</div>
         <div className="flex-1"><p className="font-display text-3xl font-bold">{pts} <span className="text-base text-muted font-semibold">ball</span></p><p className="text-sm text-muted">{right} to‘g‘ri</p></div>
-        <div className="text-right"><p className="text-sm text-muted">Kombo</p><p className="font-display text-2xl font-bold" style={{ color }}>{streak > 0 ? `🔥 ${streak}` : '—'} {mult > 1 && <span className="text-base">×{mult}</span>}</p></div>
+        <div className="text-right"><p className="text-sm text-muted">Kombo</p><p className="font-display text-2xl font-bold" style={{ color: tone(color) }}>{streak > 0 ? `🔥 ${streak}` : '—'} {mult > 1 && <span className="text-base">×{mult}</span>}</p></div>
       </div>
       <p className="font-display text-xl sm:text-2xl font-bold">{q.text}</p>
       <div className="grid sm:grid-cols-2 gap-3">
