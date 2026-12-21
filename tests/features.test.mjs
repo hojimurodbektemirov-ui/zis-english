@@ -162,7 +162,7 @@ test('yil yakuni va sayohat kunlari', async () => {
   // 31-dekabr 20:00 UTC — Toshkentda allaqachon yangi yil: 2026 ga kirmaydi
   const logs = [log('2026-03-01T06:00:00Z', 25), log('2026-03-02T06:00:00Z', 40, 'vocab'), log('2026-05-05T06:00:00Z', 5), log('2026-12-31T20:00:00Z', 90)]
   const r = yearReview(logs, 2026)
-  assert.deepEqual([r.xp, r.bestMonth, r.longest, r.lessons], [70, 2, 2, 2])
+  assert.deepEqual([r.xp, r.bestMonth, r.activeDays, r.bestDay, r.lessons], [70, 2, 3, 40, 2])
   assert.equal(yearReview([], 2026).xp, 0)
   assert.equal(tripDays('t', logs), 3)
   assert.equal(tripDays('t', logs, 7), 7)
