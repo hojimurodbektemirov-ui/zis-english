@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
 import Takeaway, { TakeawayBank } from '../components/Takeaway.jsx'
-import { reviewWriting } from '../lib/localAi.js'
+import { api, MODE } from '../lib/api.js'
+import CueCard from '../components/CueCard.jsx'
+import BandCalculator from '../components/BandCalculator.jsx'
+import IeltsMissions from '../components/IeltsMissions.jsx'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
 import Course from '../components/Course.jsx'
 import ListeningWords from '../components/ListeningWords.jsx'
 import { IELTS_COURSE } from '../data/course/ielts.js'
-import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
+import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL } from '../data/exams.js'
 
-const TABS = [['course', 'Darslar'], ['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
+const TABS = [['course', 'Darslar'], ['missions', 'Missiyalar'], ['overview', 'Umumiy'], ['calc', 'Kalkulyator'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
 
 // IELTS bo'limi — faqat login qilgan foydalanuvchilar uchun (App.jsx dagi RequireLogin)
 export default function Ielts() {
@@ -30,22 +33,21 @@ export default function Ielts() {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       <SaveStatus status={status} error={error} />
       {tab === 'course' && <Course course={IELTS_COURSE} color="#0F766E" soft="#E6F6F3" userId={user.id} />}
+      {tab === 'missions' && <IeltsMissions rows={rows} userId={user.id} onGo={setTab} />}
       {tab === 'overview' && <Overview rows={rows} />}
+      {tab === 'calc' && <BandCalculator />}
       {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
       {tab === 'listening' && <Tabs tabs={[['words', 'Listening Words'], ['test', 'Section 1 testi']]} value={lsub} onChange={setLsub} />}
       {tab === 'listening' && lsub === 'words' && <ListeningWords />}
       {tab === 'listening' && lsub === 'test' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
       {tab === 'writing' && <Writing onDone={(task, r, text, prompt) => save({ section: 'writing', label: 'Writing ' + task, band: r.overall, details: { task, prompt, text, criteria: r.criteria, words: r.stats.words } })} />}
-      {tab === 'speaking' && <Speaking />}
+      {tab === 'speaking' && <Speaking save={save} />}
     </div>
   )
 }
 
 function Overview({ rows }) {
-  const [raw, setRaw] = useState({ listening: 30, reading: 30, writing: 6, speaking: 6 })
-  const lb = rawToBand(raw.listening, 'listening'), rb = rawToBand(raw.reading, 'reading')
-  const overall = overallBand([lb, rb, +raw.writing, +raw.speaking])
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
@@ -56,19 +58,6 @@ function Overview({ rows }) {
             <p className="text-[15px] text-muted leading-relaxed">{d}</p>
           </div>
         ))}
-      </div>
-
-      <div className="card p-6 flex flex-col gap-5">
-        <div><h2 className="text-2xl font-bold">Band kalkulyatori</h2><p className="text-muted text-sm">Listening va Reading — 40 tadan to‘g‘ri javoblar soni. Jadval taxminiy (Academic).</p></div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          {[['listening', 'Listening (0–40)', 40, 1, lb], ['reading', 'Reading (0–40)', 40, 1, rb], ['writing', 'Writing band', 9, 0.5, +raw.writing], ['speaking', 'Speaking band', 9, 0.5, +raw.speaking]].map(([k, l, max, step, band]) => (
-            <label key={k} className="flex flex-col gap-2 text-sm font-semibold">
-              <span className="flex justify-between"><span>{l}: {raw[k]}</span><span className="text-teal">Band {band}</span></span>
-              <input type="range" min={0} max={max} step={step} value={raw[k]} onChange={(e) => setRaw({ ...raw, [k]: +e.target.value })} className="accent-[#0F766E]" />
-            </label>
-          ))}
-        </div>
-        <div className="flex items-baseline gap-3"><span className="text-muted font-semibold">Umumiy (Overall):</span><span className="font-display text-5xl font-bold">{overall}</span></div>
       </div>
 
       <div className="card p-6 flex flex-col gap-3">
@@ -142,9 +131,20 @@ function Writing({ onDone }) {
   const [t2, setT2] = useState(0)
   const [text, setText] = useState('')
   const [res, setRes] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const { award, daily } = useApp()
+  const used = daily?.counts?.ai || 0
   const min = task === 't1' ? WRITING_T1.minWords : 250
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
-  function check() { const r = reviewWriting(text, min); setRes(r); onDone(task === 't1' ? 'Task 1' : 'Task 2', r, text, task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]) }
+  // Writing Checker: server ulangan bo'lsa AI (Claude), aks holda oflayn baholovchi (api.aiReview o'zi tanlaydi)
+  async function check() {
+    const prompt = task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]
+    setBusy(true)
+    const r = await api.aiReview('writing', { text, minWords: min, prompt, exam: 'ielts' })
+    setRes(r); setBusy(false)
+    onDone(task === 't1' ? 'Task 1' : 'Task 2', r, text, prompt)
+    await award({ activity: 'ai', accuracy: Math.min(1, r.overall / 9 + 0.2), ref: 'ai-iw-' + task + t2 + '-' + words, topic: 'Writing' })
+  }
   function pick(k, i = 0) { setTask(k); setT2(i); setRes(null); setText('') }
   return (
     <div className="flex flex-col lg:flex-row gap-5 items-start">
@@ -163,18 +163,19 @@ function Writing({ onDone }) {
         <textarea id="ielts-essay" value={text} onChange={(e) => setText(e.target.value)} rows={12} className="w-full rounded-2xl border border-line p-4 text-[16px] leading-relaxed outline-none focus:border-indigo resize-y" placeholder="Inglizcha yozing. Xatboshilar orasida bo‘sh qator qoldiring." />
         <div className="flex flex-wrap justify-between items-center gap-3">
           <span className={`font-semibold text-sm ${words >= min ? 'text-green-700' : 'text-muted'}`}>{words} / {min} so‘z</span>
-          <button onClick={check} disabled={words < 50} className="btn-indigo"><Icon name="check" />Tekshirish</button>
+          <button onClick={check} disabled={busy || words < 50} className="btn-indigo"><Icon name="check" />{busy ? 'Tekshirilmoqda…' : 'Writing Checker'}</button>
         </div>
       </div>
       <div className="lg:w-[360px] w-full card p-6 flex flex-col gap-4">
         {!res ? (
-          <><h2 className="font-bold text-lg">Baholash mezonlari</h2>{['Task Achievement / Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range & Accuracy'].map((x) => <p key={x} className="text-[15px] text-muted">{x}</p>)}<p className="text-[13px] text-muted">Avtomatik baho taxminiy — qoidalar asosida. Aniq baho uchun o‘qituvchingizga ko‘rsating.</p></>
+          <><h2 className="font-bold text-lg">Baholash mezonlari</h2>{['Task Achievement / Response', 'Coherence & Cohesion', 'Lexical Resource', 'Grammatical Range & Accuracy'].map((x) => <p key={x} className="text-[15px] text-muted">{x}</p>)}<p className="text-[13px] text-muted">{MODE === 'supabase' ? 'Baholovchi: sun’iy intellekt (server) — xatolar ro‘yxati va tavsiyalar bilan.' : 'Demo rejimda oflayn baholovchi — taxminiy.'} XP kuniga {Math.max(0, 3 - used)} marta qoldi.</p></>
         ) : (
           <>
             <div className="flex justify-between items-baseline"><h2 className="font-bold text-lg">Taxminiy band</h2><span className="font-display text-5xl font-bold">{res.overall}</span></div>
             {res.criteria.map((c) => <div key={c.name} className="flex flex-col gap-1"><div className="flex justify-between text-sm"><span>{c.name}</span><strong>{c.score}</strong></div><Bar pct={(c.score / 9) * 100} h={6} color="#0F766E" /></div>)}
-            {res.mistakes.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">XATOLAR</p>{res.mistakes.map((m, i) => <p key={i} className="text-sm"><s className="text-red-700">{m.bad}</s> → <strong className="text-green-700">{m.good}</strong> — {m.why}</p>)}</div>}
-            {res.tips.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">TAVSIYALAR</p>{res.tips.map((t, i) => <p key={i} className="text-sm">{t}</p>)}</div>}
+            {res.mistakes?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">XATOLAR</p>{res.mistakes.map((m, i) => <p key={i} className="text-sm"><s className="text-red-700">{m.bad}</s> → <strong className="text-green-700">{m.good}</strong> — {m.why}</p>)}</div>}
+            {res.tips?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">TAVSIYALAR</p>{res.tips.map((t, i) => <p key={i} className="text-sm">{t}</p>)}</div>}
+            {res.source === 'offline' && <p className="text-[12px] text-muted">Oflayn baholash — taxminiy.</p>}
           </>
         )}
       </div>
@@ -205,23 +206,11 @@ function Chart() {
   )
 }
 
-function Speaking() {
-  const [part, setPart] = useState(1)
-  const [phase, setPhase] = useState(null) // 'prep' | 'talk'
-  const [left, setLeft] = useState(0)
-  const timer = useRef(null)
-  useEffect(() => () => clearInterval(timer.current), [])
-  function run(kind) {
-    clearInterval(timer.current)
-    setPhase(kind); setLeft(kind === 'prep' ? 60 : 120)
-    timer.current = setInterval(() => setLeft((s) => {
-      if (s <= 1) { clearInterval(timer.current); if (kind === 'prep') { speak('Please start speaking now.'); setTimeout(() => run('talk'), 600) } else { setPhase('done'); speak('Thank you.') } return 0 }
-      return s - 1
-    }), 1000)
-  }
+function Speaking({ save }) {
+  const [part, setPart] = useState(2)
   return (
     <div className="flex flex-col gap-5">
-      <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2'], [3, 'Part 3']]} value={part} onChange={setPart} />
+      <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2 · Cue Card'], [3, 'Part 3']]} value={part} onChange={setPart} />
       {part === 1 && (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
           {SPEAKING.part1.map(([t, qs]) => (
@@ -233,19 +222,7 @@ function Speaking() {
           <p className="text-sm text-muted">Har bir savolga 2–3 gap bilan javob bering: javob + sabab + misol.</p>
         </div>
       )}
-      {part === 2 && (
-        <div className="card p-6 sm:p-8 flex flex-col gap-4 max-w-2xl">
-          <p className="eyebrow">Cue card · 1 daqiqa tayyorgarlik, 2 daqiqa nutq</p>
-          <h2 className="text-2xl font-bold">{SPEAKING.part2.title}</h2>
-          <p className="font-semibold">You should say:</p>
-          <ul className="list-disc pl-6 flex flex-col gap-1">{SPEAKING.part2.points.map((p) => <li key={p}>{p}</li>)}</ul>
-          <div className="flex flex-wrap items-center gap-4 mt-2">
-            <button className="btn-dark" onClick={() => run('prep')}><Icon name="clock" />{phase ? 'Qaytadan' : 'Boshlash'}</button>
-            {phase && phase !== 'done' && <span className="font-display text-4xl font-bold" aria-live="polite">{phase === 'prep' ? 'Tayyorgarlik' : 'Gapiring'} · {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>}
-            {phase === 'done' && <span className="chip bg-green-100 text-green-800">Vaqt tugadi — barakalla!</span>}
-          </div>
-        </div>
-      )}
+      {part === 2 && <CueCard onSaved={save} />}
       {part === 3 && (
         <div className="card p-6 flex flex-col gap-3 max-w-2xl">
           <h2 className="text-xl font-bold">Muhokama savollari</h2>
