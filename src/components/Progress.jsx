@@ -210,7 +210,7 @@ export function AchievementsCard({ data, user, compact = false }) {
       )}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><p className="eyebrow">Yutuqlar</p><h2 id="ach-h" className="text-xl font-bold">{earned} / {total} medal</h2></div>
-        {compact && <Link to="/app/profile#yutuqlar" className="text-indigo font-semibold text-sm">Hammasi →</Link>}
+        {compact && <Link to="/app/profile#yutuqlar" className="py-2 text-indigo font-semibold text-sm">Hammasi →</Link>}
       </div>
       <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))]">
         {shown.map((a, i) => (
@@ -259,7 +259,7 @@ export function IeltsGoalCard({ data, user }) {
       <div className="flex flex-wrap gap-3">
         <div className="flex-1 min-w-[140px] rounded-2xl bg-indigo-soft p-4">
           <p className="text-[13px] text-muted">Imtihongacha</p>
-          {left == null ? <button onClick={() => setEdit(true)} className="font-semibold text-indigo mt-1">Sanani belgilang</button>
+          {left == null ? <button onClick={() => setEdit(true)} className="font-semibold text-indigo py-2">Sanani belgilang</button>
             : <p className="font-display text-3xl font-bold">{left < 0 ? 'o‘tdi' : <><CountUp value={left} /> <span className="text-base font-medium text-muted">kun</span></>}</p>}
         </div>
         <div className="flex-1 min-w-[140px] rounded-2xl bg-paper p-4">

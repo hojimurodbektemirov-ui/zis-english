@@ -143,7 +143,7 @@ function Shell() {
   return (
     <div className={`min-h-screen ${kid ? 'bg-[#FFF7E8]' : 'bg-paper'}`}>
       <header className={`bg-white border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-2 sm:gap-4">
+        <div className="max-w-[1240px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 h-[68px] flex items-center gap-1 min-[360px]:gap-2 sm:gap-4">
           <Link to="/app" aria-label="Bosh sahifa" className="shrink-0"><Logo kid={kid} compact={user.role === 'student'} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
           <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
@@ -153,9 +153,9 @@ function Shell() {
           <ThemeToggle />
           <VoiceSettings />
           {E.EARNS_XP(user.role) && (
-            <div className="flex items-center gap-2">
-              <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-2.5 sm:px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
-              <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-2.5 sm:px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
+            <div className="flex items-center gap-1 min-[360px]:gap-2">
+              <Link to="/app" className="chip bg-orange-50 text-flame h-10 px-2 sm:px-3 text-[15px]" title="Kunlik zanjir"><Icon name="flame" size={18} />{user.streakCount}</Link>
+              <Link to="/app/shop" className="chip bg-amber-50 text-amber-800 h-10 px-2 sm:px-3 text-[15px]" title="Tangalar"><Icon name="coin" size={18} />{user.coins}</Link>
               <Link to="/app/league" className="chip h-10 px-3 text-[15px] hidden sm:inline-flex" style={{ background: tier.color + '22', color: '#0B1020' }} title="Liga"><Icon name="trophy" size={18} />{tier.name}</Link>
               <Link to="/app/profile" className="hidden lg:flex items-center gap-2 h-10 pl-1 pr-3 rounded-full bg-indigo-soft" title={`Daraja ${lp.level}`}>
                 <UserAvatar u={user} size={32} />
@@ -164,11 +164,11 @@ function Shell() {
               </Link>
             </div>
           )}
-          <button onClick={logout} className="w-10 h-10 rounded-full grid place-items-center hover:bg-paper" aria-label="Chiqish"><Icon name="logout" /></button>
+          <button onClick={logout} className="w-10 h-10 shrink-0 rounded-full grid place-items-center hover:bg-paper" aria-label="Chiqish"><Icon name="logout" /></button>
         </div>
       </header>
 
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+      <div className="max-w-[1240px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
         <nav aria-label="Asosiy menyu" className="lg:w-[220px] shrink-0">
           <ul className="flex lg:flex-col gap-1 overflow-x-auto lg:sticky lg:top-[92px] pb-1">
             {items.map(([k, icon, label]) => (

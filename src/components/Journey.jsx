@@ -52,7 +52,7 @@ export function YearCard({ data }) {
   return (
     <section className="rounded-[28px] p-6 sm:p-8 bg-[#1E1B4B] text-white grid gap-8 lg:grid-cols-2 items-end" aria-labelledby="year-h">
       <div className="flex flex-col gap-5">
-        <div><h2 id="year-h" className="text-3xl font-bold">{year}-yildagi natijangiz</h2><p className="text-white/75 mt-1">Eng faol oy: {MON[r.bestMonth]} ({num(max)} XP)</p></div>
+        <div><h2 id="year-h" className="text-2xl sm:text-3xl font-bold">{year}-yildagi natijangiz</h2><p className="text-white/75 mt-1">Eng faol oy: {MON[r.bestMonth]} ({num(max)} XP)</p></div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
           {[['Yig‘ilgan XP', num(r.xp)], ['Faol kunlar', r.activeDays], ['Tugatilgan darslar', r.lessons], ['Bir kunlik rekord', num(r.bestDay) + ' XP']].map(([l, v]) => <div key={l} className="flex flex-col-reverse"><dt className="text-white/75 text-sm">{l}</dt><dd className="font-display text-3xl font-bold">{v}</dd></div>)}
         </dl>
