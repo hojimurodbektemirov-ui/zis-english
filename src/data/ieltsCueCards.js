@@ -1,0 +1,86 @@
+// IELTS Speaking Part 2 — cue card'lar (ZIS uchun o'zimiz yozgan mavzular va namunalar).
+// Har bir kartada: 4 band, Part 3 davom savollari, foydali iboralar va Band 7+ namuna javob.
+export const CUE_CARDS = [
+  {
+    id: 'place-visit', topic: 'Places',
+    title: 'Describe a place in your country that you would like to visit.',
+    points: ['where it is', 'how you know about it', 'what you would do there', 'and explain why you would like to visit it.'],
+    part3: ['Why do people like travelling to new places?', 'How has tourism changed in your country in recent years?', 'What are the disadvantages of tourism for local people?', 'Will people travel more or less in the future? Why?'],
+    phrases: ['It has been on my bucket list for ages', 'breathtaking scenery', 'off the beaten track', 'to soak up the atmosphere', 'what really draws me to it is'],
+    model: 'The place I would love to visit is the Chimgan mountains, which are about two hours from Tashkent. I first heard about them from my cousin, who went hiking there last summer and showed me some breathtaking photos of the peaks. If I went, I would spend at least two days there. I would hike to one of the viewpoints early in the morning, try the local food in a small guesthouse and maybe take the chairlift to the top. What really draws me to it is the contrast with city life. In Tashkent everything is busy and noisy, but in the mountains you can breathe fresh air and simply enjoy the silence. I also think it would be a great chance to spend time with my family without phones, so it has been on my bucket list for quite a while.',
+  },
+  {
+    id: 'helpful-person', topic: 'People',
+    title: 'Describe a person who has helped you a lot in your studies.',
+    points: ['who this person is', 'how you know them', 'how they helped you', 'and explain how you feel about this person.'],
+    part3: ['What qualities make a good teacher?', 'Is it better to learn from a teacher or from the internet?', 'Should parents help children with homework?', 'How will education change in the next twenty years?'],
+    phrases: ['a real role model', 'to push me out of my comfort zone', 'I owe a lot to', 'patient and encouraging', 'it made a huge difference'],
+    model: 'I would like to talk about my maths teacher, Mrs Karimova, who taught me from grade six to grade eight. At the beginning I was quite weak at maths and honestly I was a bit afraid of the subject. She noticed this and offered to stay after lessons twice a week to explain the topics I found difficult. What I appreciated most was that she never made me feel stupid. She was patient and encouraging, and she always pushed me out of my comfort zone with slightly harder problems. Thanks to her I passed the regional olympiad last year, which I could not have imagined before. I feel really grateful to her, and in a way she is a role model for me because she showed me that hard work matters more than talent.',
+  },
+  {
+    id: 'book', topic: 'Media',
+    title: 'Describe a book you read that you found useful.',
+    points: ['what the book is', 'when you read it', 'what it is about', 'and explain why you found it useful.'],
+    part3: ['Do young people read less than before?', 'Are e-books better than paper books?', 'Why do some books become popular all over the world?', 'Should schools make students read certain books?'],
+    phrases: ['a real page-turner', 'it changed the way I think about', 'practical tips', 'I would highly recommend it', 'it opened my eyes to'],
+    model: 'One book that I found really useful is a book about building good habits, which I read during the summer holidays last year. My older brother recommended it because he knew I was always complaining that I had no time. The main idea of the book is that small changes, repeated every day, can lead to big results over time. For example, instead of planning to study for three hours, you start with ten minutes and slowly increase it. What made it useful for me was that the advice was very practical. After reading it, I started a simple routine of learning ten new English words every morning, and now it feels completely natural. It opened my eyes to how much small actions matter, so I would highly recommend it to other students.',
+  },
+  {
+    id: 'technology', topic: 'Technology',
+    title: 'Describe a piece of technology that you use every day.',
+    points: ['what it is', 'how long you have had it', 'what you use it for', 'and explain how your life would be different without it.'],
+    part3: ['How has technology changed the way people communicate?', 'Do children spend too much time on devices?', 'What technology will be most important in the future?', 'Can technology make people less social?'],
+    phrases: ['I can’t imagine my life without', 'it saves me a lot of time', 'user-friendly', 'to keep in touch with', 'a double-edged sword'],
+    model: 'The piece of technology I use every single day is my laptop. I have had it for about two years; my parents bought it for me when I started preparing for exams. I use it for many different things. Mostly I study on it, for example I watch online lessons and practise English on learning platforms, but I also use it to keep in touch with my friends and to edit short videos, which is my hobby. Without it my life would be much more difficult. I would have to go to the library for information and I would probably spend more time travelling to tutors. On the other hand, I sometimes think it is a double-edged sword, because it is very easy to waste hours on games, so I try to use it wisely.',
+  },
+  {
+    id: 'celebration', topic: 'Events',
+    title: 'Describe a celebration or festival you enjoyed.',
+    points: ['what it was', 'when and where it took place', 'who you were with', 'and explain why you enjoyed it.'],
+    part3: ['Why are traditional festivals important?', 'Are celebrations today different from those in the past?', 'Do people spend too much money on celebrations?', 'Should children learn about festivals from other countries?'],
+    phrases: ['a festive atmosphere', 'to get together with relatives', 'a long-standing tradition', 'it was a memorable day', 'the highlight of the day'],
+    model: 'I would like to describe Navruz, which we celebrated at my grandparents’ house in the village last March. It is a long-standing tradition in Uzbekistan to welcome spring on the twenty-first of March. That day almost all of my relatives got together, so there were more than thirty people. The highlight of the day was cooking sumalak. The women stirred it all night in a huge pot and we, the children, took turns helping and making wishes. In the afternoon we played traditional games in the garden and ate plov together. I enjoyed it so much because there was a really festive atmosphere and I could see cousins I had not met for a long time. It was a memorable day and it reminded me how important family is.',
+  },
+  {
+    id: 'skill', topic: 'Learning',
+    title: 'Describe a skill you would like to learn in the future.',
+    points: ['what the skill is', 'why you want to learn it', 'how you would learn it', 'and explain how this skill would help you.'],
+    part3: ['Which skills are most important for young people today?', 'Is it easier to learn new skills as a child or as an adult?', 'Should schools teach practical skills like cooking?', 'How do people usually learn new skills nowadays?'],
+    phrases: ['I have always been fascinated by', 'to pick up a skill', 'step by step', 'in the long run', 'a valuable skill'],
+    model: 'A skill I would really like to learn is programming, especially creating mobile apps. I have always been fascinated by how a simple idea can turn into an application that thousands of people use. I think I would learn it step by step. First I would take an online course in Python or JavaScript, and then I would join our school programming club to practise with other students and get feedback. I would also try to build a small project, for example an app that reminds students about homework. In the long run this skill would help me a lot, because I am planning to study computer science at university. Even if I choose another career, it is a valuable skill that teaches you to think logically and solve problems.',
+  },
+  {
+    id: 'sport', topic: 'Hobbies',
+    title: 'Describe a sport or physical activity you enjoy.',
+    points: ['what it is', 'when you started doing it', 'how often and where you do it', 'and explain why you enjoy it.'],
+    part3: ['Why do some people not do any exercise?', 'Should the government encourage people to play sport?', 'Is professional sport too commercial today?', 'How can schools make students more active?'],
+    phrases: ['to stay in shape', 'to blow off steam', 'team spirit', 'I got hooked on it', 'it clears my head'],
+    model: 'The physical activity I enjoy most is football. I started playing when I was about eight, when my father took me to a local club, and I got hooked on it almost immediately. Now I play three times a week: twice with the school team in the sports hall and once on Saturdays with my friends in the park near my house. There are several reasons why I enjoy it. Firstly, it helps me stay in shape, which is important because I spend a lot of time sitting and studying. Secondly, it is a great way to blow off steam after a stressful day. But what I like most is the team spirit. When we win a match together, the feeling is amazing, and even when we lose, we support each other.',
+  },
+  {
+    id: 'decision', topic: 'Experiences',
+    title: 'Describe an important decision you made.',
+    points: ['what the decision was', 'when you made it', 'how you made it', 'and explain why it was important.'],
+    part3: ['Should parents make important decisions for teenagers?', 'Why do some people find it hard to make decisions?', 'Are decisions easier to make today than in the past?', 'Is it better to decide quickly or slowly?'],
+    phrases: ['to weigh up the pros and cons', 'it was a turning point', 'I was torn between', 'looking back', 'it paid off'],
+    model: 'An important decision I made was choosing to move to an international school two years ago. At that time I was torn between staying with my old classmates and taking a new opportunity. I remember sitting with my parents and weighing up the pros and cons. On one hand, I would lose my close friends and have to adapt to a much harder programme in English. On the other hand, I knew it would improve my language skills and give me more chances to study abroad. In the end I decided to move. The first months were difficult, but looking back, it was a turning point in my life. My English improved enormously and I became more independent, so I can definitely say the decision paid off.',
+  },
+  {
+    id: 'environment', topic: 'Environment',
+    title: 'Describe something you do to protect the environment.',
+    points: ['what you do', 'when you started doing it', 'how difficult it is', 'and explain why you think it is important.'],
+    part3: ['What is the biggest environmental problem in your country?', 'Who should be responsible for protecting the environment?', 'Can individuals really make a difference?', 'How can schools teach children about the environment?'],
+    phrases: ['to cut down on', 'single-use plastic', 'to raise awareness', 'every little helps', 'a sustainable lifestyle'],
+    model: 'Something I do to protect the environment is trying to cut down on single-use plastic. I started about a year ago, after our biology teacher showed us a documentary about plastic in the oceans, which really shocked me. Now I always carry a reusable water bottle and a cloth bag, and I ask my family not to take plastic bags in the supermarket. To be honest, it is not always easy, because many products are still wrapped in plastic and sometimes I simply forget my bag. However, I think it is important because plastic takes hundreds of years to break down. I believe every little helps, and if many people change small habits, it can make a real difference. I also try to raise awareness among my friends.',
+  },
+  {
+    id: 'advice', topic: 'People',
+    title: 'Describe a time when someone gave you good advice.',
+    points: ['who gave you the advice', 'what the advice was', 'whether you followed it', 'and explain why it was good advice.'],
+    part3: ['Do young people prefer advice from parents or friends?', 'Is it good to ask strangers online for advice?', 'Why do some people never listen to advice?', 'What kind of advice do older people usually give?'],
+    phrases: ['to take someone’s advice', 'it was eye-opening', 'it stuck with me', 'to keep things in perspective', 'I am glad I listened'],
+    model: 'I would like to talk about some advice my grandfather gave me before my first big exam. I was extremely nervous and could not sleep. He told me that an exam is only one day, but the knowledge stays with you for life, so I should focus on understanding, not on the mark. It sounds simple, but it really helped me keep things in perspective. I followed his advice: instead of memorising answers the night before, I reviewed the key ideas calmly and went to bed early. The next day I felt much more relaxed and I actually got a good result. It was good advice because it changed my attitude to studying in general, and it has stuck with me ever since. I am really glad I listened to him.',
+  },
+]
+
+export const cueCard = (id) => CUE_CARDS.find((c) => c.id === id)
