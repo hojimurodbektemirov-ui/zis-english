@@ -14,19 +14,19 @@ export default function IeltsMissions({ rows, userId, onGo }) {
     <div className="flex flex-col gap-5">
       <div className="card p-6 flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h2 className="text-2xl font-bold flex-1">IELTS Missiyalari</h2>
+          <h2 className="text-2xl font-bold flex-1">4 haftalik IELTS reja</h2>
           <span className="font-display text-3xl font-bold">{st.count}<span className="text-muted text-xl">/{st.total}</span></span>
         </div>
         <Bar pct={(st.count / st.total) * 100} color="#0F766E" />
-        <p className="text-sm text-muted">4 haftalik yo‘l: har hafta 5 ta missiya. Testlar va AI tahlillari avtomatik belgilanadi; darslarni o‘zingiz belgilaysiz. Keyingi hafta oldingisidan 3 ta missiya bajarilganda ochiladi.</p>
+        <p className="text-sm text-muted">Har hafta 5 ta vazifa. Testlar va AI tahlillari avtomatik belgilanadi; darslarni o‘zingiz belgilaysiz. Keyingi hafta oldingisidan 3 ta missiya bajarilganda ochiladi.</p>
         {st.next && (
           <button onClick={() => onGo(st.next.tab)} className="self-start flex items-center gap-3 rounded-2xl bg-[#E6F6F3] px-4 py-3 text-left hover:brightness-95">
             <Icon name="target" className="text-teal shrink-0" />
-            <span><span className="block text-[13px] font-bold text-teal">KEYINGI MISSIYA</span><span className="font-semibold">{st.next.title}</span></span>
+            <span><span className="block text-[13px] font-bold text-teal">KEYINGI VAZIFA</span><span className="font-semibold">{st.next.title}</span></span>
             <Icon name="arrow" size={18} className="ml-2" />
           </button>
         )}
-        {!st.next && st.count === st.total && <p className="chip bg-green-100 text-green-800 self-start">Barcha missiyalar bajarildi — endi to‘liq mock’larni muntazam topshiring!</p>}
+        {!st.next && st.count === st.total && <p className="chip bg-green-100 text-green-800 self-start">Reja to‘liq bajarildi — endi to‘liq mock’larni muntazam topshiring!</p>}
       </div>
 
       {MISSION_WEEKS.map((w, wi) => {
