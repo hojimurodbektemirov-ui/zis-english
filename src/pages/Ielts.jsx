@@ -11,11 +11,13 @@ import IeltsMissions from '../components/IeltsMissions.jsx'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
 import Course from '../components/Course.jsx'
+import Missions from '../components/Missions.jsx'
+import CueCards from '../components/CueCards.jsx'
 import ListeningWords from '../components/ListeningWords.jsx'
 import { IELTS_COURSE } from '../data/course/ielts.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL } from '../data/exams.js'
 
-const TABS = [['course', 'Darslar'], ['missions', 'Missiyalar'], ['overview', 'Umumiy'], ['calc', 'Kalkulyator'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
+const TABS = [['course', 'Darslar'], ['missions', 'Missiyalar'], ['plan', '4 haftalik reja'], ['overview', 'Umumiy'], ['calc', 'Kalkulyator'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
 
 // IELTS bo'limi — faqat login qilgan foydalanuvchilar uchun (App.jsx dagi RequireLogin)
 export default function Ielts() {
@@ -33,7 +35,8 @@ export default function Ielts() {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       <SaveStatus status={status} error={error} />
       {tab === 'course' && <Course course={IELTS_COURSE} color="#0F766E" soft="#E6F6F3" userId={user.id} />}
-      {tab === 'missions' && <IeltsMissions rows={rows} userId={user.id} onGo={setTab} />}
+      {tab === 'missions' && <Missions userId={user.id} />}
+      {tab === 'plan' && <IeltsMissions rows={rows} userId={user.id} onGo={setTab} />}
       {tab === 'overview' && <Overview rows={rows} />}
       {tab === 'calc' && <BandCalculator />}
       {tab === 'mock' && <IeltsFull save={save} />}
@@ -210,7 +213,7 @@ function Speaking({ save }) {
   const [part, setPart] = useState(2)
   return (
     <div className="flex flex-col gap-5">
-      <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2 · Cue Card'], [3, 'Part 3']]} value={part} onChange={setPart} />
+      <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2 · AI tahlil'], ['free', 'Part 2 · erkin mashq'], [3, 'Part 3']]} value={part} onChange={setPart} />
       {part === 1 && (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
           {SPEAKING.part1.map(([t, qs]) => (
@@ -223,6 +226,7 @@ function Speaking({ save }) {
         </div>
       )}
       {part === 2 && <CueCard onSaved={save} />}
+      {part === 'free' && <CueCards />}
       {part === 3 && (
         <div className="card p-6 flex flex-col gap-3 max-w-2xl">
           <h2 className="text-xl font-bold">Muhokama savollari</h2>

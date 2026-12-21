@@ -635,3 +635,33 @@ input.vt-field { width: 15ch; }
   .vt-actions { position: static; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .vt-card { transition: none; } .vt-card:hover { transform: none; } }
+
+/* ── IELTS missiyalari: ilon izi yo'l ── */
+.ms-path { display: flex; flex-direction: column; gap: 26px; padding: 4px 0; }
+.ms-path li { position: relative; display: flex; justify-content: center; }
+.ms-path li:nth-child(4n + 1) { translate: -34px 0; }
+.ms-path li:nth-child(4n + 3) { translate: 34px 0; }
+.ms-path li:not(:last-child)::after { content: ''; position: absolute; top: calc(100% + 5px); width: 5px; height: 16px; border-radius: 5px; background: var(--ms); opacity: .35; }
+.ms-node { width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 20px; padding: 4px; }
+.ms-dot { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; border: 4px solid color-mix(in srgb, var(--ms) 30%, transparent); background: color-mix(in srgb, var(--ms) 9%, transparent); transition: transform .18s; }
+.ms-node:hover .ms-dot { transform: translateY(-3px); }
+.ms-node.is-done .ms-dot { border-color: var(--ms); background: color-mix(in srgb, var(--ms) 24%, transparent); }
+.ms-node.is-next .ms-dot { border-color: var(--ms); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ms) 18%, transparent); }
+
+/* ── Sayohat pasporti: muhrlar ── */
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 14px 6px; }
+.stamps li { display: grid; place-items: center; }
+.stamp { width: 88px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px dashed #C9CFDD; color: #667085; border-radius: 50%; padding: 6px; }
+.stamp-c { font-weight: 700; font-size: 12px; line-height: 1.1; text-align: center; }
+.stamp.got { border: 4px double currentColor; }
+.stamp.got:hover, .stamp[aria-pressed='true'] { background: color-mix(in srgb, currentColor 10%, transparent); }
+.stamp.s0.got { color: #1D4ED8; rotate: -7deg; }
+.stamp.s1.got { color: #B91C1C; rotate: 5deg; border-radius: 16px; }
+.stamp.s2.got { color: #0F766E; rotate: -3deg; }
+.stamp.s3.got { color: #7E22CE; rotate: 8deg; border-radius: 16px; }
+[data-theme='dark'] .stamp:not(.got) { border-color: #3a4568; color: #a5adc2; }
+[data-theme='dark'] .stamp.s0.got { color: #93C5FD; }
+[data-theme='dark'] .stamp.s1.got { color: #FCA5A5; }
+[data-theme='dark'] .stamp.s2.got { color: #5EEAD4; }
+[data-theme='dark'] .stamp.s3.got { color: #D8B4FE; }
+@media (prefers-reduced-motion: reduce) { .ms-dot { transition: none; } .ms-node:hover .ms-dot { transform: none; } }
