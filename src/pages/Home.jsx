@@ -7,6 +7,7 @@ import { kidsLessons, middleUnits, examTopics } from '../lib/quiz.js'
 import { Icon, Bar } from '../components/ui.jsx'
 import Koko from '../components/Koko.jsx'
 import Roadmap from '../components/Roadmap.jsx'
+import { PassportCard, YearCard } from '../components/Journey.jsx'
 import { DailyGoalCard, ActivityCard, AchievementsCard, IeltsGoalCard, useProgressData } from '../components/Progress.jsx'
 
 export default function Home() {
@@ -57,7 +58,11 @@ export default function Home() {
         <DailyGoalCard user={user} todayXp={todayXp} />
       </section>
 
+      <YearCard data={progress} />
+
       <ActivityCard data={progress} user={user} />
+
+      <PassportCard data={progress} user={user} />
 
       {band === 'exam' && <IeltsGoalCard data={progress} user={user} />}
 

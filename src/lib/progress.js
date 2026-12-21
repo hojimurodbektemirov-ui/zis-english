@@ -62,6 +62,26 @@ export function streakStats(map) {
   return { longest: best, activeDays: vals.filter((x) => x > 0).length, bestDay: vals.length ? Math.max(...vals) : 0 }
 }
 
+// ── Sayohat pasporti: faol (≥ 20 XP) kunlar soni ──
+// shortcut: jurnal ~1 yillik, shuning uchun eng katta qiymat shu brauzerda saqlanadi; qurilmalar aro kerak bo'lsa — serverga
+export function tripDays(uid, logs, streak = 0) {
+  const active = Object.values(xpByDay(logs)).filter((x) => x >= STREAK_MIN_XP).length
+  const n = Math.max(active, streak || 0, +readLS(key('trip', uid), 0) || 0)
+  writeLS(key('trip', uid), n)
+  return n
+}
+
+// ── Yil yakuni ──
+// Dekabrda — shu yil, yanvarda — o'tgan yil, boshqa oylarda — null
+export const reviewYear = (today) => { const y = +today.slice(0, 4), m = today.slice(5, 7); return m === '12' ? y : m === '01' ? y - 1 : null }
+export function yearReview(logs, year) {
+  const own = (logs || []).filter((l) => dayOf(new Date(l.at)).startsWith(year + '-'))
+  const map = xpByDay(own)
+  const months = Array(12).fill(0)
+  for (const d in map) months[+d.slice(5, 7) - 1] += map[d]
+  return { ...streakStats(map), months, bestMonth: months.indexOf(Math.max(...months)), xp: months.reduce((a, b) => a + b, 0), lessons: own.filter((l) => l.activity === 'lesson').length }
+}
+
 // ── Yutuqlar: har biri 4 bosqichli (Bronza → Kumush → Oltin → Olmos) ──
 export const MEDALS = [
   { name: 'Bronza', color: '#C07A45', light: '#F3D3B5' },

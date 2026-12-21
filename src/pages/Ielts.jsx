@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
@@ -8,11 +8,13 @@ import { reviewWriting } from '../lib/localAi.js'
 import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import IeltsFull from './IeltsFull.jsx'
 import Course from '../components/Course.jsx'
+import Missions from '../components/Missions.jsx'
+import CueCards from '../components/CueCards.jsx'
 import ListeningWords from '../components/ListeningWords.jsx'
 import { IELTS_COURSE } from '../data/course/ielts.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL, rawToBand, overallBand } from '../data/exams.js'
 
-const TABS = [['course', 'Darslar'], ['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
+const TABS = [['course', 'Darslar'], ['missions', 'Missiyalar'], ['overview', 'Umumiy'], ['mock', 'To‘liq test'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', 'Speaking']]
 
 // IELTS bo'limi — faqat login qilgan foydalanuvchilar uchun (App.jsx dagi RequireLogin)
 export default function Ielts() {
@@ -30,6 +32,7 @@ export default function Ielts() {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       <SaveStatus status={status} error={error} />
       {tab === 'course' && <Course course={IELTS_COURSE} color="#0F766E" soft="#E6F6F3" userId={user.id} />}
+      {tab === 'missions' && <Missions userId={user.id} />}
       {tab === 'overview' && <Overview rows={rows} />}
       {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
@@ -207,18 +210,6 @@ function Chart() {
 
 function Speaking() {
   const [part, setPart] = useState(1)
-  const [phase, setPhase] = useState(null) // 'prep' | 'talk'
-  const [left, setLeft] = useState(0)
-  const timer = useRef(null)
-  useEffect(() => () => clearInterval(timer.current), [])
-  function run(kind) {
-    clearInterval(timer.current)
-    setPhase(kind); setLeft(kind === 'prep' ? 60 : 120)
-    timer.current = setInterval(() => setLeft((s) => {
-      if (s <= 1) { clearInterval(timer.current); if (kind === 'prep') { speak('Please start speaking now.'); setTimeout(() => run('talk'), 600) } else { setPhase('done'); speak('Thank you.') } return 0 }
-      return s - 1
-    }), 1000)
-  }
   return (
     <div className="flex flex-col gap-5">
       <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2'], [3, 'Part 3']]} value={part} onChange={setPart} />
@@ -233,19 +224,7 @@ function Speaking() {
           <p className="text-sm text-muted">Har bir savolga 2–3 gap bilan javob bering: javob + sabab + misol.</p>
         </div>
       )}
-      {part === 2 && (
-        <div className="card p-6 sm:p-8 flex flex-col gap-4 max-w-2xl">
-          <p className="eyebrow">Cue card · 1 daqiqa tayyorgarlik, 2 daqiqa nutq</p>
-          <h2 className="text-2xl font-bold">{SPEAKING.part2.title}</h2>
-          <p className="font-semibold">You should say:</p>
-          <ul className="list-disc pl-6 flex flex-col gap-1">{SPEAKING.part2.points.map((p) => <li key={p}>{p}</li>)}</ul>
-          <div className="flex flex-wrap items-center gap-4 mt-2">
-            <button className="btn-dark" onClick={() => run('prep')}><Icon name="clock" />{phase ? 'Qaytadan' : 'Boshlash'}</button>
-            {phase && phase !== 'done' && <span className="font-display text-4xl font-bold" aria-live="polite">{phase === 'prep' ? 'Tayyorgarlik' : 'Gapiring'} · {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>}
-            {phase === 'done' && <span className="chip bg-green-100 text-green-800">Vaqt tugadi — barakalla!</span>}
-          </div>
-        </div>
-      )}
+      {part === 2 && <CueCards />}
       {part === 3 && (
         <div className="card p-6 flex flex-col gap-3 max-w-2xl">
           <h2 className="text-xl font-bold">Muhokama savollari</h2>
