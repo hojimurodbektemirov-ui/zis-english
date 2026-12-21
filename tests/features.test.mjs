@@ -127,3 +127,43 @@ test('IELTS Listening Words: transkripsiya va ikki tarjima to‘liq, takror yo�
   assert.ok(maps.length >= 55)
   for (const w of maps) assert.ok(w.length === 5 && w.every(Boolean) && /[а-яё]/i.test(w[3]) && /[.?]$/.test(w[4]), w[0])
 })
+
+test('IELTS missiyalari: 16 ta, mashqlar yaroqli', async () => {
+  const { MISSIONS, fixParts, starsFor } = await import('../src/data/ieltsMissions.js')
+  const { tiles, builderCorrect } = await import('../src/lib/lessonGames.js')
+  const { diffWords } = await import('../src/lib/practice.js')
+  const list = MISSIONS.flatMap((m) => m.list)
+  assert.equal(new Set(list.map((m) => m.id)).size, 16)
+  for (const m of list) {
+    assert.equal(m.items.length, 7, m.id)
+    for (const x of m.items) {
+      if (x.t === 'pick') assert.ok(new Set(x.o).size === 3 && x.e, x.q)
+      if (x.t === 'fix') { assert.equal((x.s.match(/\*/g) || []).length, 2, x.s); assert.ok(fixParts(x.s).bad >= 0 && x.to && x.e, x.s) }
+      if (x.t === 'build') assert.ok(x.uz && tiles(x.s).length >= 5 && builderCorrect(x.s.split(' '), x.s), x.s)
+      if (x.t === 'hear') { const d = diffWords(x.s, x.s.toLowerCase().replace(/[.,]/g, '')); assert.ok(d.score === d.total && !d.extra.length && x.uz, x.s) }
+    }
+  }
+  assert.deepEqual(fixParts('We *go*, then rest.'), { words: ['We', 'go,', 'then', 'rest.'], bad: 1 })
+  assert.deepEqual([59, 60, 80, 100].map(starsFor), [0, 1, 2, 3])
+})
+
+test('cue-card va sayohat ma’lumotlari to‘liq', async () => {
+  const { CUE_CARDS } = await import('../src/data/cueCards.js')
+  const { STOPS } = await import('../src/data/trip.js')
+  assert.equal(new Set(CUE_CARDS.map((c) => c[1])).size, CUE_CARDS.length)
+  for (const c of CUE_CARDS) assert.ok(c[2].length === 4 && c[2][3].startsWith('and explain') && c[3].length === 2 && c[4].length === 3, c[1])
+  STOPS.forEach((s, i) => assert.ok(s.length === 6 && s.every(Boolean) && (!i || s[0] > STOPS[i - 1][0]), s[2]))
+})
+
+test('yil yakuni va sayohat kunlari', async () => {
+  const { reviewYear, yearReview, tripDays } = await import('../src/lib/progress.js')
+  assert.deepEqual(['2026-12-01', '2027-01-31', '2026-07-01'].map(reviewYear), [2026, 2026, null])
+  const log = (at, xp, activity = 'lesson') => ({ at, xp, activity, accuracy: 1 })
+  // 31-dekabr 20:00 UTC — Toshkentda allaqachon yangi yil: 2026 ga kirmaydi
+  const logs = [log('2026-03-01T06:00:00Z', 25), log('2026-03-02T06:00:00Z', 40, 'vocab'), log('2026-05-05T06:00:00Z', 5), log('2026-12-31T20:00:00Z', 90)]
+  const r = yearReview(logs, 2026)
+  assert.deepEqual([r.xp, r.bestMonth, r.longest, r.lessons], [70, 2, 2, 2])
+  assert.equal(yearReview([], 2026).xp, 0)
+  assert.equal(tripDays('t', logs), 3)
+  assert.equal(tripDays('t', logs, 7), 7)
+})

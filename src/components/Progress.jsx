@@ -12,7 +12,7 @@ export function useProgressData(user) {
   useEffect(() => {
     let on = true
     Promise.all([
-      api.myActivity(365).catch(() => []),
+      api.myActivity(400).catch(() => []),
       api.reviews().catch(() => ({})),
       api.examResults('ielts').catch(() => []),
       api.mocks().catch(() => []),
