@@ -122,7 +122,7 @@ export default function Wheel() {
           <button className="btn-ghost px-3.5" onClick={dropWheel} disabled={spinning} aria-label={L.drop} title={L.drop}><Icon name="x" /></button>
         </div>
         <div className="flex gap-1 rounded-2xl bg-paper p-1" role="group" aria-label={L.section}>
-          {TABS.map(([k, l, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={`flex-1 h-10 rounded-xl font-semibold text-[14px] whitespace-nowrap ${tab === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}{n != null && <span className="opacity-70 ml-1 tabular-nums">{n}</span>}</button>)}
+          {TABS.map(([k, l, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={`flex-1 h-10 rounded-xl font-semibold text-[14px] whitespace-nowrap ${tab === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}{n != null && <span className=" ml-1 tabular-nums">{n}</span>}</button>)}
         </div>
 
         {tab === 'names' && <>

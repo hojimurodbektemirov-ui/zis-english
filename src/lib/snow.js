@@ -12,7 +12,7 @@
   var cv = document.createElement('canvas'), cx = cv.getContext && cv.getContext('2d');
   if (!cx) return;
   cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.4;z-index:2147483000' // .4: parcha harf ustidan o'tsa ham matn o'qiladi;
   var css = document.createElement('style');
   css.textContent = '@media print{canvas[data-snow]{display:none!important}}';
   cv.setAttribute('data-snow', '');

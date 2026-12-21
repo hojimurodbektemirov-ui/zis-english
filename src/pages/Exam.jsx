@@ -4,7 +4,7 @@ import { api, MODE } from '../lib/api.js'
 import * as E from '../lib/engine.js'
 import { WRITING_TASKS, SPEAKING, GRAMMAR } from '../data/content.js'
 import { scoreSpeech } from '../lib/localAi.js'
-import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
+import { Icon, Bar, speak, shuffle, tone } from '../components/ui.jsx'
 import { ExamSetup, useCountdown, useStrictExam, TimerBadge, StrictBadge, ConfirmButton, ViolationNote } from '../components/ExamKit.jsx'
 import { LookupProvider, LookupText, MarkedWords } from '../components/WordLookup.jsx'
 import Takeaway from '../components/Takeaway.jsx'
@@ -265,11 +265,11 @@ function Progress() {
         <h2 className="font-bold text-lg mb-3">Progress grafigi (IELTS band)</h2>
         {pts.length === 0 ? <p className="text-muted">Hali mock yo‘q — “Mock test” bo‘limidan boshlang.</p> : (
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[480px]" role="img" aria-label="Mock natijalari grafigi">
-            {[4, 5, 6, 7, 8, 9].map((v) => <g key={v}><line x1={pad} x2={W - pad} y1={y(v)} y2={y(v)} stroke="#E4E7EF" /><text x={4} y={y(v) + 4} fontSize="11" fill="#5B6478">{v}</text></g>)}
-            <line x1={pad} x2={W - pad} y1={y(target)} y2={y(target)} stroke="#15803D" strokeDasharray="6 6" strokeWidth="2" />
-            <text x={W - pad} y={y(target) - 6} fontSize="12" fill="#15803D" textAnchor="end">maqsad {target}</text>
-            <polyline fill="none" stroke="#4338CA" strokeWidth="3" points={pts.map((p, i) => `${x(i)},${y(p.overall)}`).join(' ')} />
-            {pts.map((p, i) => <g key={p.id}><circle cx={x(i)} cy={y(p.overall)} r="6" fill="#4338CA" /><text x={x(i)} y={y(p.overall) - 12} fontSize="12" textAnchor="middle" fontWeight="700">{p.overall}</text></g>)}
+            {[4, 5, 6, 7, 8, 9].map((v) => <g key={v}><line x1={pad} x2={W - pad} y1={y(v)} y2={y(v)} stroke="currentColor" strokeOpacity=".18" /><text x={4} y={y(v) + 4} fontSize="12" fill="currentColor">{v}</text></g>)}
+            <line x1={pad} x2={W - pad} y1={y(target)} y2={y(target)} stroke={tone('#15803D')} strokeDasharray="6 6" strokeWidth="2" />
+            <text x={W - pad} y={y(target) - 6} fontSize="12" fill={tone('#15803D')} textAnchor="end">maqsad {target}</text>
+            <polyline fill="none" stroke={tone('#4338CA')} strokeWidth="3" points={pts.map((p, i) => `${x(i)},${y(p.overall)}`).join(' ')} />
+            {pts.map((p, i) => <g key={p.id}><circle cx={x(i)} cy={y(p.overall)} r="6" fill={tone('#4338CA')} /><text x={x(i)} y={y(p.overall) - 12} fontSize="12" textAnchor="middle" fontWeight="700" fill="currentColor">{p.overall}</text></g>)}
           </svg>
         )}
       </div>

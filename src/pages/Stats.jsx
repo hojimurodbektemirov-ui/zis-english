@@ -222,7 +222,7 @@ function Person({ u, className, sub }) {
 
 function TopCard({ users, className }) {
   const top = users.filter((u) => u.xp > 0 || u.activities > 0).sort((a, b) => b.xp - a.xp || b.activities - a.activities).slice(0, 5)
-  const medal = ['bg-sun text-ink', 'bg-[#CBD5E1] text-ink', 'bg-[#FED7AA] text-ink']
+  const medal = ['bg-sun text-ink', 'bg-[#CBD5E1] text-[#0B1020]', 'bg-[#FED7AA] text-ink']
   return (
     <section className="card p-6 flex flex-col gap-4" aria-labelledby="h-top">
       <div><h2 id="h-top" className="text-xl font-bold">Eng faollar</h2><p className="text-sm text-muted">Davr ichida eng ko‘p XP yig‘ganlar</p></div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Icon, Bar } from './ui.jsx'
+import { Icon, Bar, tone, tint } from './ui.jsx'
 import { QuizBlock } from './ExamKit.jsx'
 import { speak, speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import { diffWords, similarity, shuffleOptions, pictureQuiz, phrasesUsed, countWords, productiveScore } from '../lib/practice.js'
@@ -28,7 +28,7 @@ function Script({ ex, color }) {
   return (
     <div className="card p-6 flex flex-col gap-1.5 text-[15px]">
       <p className="eyebrow mb-1">Transcript</p>
-      {ex.script.map(([w, l], i) => <p key={i}>{Object.keys(ex.names).length > 1 && <strong className="mr-2" style={{ color }}>{ex.names[w]}:</strong>}{l}</p>)}
+      {ex.script.map(([w, l], i) => <p key={i}>{Object.keys(ex.names).length > 1 && <strong className="mr-2" style={{ color: tone(color) }}>{ex.names[w]}:</strong>}{l}</p>)}
     </div>
   )
 }
@@ -229,11 +229,11 @@ export function Shadowing({ lines, names, color, onDone }) {
       <ol className="flex flex-col gap-2">
         {lines.map((l, k) => {
           const sc = scores[k]
-          const tone = sc == null ? '' : sc >= 80 ? 'border-green-600 bg-green-50' : sc >= 50 ? 'border-amber-500 bg-amber-50' : 'border-red-400 bg-red-50'
+          const mark = sc == null ? '' : sc >= 80 ? 'border-green-600 bg-green-50' : sc >= 50 ? 'border-amber-500 bg-amber-50' : 'border-red-400 bg-red-50'
           return (
-            <li key={k} className={`rounded-2xl border p-3 flex flex-wrap items-center gap-3 ${l.mine === false ? 'border-line bg-paper' : tone || 'border-line bg-white'}`}>
+            <li key={k} className={`rounded-2xl border p-3 flex flex-wrap items-center gap-3 ${l.mine === false ? 'border-line bg-paper' : mark || 'border-line bg-white'}`}>
               <button className="w-10 h-10 rounded-full grid place-items-center bg-white border border-line hover:border-ink shrink-0" onClick={() => speak(l.text, { gender: l.who === 'M' ? 'm' : 'f' })} aria-label="Gapni eshitish"><Icon name="speaker" size={18} /></button>
-              <p className="flex-1 min-w-[200px] text-[16px]">{names && l.who && <strong className="mr-2" style={{ color }}>{names[l.who]}:</strong>}{l.text}
+              <p className="flex-1 min-w-[200px] text-[16px]">{names && l.who && <strong className="mr-2" style={{ color: tone(color) }}>{names[l.who]}:</strong>}{l.text}
                 {heard[k] && <span className="block text-sm text-muted mt-0.5">Siz: “{heard[k]}”</span>}</p>
               {l.mine !== false && (
                 <span className="flex items-center gap-2">
@@ -260,7 +260,7 @@ export function RulePlayer({ x, color, soft, onDone }) {
           <p className="eyebrow">Qoida</p>
           <p className="text-[16px] leading-relaxed">{x.rule}</p>
           {x.examples?.length > 0 && <ul className="flex flex-col gap-1.5">{x.examples.map((e) => (
-            <li key={e} className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: soft }}>
+            <li key={e} className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: tint(soft) }}>
               <button className="w-10 h-10 rounded-full grid place-items-center bg-white shrink-0" onClick={() => speak(e)} aria-label="Eshitish"><Icon name="speaker" size={16} /></button>
               <span className="font-semibold">{e}</span>
             </li>))}</ul>}
@@ -326,7 +326,7 @@ function TaskCard({ x, soft, extra }) {
   return (
     <div className="card p-6 flex flex-col gap-4">
       <div><p className="eyebrow mb-1">Topshiriq</p><p className="text-lg font-semibold leading-relaxed">{x.task}</p>{extra}</div>
-      <div><p className="eyebrow mb-2">Foydali iboralar</p><div className="flex flex-wrap gap-2">{x.phrases.map((p) => <span key={p} className="chip" style={{ background: soft }}>{p}</span>)}</div></div>
+      <div><p className="eyebrow mb-2">Foydali iboralar</p><div className="flex flex-wrap gap-2">{x.phrases.map((p) => <span key={p} className="chip" style={{ background: tint(soft) }}>{p}</span>)}</div></div>
     </div>
   )
 }
@@ -413,7 +413,7 @@ export function SpeakingPlayer({ x, color, soft, onDone }) {
         {phase === 'idle' && <><p className="text-[15px] text-muted">{SR ? 'Mikrofonga ruxsat bering. Gapirganingiz matnga aylanadi va tahlil qilinadi.' : 'Brauzeringiz nutqni tanimaydi (Chrome yoki Edge kerak). Gapiring, keyin aytganingizni qisqacha yozib qo‘ying.'}</p>
           <button className="btn-dark" onClick={startPrep}><Icon name="clock" />Boshlash</button></>}
         {phase === 'prep' && <><p className="eyebrow">Tayyorlaning</p><p className="font-display text-5xl font-bold">{left}</p><button className="btn-ghost" onClick={startTalk}>Hozir gapirish</button></>}
-        {phase === 'talk' && <><p className="eyebrow" style={{ color: '#DC2626' }}>● Gapiring</p><p className="font-display text-5xl font-bold">{left}</p><button className="btn-dark" onClick={stopTalk}>Tugatish</button></>}
+        {phase === 'talk' && <><p className="eyebrow" style={{ color: tone('#DC2626') }}>● Gapiring</p><p className="font-display text-5xl font-bold">{left}</p><button className="btn-dark" onClick={stopTalk}>Tugatish</button></>}
         {(phase === 'talk' || phase === 'done') && (
           <label className="w-full flex flex-col gap-2"><span className="text-sm text-muted">{SR ? 'Siz aytgan matn (kerak bo‘lsa tuzating):' : 'Aytganingizni yozing:'}</span>
             <textarea rows={4} className="input h-auto py-3" value={text} onChange={(e) => setText(e.target.value)} readOnly={phase === 'talk' && !!SR} /></label>

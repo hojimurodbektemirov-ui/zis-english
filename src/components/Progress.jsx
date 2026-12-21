@@ -38,7 +38,7 @@ export function GoalRing({ value, goal, size = 132, stroke = 12, dark = true }) 
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
         {done
           ? <span className="flex flex-col items-center gap-1 pop"><Icon name="check" size={34} stroke={3} className="text-lime" /><span className="text-[12px] font-bold opacity-80">Bajarildi</span></span>
-          : <span className="flex flex-col items-center gap-1"><span className="font-display text-3xl font-bold tabular-nums"><CountUp value={value} /></span><span className="text-[12px] font-semibold opacity-70">/ {goal} XP</span></span>}
+          : <span className="flex flex-col items-center gap-1"><span className="font-display text-3xl font-bold tabular-nums"><CountUp value={value} /></span><span className="text-[12px] font-semibold opacity-90">/ {goal} XP</span></span>}
       </div>
     </div>
   )
@@ -51,7 +51,7 @@ export function GoalPicker({ uid, goal, onChange, onClose }) {
         <button key={g.xp} role="radio" aria-checked={goal === g.xp} onClick={() => { P.setGoal(uid, g.xp); onChange(g.xp); onClose?.() }}
           className={`flex items-center gap-3 rounded-2xl px-4 h-14 text-left border transition ${goal === g.xp ? 'bg-lime text-ink border-lime' : 'bg-white/5 border-white/15 hover:bg-white/10'}`}>
           <span className="font-display font-bold text-lg w-16">{g.xp} XP</span>
-          <span className="flex-1"><span className="block font-semibold">{g.name}</span><span className={`text-[12px] ${goal === g.xp ? 'text-ink/70' : 'opacity-70'}`}>{g.note}</span></span>
+          <span className="flex-1"><span className="block font-semibold">{g.name}</span><span className={`text-[12px] ${goal === g.xp ? 'text-ink/70' : 'opacity-90'}`}>{g.note}</span></span>
           {goal === g.xp && <Icon name="check" />}
         </button>
       ))}
@@ -82,7 +82,7 @@ export function DailyGoalCard({ user, todayXp }) {
           <GoalRing value={todayXp} goal={goal} />
           <div className="flex flex-col gap-2 text-sm min-w-0">
             <p className="font-semibold text-base leading-snug">{done ? 'Bugungi maqsad bajarildi!' : `Yana ${goal - todayXp} XP`}</p>
-            <p className="opacity-80 flex items-center gap-1.5"><Icon name="flame" size={16} className={streakSafe ? 'text-orange-300 flicker' : 'opacity-60'} fill={streakSafe ? '#FDBA74' : 'none'} />{streakSafe ? 'Zanjir saqlandi' : `Zanjir uchun ${Math.max(0, E.STREAK_MIN_XP - todayXp)} XP`}</p>
+            <p className="opacity-95 flex items-center gap-1.5"><Icon name="flame" size={16} className={streakSafe ? 'text-orange-300 flicker' : 'opacity-60'} fill={streakSafe ? '#FDBA74' : 'none'} />{streakSafe ? 'Zanjir saqlandi' : `Zanjir uchun ${Math.max(0, E.STREAK_MIN_XP - todayXp)} XP`}</p>
           </div>
         </div>
       )}

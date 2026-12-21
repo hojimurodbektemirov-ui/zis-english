@@ -4,7 +4,7 @@ import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import * as E from '../lib/engine.js'
 import { buildLesson } from '../lib/quiz.js'
-import { Icon, Bar, speak, shuffle } from '../components/ui.jsx'
+import { Icon, Bar, speak, shuffle, tone } from '../components/ui.jsx'
 import { speakDialog, stopSpeaking } from '../lib/voice.js'
 import { speakerGender, lessonGuide } from '../data/primary/index.js'
 import Koko from '../components/Koko.jsx'
@@ -177,7 +177,7 @@ function StoryPanel({ passage }) {
         <strong className="flex-1 text-lg">📖 {passage.title}</strong>
         <button className="text-indigo font-semibold text-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Matnni yashirish' : 'Matnni ko‘rsatish'}</button>
       </div>
-      {open && <div className="flex flex-col gap-1.5 text-[16px] leading-relaxed">{passage.lines.map(([w, t], k) => <p key={k}><strong className="mr-1.5" style={{ color: ['#1D4ED8', '#B91C1C', '#15803D', '#7C3AED', '#B45309'][names.indexOf(w) % 5] }}>{w}:</strong>{t}</p>)}</div>}
+      {open && <div className="flex flex-col gap-1.5 text-[16px] leading-relaxed">{passage.lines.map(([w, t], k) => <p key={k}><strong className="mr-1.5" style={{ color: tone(['#1D4ED8', '#B91C1C', '#15803D', '#7C3AED', '#B45309'][names.indexOf(w) % 5]) }}>{w}:</strong>{t}</p>)}</div>}
     </div>
   )
 }
@@ -216,7 +216,7 @@ function MatchGame({ pairs, state, setState }) {
             <button key={p.en} onClick={() => place(p.en)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); place(p.en) }} aria-label={`Rasm: ${p.uz}`}
               className={`rounded-2xl border-[3px] min-h-[130px] flex flex-col items-center justify-center gap-2 ${done ? 'border-green-600 bg-green-50' : state.wrong === p.en ? 'border-red-500 bg-red-50 shake' : 'border-dashed border-line bg-white'}`}>
               <span className="text-5xl">{p.pic || '❓'}</span>
-              <span className={`font-kid font-bold text-lg ${done ? 'text-green-800' : 'text-gray-300'}`}>{done ? p.en : '?'}</span>
+              <span className={`font-kid font-bold text-lg ${done ? 'text-green-800' : 'text-muted'}`}>{done ? p.en : '?'}</span>
             </button>
           )
         })}

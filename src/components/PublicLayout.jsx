@@ -24,13 +24,13 @@ export default function PublicLayout({ children, wide = false, langs = false, ni
   const lang = useGameLang()
   const { user } = useApp()
   const L = GAME_TEXT[langs ? lang : 'uz'].nav // qolgan sahifalar hozircha faqat o'zbekcha
-  const link = ({ isActive }) => `h-10 px-2 sm:px-3 shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${night ? `lp-nav ${isActive ? 'is-on' : ''}` : isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
+  const link = ({ isActive }) => `h-10 px-2 sm:px-3 ${langs ? 'xl:px-2' : ''} shrink-0 rounded-xl grid place-items-center whitespace-nowrap font-semibold text-[14px] sm:text-[15px] ${night ? `lp-nav ${isActive ? 'is-on' : ''}` : isActive ? 'bg-ink text-white' : 'text-muted hover:text-ink hover:bg-paper'}`
   const links = [['/', L.lessons], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR'], ['/vocab', 'Vocab']]
     .map(([to, l]) => <NavLink key={to} end={to === '/'} to={to} className={link}>{l}</NavLink>)
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <header className={`${night ? 'lp-head' : 'bg-white border-line'} border-b sticky top-0 z-30`}>
-        <div className={`${night ? 'px-[clamp(16px,4vw,56px)]' : 'max-w-[1240px] px-4 sm:px-6'} ${langs && !night ? 'min-[1800px]:max-w-[1720px]' : ''} mx-auto h-[68px] flex items-center gap-2 sm:gap-4`}>
+        <div className={`${night ? 'px-[clamp(16px,4vw,56px)]' : 'max-w-[1240px] px-4 sm:px-6'} ${langs && !night ? 'min-[1800px]:max-w-[1720px]' : ''} mx-auto h-[68px] flex items-center gap-2 sm:gap-4 ${langs ? 'xl:gap-2' : ''}`}>
           <Link to="/" aria-label={L.home} className="shrink-0"><Logo compact /></Link>
           <nav aria-label={L.menu} className="hidden xl:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
@@ -38,7 +38,7 @@ export default function PublicLayout({ children, wide = false, langs = false, ni
           <ThemeToggle />
           <VoiceSettings />
           {user
-            ? <Link to="/app" className={`${night ? 'btn-lime' : 'btn-dark'} h-10 px-4`}><Icon name="user" size={18} /><span className="hidden sm:inline">{L.cabinet}</span></Link>
+            ? <Link to="/app" className={`${night ? 'btn-lime' : 'btn-dark'} h-10 px-4 shrink-0 whitespace-nowrap`}><Icon name="user" size={18} /><span className="hidden sm:inline">{L.cabinet}</span></Link>
             : <Link to="/login" className={`${night ? 'btn-lime' : 'btn-dark'} h-10 px-3 sm:px-4`}>{L.login}</Link>}
         </div>
       </header>

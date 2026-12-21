@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
-import { Icon, Bar } from '../components/ui.jsx'
+import { Icon, Bar, tone, tint } from '../components/ui.jsx'
 import ParticleGlyph from '../components/ParticleGlyph.jsx'
 import { History } from '../components/ExamKit.jsx'
 import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, ReadingPlayer, PictureVocab, SpeakingPlayer, WritingPlayer, articleLines } from '../components/PracticeKit.jsx'
@@ -60,7 +60,7 @@ export const SECTIONS = [
     items: () => [...GRAMMAR, ...TENSES].map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
   },
   {
-    id: 'vocabulary', kind: 'vocab', emoji: '🖼️', title: 'Vocabulary', uz: 'Lug‘at', color: '#16A34A', soft: '#EAF8EF',
+    id: 'vocabulary', kind: 'vocab', emoji: '🖼️', title: 'Vocabulary', uz: 'Lug‘at', color: '#15803D', soft: '#EAF8EF',
     desc: '12 ta rasmli mavzu (so‘zni bosing — eshiting) va A1–B2 lug‘at mashqlari.',
     items: () => [
       ...PICTURE_TOPICS.map((x) => ({ ...x, group: 'Rasmli mavzular', sub: `${x.words.length} so‘z · kartochka + test` })),
@@ -78,7 +78,7 @@ export const SECTIONS = [
     items: () => SPEAKING_TASKS.map((x) => ({ ...x, group: x.level, sub: `${x.seconds} soniya gapirish` })),
   },
   {
-    id: 'writing', kind: 'writing', emoji: '✉️', title: 'Writing', uz: 'Yozish', color: '#0D9488', soft: '#E6F7F5',
+    id: 'writing', kind: 'writing', emoji: '✉️', title: 'Writing', uz: 'Yozish', color: '#0F766E', soft: '#E6F7F5',
     desc: 'A1–B2: otkritka, xat, hikoya, sharh, insho, hisobot. So‘z hisoblagich, iboralar va xatolar tekshiruvi, namuna javob.',
     items: () => WRITING_TASKS.map((x) => ({ ...x, group: x.level, sub: `${x.min}–${x.max} so‘z` })),
   },
@@ -123,16 +123,16 @@ function Hub() {
           const items = S.items(); const n = items.filter((x) => x.id in prog).length
           return (
             <Link key={S.id} to={'/practice/' + S.id} className="card p-6 flex flex-col gap-3 hover:border-ink transition">
-              <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: S.soft }}>{S.emoji}</span>
-              <div><h2 className="text-xl font-bold">{S.title}</h2><p className="text-sm font-semibold" style={{ color: S.color }}>{S.uz}</p></div>
+              <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint(S.soft) }}>{S.emoji}</span>
+              <div><h2 className="text-xl font-bold">{S.title}</h2><p className="text-sm font-semibold" style={{ color: tone(S.color) }}>{S.uz}</p></div>
               <p className="text-muted text-[15px] leading-relaxed flex-1">{S.desc}</p>
               <div className="flex items-center gap-3"><div className="flex-1"><Bar pct={(n / items.length) * 100} color={S.color} h={8} /></div><span className="text-sm text-muted">{n}/{items.length}</span></div>
             </Link>
           )
         })}
         <Link to="/practice/stories" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
-          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: '#FFF4E0' }}>📚</span>
-          <div><h2 className="text-xl font-bold">Stories</h2><p className="text-sm font-semibold" style={{ color: '#B45309' }}>Hikoyalar</p></div>
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#FFF4E0') }}>📚</span>
+          <div><h2 className="text-xl font-bold">Stories</h2><p className="text-sm font-semibold" style={{ color: tone('#B45309') }}>Hikoyalar</p></div>
           <p className="text-muted text-[15px] leading-relaxed flex-1">A1 dan C2 gacha 12 ta iliq hikoya: audio, o‘zbekcha va ruscha tarjima, asosiy so‘zlar va test.</p>
         </Link>
       </div>
@@ -151,7 +151,7 @@ function SectionList({ S }) {
   return (
     <div className="flex flex-col gap-6">
       <Link to="/practice" className="btn-ghost h-10 self-start"><Icon name="back" />Barcha bo‘limlar</Link>
-      <div className="rounded-[28px] p-7" style={{ background: S.soft }}>
+      <div className="rounded-[28px] p-7" style={{ background: tint(S.soft) }}>
         <p className="eyebrow">{S.uz}</p>
         <h1 className="text-4xl font-bold">{S.emoji} {S.title}</h1>
         <p className="text-ink/75 mt-2 max-w-2xl">{S.desc}</p>
@@ -167,7 +167,7 @@ function SectionList({ S }) {
           <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">
             {shown.filter((x) => x.group === grp).map((x) => (
               <Link key={x.id} to={`/practice/${S.id}/${x.id}`} className="card p-4 flex items-center gap-3 hover:border-ink transition">
-                <span className="w-12 h-12 rounded-xl grid place-items-center text-2xl shrink-0" style={{ background: S.soft }}>{x.emoji}</span>
+                <span className="w-12 h-12 rounded-xl grid place-items-center text-2xl shrink-0" style={{ background: tint(S.soft) }}>{x.emoji}</span>
                 <span className="flex-1 min-w-0"><span className="block font-bold leading-snug">{x.title}</span><span className="block text-sm text-muted">{x.sub}</span></span>
                 {x.id in prog && <span className={`chip shrink-0 ${prog[x.id] >= 80 ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>{prog[x.id]}%</span>}
               </Link>
@@ -228,7 +228,7 @@ function Exercise({ S, id }) {
       <div className="flex flex-wrap gap-2">
         <Link to={'/practice/' + S.id} className="btn-ghost h-10"><Icon name="back" />{S.title}</Link>
       </div>
-      <div className="rounded-[28px] p-6 sm:p-7 flex items-center gap-4" style={{ background: S.soft }}>
+      <div className="rounded-[28px] p-6 sm:p-7 flex items-center gap-4" style={{ background: tint(S.soft) }}>
         <span className="text-5xl">{x.emoji}</span>
         <div><p className="eyebrow">{S.title} · {x.group}</p><h1 className="text-3xl font-bold">{x.title}</h1>{x.sub && <p className="text-muted">{x.sub}</p>}</div>
       </div>
