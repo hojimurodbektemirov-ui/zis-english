@@ -91,7 +91,7 @@ export default function Wheel() {
       edit({ text: [...lines(), ...found].join('\n') }); setNote({ ok: true, text: L.added(found.length) })
     } catch (err) { setNote({ ok: false, text: err.message === 'empty' ? E.empty(f.name) : E[err.message] || E.broken }) }
   }
-  const full = () => (document.fullscreenElement ? document.exitFullscreen() : stage.current.requestFullscreen())
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : stage.current.requestFullscreen?.())?.catch(() => {})
 
   const TABS = [['names', L.names, entries.length], ['results', L.results, wheel.results.length], ['settings', L.settings]]
   return (

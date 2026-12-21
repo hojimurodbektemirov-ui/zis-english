@@ -1,4 +1,4 @@
-// AI Writing tekshiruvi (Claude). Sozlash:
+// Writing tekshiruvi. Sozlash:
 //   supabase secrets set ANTHROPIC_API_KEY=...
 //   supabase functions deploy ai-review
 // Speaking natijasi brauzerda (Web Speech API) hisoblanadi — bu yerda faqat saqlanadi.

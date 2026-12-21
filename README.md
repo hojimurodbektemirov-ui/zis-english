@@ -1,6 +1,6 @@
 # ZIS English
 
-1–11-sinf o‘quvchilari uchun ingliz tili platformasi: React + Tailwind (frontend), Supabase (backend), Claude (AI tekshiruv), Telegram (eslatmalar).
+1–11-sinf o‘quvchilari uchun ingliz tili platformasi: React + Tailwind (frontend), Supabase (backend), avtomatik insho tekshiruvi, Telegram (eslatmalar).
 
 ## Ishga tushirish
 

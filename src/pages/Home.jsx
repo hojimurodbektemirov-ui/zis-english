@@ -72,7 +72,7 @@ export default function Home() {
         <section className="card p-6 flex flex-col gap-4" aria-labelledby="streak-h">
           <div className="flex items-center justify-between"><h2 id="streak-h" className="text-xl font-bold">Kunlik zanjir</h2><span className="text-sm text-muted">kuniga 20 XP</span></div>
           <div className="flex items-end gap-3"><Icon name="flame" size={44} className="text-flame" fill="#FDBA74" /><span className="font-display text-6xl font-bold leading-none">{user.streakCount}</span><span className="text-muted mb-1">kun</span></div>
-          <div className="flex items-center gap-2 text-sm"><span className="font-semibold">Freeze:</span>{[0, 1].map((i) => <span key={i} className={`w-8 h-8 rounded-lg grid place-items-center ${i < user.streakFreezes ? 'bg-sky-100 text-sky-700' : 'bg-paper text-gray-300'}`}><Icon name="snow" size={16} /></span>)}<Link to="/app/shop" className="ml-auto text-indigo font-semibold">Sotib olish</Link></div>
+          <div className="flex items-center gap-2 text-sm"><span className="font-semibold">Freeze:</span>{[0, 1].map((i) => <span key={i} className={`w-8 h-8 rounded-lg grid place-items-center ${i < user.streakFreezes ? 'bg-sky-100 text-sky-700' : 'bg-paper text-gray-300'}`}><Icon name="snow" size={16} /></span>)}<Link to="/app/shop" className="ml-auto py-2 text-indigo font-semibold">Sotib olish</Link></div>
           <p className="text-[13px] text-muted">Yubiley: 7 kun +30 · 30 kun +150 va nishon · 100 kun +500 tanga</p>
           {canRepair && <button onClick={repair} className="btn-dark">Zanjirni tiklash · 100 tanga</button>}
         </section>

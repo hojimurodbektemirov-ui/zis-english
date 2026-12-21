@@ -1,5 +1,5 @@
-// Oflayn baholovchi: AI (Claude) ulanmagan bo'lsa ishlaydi. Qoidalar asosida — taxminiy natija.
-// Supabase + ANTHROPIC_API_KEY sozlansa, haqiqiy baho supabase/functions/ai-review dan keladi.
+// Oflayn baholovchi: server tekshiruvi ulanmagan bo'lsa ishlaydi. Qoidalar asosida — taxminiy natija.
+// Server kaliti sozlansa, aniq baho supabase/functions/ai-review dan keladi.
 
 const LINKERS = ['however', 'moreover', 'furthermore', 'in addition', 'therefore', 'for example', 'for instance', 'on the other hand', 'in conclusion', 'firstly', 'secondly', 'finally', 'although', 'because', 'while', 'whereas', 'as a result', 'in my opinion', 'to sum up', 'consequently']
 const ERRORS = [

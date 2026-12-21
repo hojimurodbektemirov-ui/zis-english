@@ -175,7 +175,7 @@ function StoryPanel({ passage }) {
       <div className="flex items-center gap-3 flex-wrap">
         <button onClick={play} className="w-12 h-12 rounded-full bg-sky text-white grid place-items-center shrink-0" aria-label={playing ? 'To‘xtatish' : 'Hikoyani tinglash'}><Icon name={playing ? 'x' : 'speaker'} size={24} /></button>
         <strong className="flex-1 text-lg">📖 {passage.title}</strong>
-        <button className="text-indigo font-semibold text-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Matnni yashirish' : 'Matnni ko‘rsatish'}</button>
+        <button className="py-2 text-indigo font-semibold text-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Matnni yashirish' : 'Matnni ko‘rsatish'}</button>
       </div>
       {open && <div className="flex flex-col gap-1.5 text-[16px] leading-relaxed">{passage.lines.map(([w, t], k) => <p key={k}><strong className="mr-1.5" style={{ color: tone(['#1D4ED8', '#B91C1C', '#15803D', '#7C3AED', '#B45309'][names.indexOf(w) % 5]) }}>{w}:</strong>{t}</p>)}</div>}
     </div>

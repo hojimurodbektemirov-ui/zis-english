@@ -128,7 +128,7 @@ function LessonView({ lesson, color, soft, done, prev, next, onOpen, onBack, onC
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {lesson.vocab.map(([en, uz]) => (
                 <div key={en} className="flex gap-2 items-start">
-                  <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label={`${en} — talaffuz`}><Icon name="speaker" size={16} /></button>
+                  <button onClick={() => speak(en)} className="p-2.5 -mx-2.5 -mt-2 -mb-2.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label={`${en} — talaffuz`}><Icon name="speaker" size={16} /></button>
                   <span><dt className="inline font-semibold">{en}</dt> <dd className="inline text-muted">— {uz}</dd></span>
                 </div>
               ))}
@@ -190,7 +190,7 @@ function Section({ s, color }) {
         <ul className="flex flex-col gap-2">
           {s.ex.map(([en, uz], i) => (
             <li key={i} className="rounded-2xl bg-paper px-4 py-3 flex gap-3 items-start">
-              <button onClick={() => speak(en)} className="mt-0.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label="Eshitish"><Icon name="speaker" size={18} /></button>
+              <button onClick={() => speak(en)} className="p-2.5 -mx-2.5 -mt-2 -mb-2.5 shrink-0 hover:opacity-70" style={{ color: tone(color) }} aria-label="Eshitish"><Icon name="speaker" size={18} /></button>
               <span><span className="block font-semibold">{en}</span>{uz && <span className="block text-[14px] text-muted">{uz}</span>}</span>
             </li>
           ))}
