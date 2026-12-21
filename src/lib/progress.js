@@ -79,7 +79,7 @@ export function yearReview(logs, year) {
   const map = xpByDay(own)
   const months = Array(12).fill(0)
   for (const d in map) months[+d.slice(5, 7) - 1] += map[d]
-  return { ...streakStats(map), months, bestMonth: months.indexOf(Math.max(...months)), xp: months.reduce((a, b) => a + b, 0), lessons: own.filter((l) => l.activity === 'lesson').length }
+  return { activeDays: Object.keys(map).length, bestDay: Math.max(0, ...Object.values(map)), months, bestMonth: months.indexOf(Math.max(...months)), xp: months.reduce((a, b) => a + b, 0), lessons: own.filter((l) => l.activity === 'lesson').length }
 }
 
 // ── Yutuqlar: har biri 4 bosqichli (Bronza → Kumush → Oltin → Olmos) ──

@@ -54,7 +54,7 @@ export function YearCard({ data }) {
       <div className="flex flex-col gap-5">
         <div><h2 id="year-h" className="text-3xl font-bold">{year}-yildagi natijangiz</h2><p className="text-white/75 mt-1">Eng faol oy: {MON[r.bestMonth]} ({num(max)} XP)</p></div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
-          {[['Yig‘ilgan XP', num(r.xp)], ['Faol kunlar', r.activeDays], ['Tugatilgan darslar', r.lessons], ['Eng uzun zanjir', r.longest + ' kun']].map(([l, v]) => <div key={l} className="flex flex-col-reverse"><dt className="text-white/75 text-sm">{l}</dt><dd className="font-display text-3xl font-bold">{v}</dd></div>)}
+          {[['Yig‘ilgan XP', num(r.xp)], ['Faol kunlar', r.activeDays], ['Tugatilgan darslar', r.lessons], ['Bir kunlik rekord', num(r.bestDay) + ' XP']].map(([l, v]) => <div key={l} className="flex flex-col-reverse"><dt className="text-white/75 text-sm">{l}</dt><dd className="font-display text-3xl font-bold">{v}</dd></div>)}
         </dl>
       </div>
       <ol className="flex items-end gap-1.5 h-[180px]" aria-label="Oylar bo‘yicha XP">

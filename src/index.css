@@ -649,9 +649,9 @@ input.vt-field { width: 15ch; }
 .ms-node.is-next .ms-dot { border-color: var(--ms); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ms) 18%, transparent); }
 
 /* ── Sayohat pasporti: muhrlar ── */
-.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 10px; }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 14px 6px; }
 .stamps li { display: grid; place-items: center; }
-.stamp { width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px dashed #C9CFDD; color: #667085; border-radius: 50%; padding: 6px; }
+.stamp { width: 88px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px dashed #C9CFDD; color: #667085; border-radius: 50%; padding: 6px; }
 .stamp-c { font-weight: 700; font-size: 12px; line-height: 1.1; text-align: center; }
 .stamp.got { border: 4px double currentColor; }
 .stamp.got:hover, .stamp[aria-pressed='true'] { background: color-mix(in srgb, currentColor 10%, transparent); }
