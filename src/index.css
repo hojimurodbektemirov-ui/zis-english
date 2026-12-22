@@ -666,3 +666,58 @@ input.vt-field { width: 15ch; }
 [data-theme='dark'] .stamp.s2.got { color: #5EEAD4; }
 [data-theme='dark'] .stamp.s3.got { color: #D8B4FE; }
 @media (prefers-reduced-motion: reduce) { .ms-dot { transition: none; } .ms-node:hover .ms-dot { transform: none; } }
+
+/* ───────── Spelling (Spelling.jsx): harf plitkalari. --sp (matn rangi, tone) va --sp-soft (fon, tint) — rejimga moslashadi ───────── */
+.sp { --ok: color-mix(in oklab, #15803D var(--tone-k), var(--tone-to)); --bad: color-mix(in oklab, #B91C1C var(--tone-k), var(--tone-to)); display: flex; flex-direction: column; gap: 14px; }
+.sp-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sp-dots { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; list-style: none; margin: 0; padding: 0; }
+.sp-dots li { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 15px; font-weight: 700; background: rgb(var(--b-line)); color: var(--ok); }
+.sp-dots li.is-now { background: var(--sp-soft); box-shadow: inset 0 0 0 3px var(--sp); }
+.sp-dots li.is-star, .sp-dots li.is-ok { background: color-mix(in srgb, #22C55E var(--tint-k), var(--tint-to)); }
+.sp-mute { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; font-weight: 600; font-size: 14px; color: rgb(var(--t-muted)); border: 1px solid rgb(var(--b-line)); background: var(--surface); }
+.sp-mute[aria-pressed='true'] { color: var(--sp); border-color: var(--sp); }
+.sp-how { color: rgb(var(--t-muted)); font-size: 16px; margin: 0; }
+.sp-card { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: clamp(16px, 4vw, 36px); border-radius: 28px; background: var(--surface); border: 1.5px solid rgb(var(--b-line)); text-align: center; }
+.sp-pic { display: flex; align-items: center; justify-content: center; gap: 14px 18px; flex-wrap: wrap; }
+.sp-emoji { font-size: clamp(56px, 12vw, 96px); line-height: 1; }
+.sp-say { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 22px; background: var(--sp); color: var(--surface); }
+.sp-uz { flex-basis: 100%; font-size: 17px; font-weight: 600; color: rgb(var(--t-muted)); }
+.sp-look { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 64px; justify-content: center; font: 600 20px Fredoka, sans-serif; color: rgb(var(--t-muted)); }
+.sp-look strong { font: 700 clamp(44px, 10vw, 80px)/1 Fredoka, sans-serif; letter-spacing: .12em; color: rgb(var(--t-ink)); }
+.sp-slots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 72px)); gap: clamp(4px, 1.2vw, 10px); justify-content: center; width: 100%; }
+.sp-slot { aspect-ratio: 5 / 6; display: grid; place-items: center; border-radius: 14px; border: 3px dashed rgb(var(--b-line)); background: var(--surface); font: 700 clamp(22px, 7vw, 52px)/1 Fredoka, sans-serif; color: rgb(var(--t-ink)); }
+.sp-slot.is-full { border-style: solid; border-color: var(--sp); background: var(--sp-soft); color: var(--sp); }
+.sp-slot.is-now { border-style: solid; border-color: var(--sp); box-shadow: 0 0 0 4px var(--sp-soft); }
+.sp-slots.is-done .sp-slot { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, #22C55E var(--tint-k), var(--tint-to)); }
+.sp-msg { min-height: 30px; margin: 0; font: 600 20px Fredoka, sans-serif; color: rgb(var(--t-ink)); }
+.sp-msg b { display: inline-block; font-size: 26px; color: var(--ok); }
+.sp-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 640px; }
+.sp-tile { width: 60px; height: 64px; display: grid; place-items: center; font-size: 34px; line-height: 1; background: var(--sp-soft); color: var(--sp); border: 2px solid var(--sp); }
+.sp-tile:hover:not(:disabled) { transform: translateY(-2px); }
+.sp-tile:disabled { cursor: default; }
+.sp-tile.is-used { opacity: .25; box-shadow: none; }
+.sp-tile.is-wrong { border-color: var(--bad); color: var(--bad); }
+.sp-tile.is-hint { animation: sp-hint 1s ease-in-out infinite; }
+@keyframes sp-hint { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, #FACC15 70%, transparent), 0 5px 0 rgba(0,0,0,.2); transform: scale(1.08); } }
+.sp-result { gap: 14px; }
+.sp-stars { display: flex; gap: 8px; font-size: clamp(48px, 10vw, 72px); line-height: 1; }
+.sp-stars .is-off { filter: grayscale(1); opacity: .3; }
+.sp-review { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 4px 0; }
+.sp-review li { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 14px; background: var(--sp-soft); }
+.sp-review button { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; font: 700 20px Fredoka, sans-serif; color: var(--sp); }
+.sp-review small { font-size: 13px; color: rgb(var(--t-muted)); }
+.sp-again { min-height: 56px; padding: 0 28px; font-size: 22px; background: var(--sp); color: var(--surface); }
+@media (max-width: 420px) {
+  .sp-tile { width: 52px; height: 56px; font-size: 30px; }
+  .sp-tiles { gap: 8px; }
+  .sp-say { width: 60px; height: 60px; }
+}
+/* Doska: harflar orqa partadan ham ko'rinadi */
+@media (min-width: 1800px) {
+  .sp-slots { grid-template-columns: repeat(var(--n), minmax(0, 96px)); }
+  .sp-slot { font-size: 64px; }
+  .sp-tile { width: 80px; height: 84px; font-size: 46px; }
+  .sp-tiles { max-width: 900px; gap: 14px; }
+  .sp-emoji { font-size: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-tile.is-hint { animation: none; box-shadow: 0 0 0 6px #FACC15; } }

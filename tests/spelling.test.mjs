@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars } from '../src/lib/spelling.js'
+import { SPELL_LISTS, SPELL_MODES } from '../src/data/practice/spelling.js'
+
+const sorted = (a) => [...a].sort().join('')
+
+test('spelling: ro‘yxatlar to‘g‘ri — faqat kichik harflar, tarjima va rasm bor, takror yo‘q', () => {
+  assert.ok(SPELL_LISTS.length >= 8)
+  assert.deepEqual(SPELL_LISTS[0].words.map((w) => w.w), ['favourite', 'animal', 'soft', 'long', 'ears', 'tail', 'carrots', 'fresh', 'jump', 'gentle'])
+  for (const l of SPELL_LISTS) {
+    assert.equal(new Set(l.words.map((w) => w.w)).size, l.words.length, l.id)
+    for (const w of l.words) { assert.match(w.w, /^[a-z]+$/, `${l.id}: ${w.w}`); assert.ok(w.uz && w.e, `${l.id}: ${w.w}`) }
+  }
+  assert.deepEqual(SPELL_MODES.map((m) => m.id), ['missing', 'scramble', 'look', 'listen'])
+})
+
+test('spelling: aralash harflar — o‘sha harflar, boshqa tartib', () => {
+  for (const l of SPELL_LISTS) for (const { w } of l.words) {
+    const s = scramble(w)
+    assert.equal(sorted(s), sorted(w), w)
+    if (new Set(w).size > 1) assert.notEqual(s.join(''), w, w)
+  }
+  assert.deepEqual(scramble('aa'), ['a', 'a'])
+})
+
+test('spelling: klaviatura so‘zning barcha harflarini o‘z ichiga oladi, takrorsiz', () => {
+  for (const w of ['favourite', 'cat', 'teacher']) {
+    const t = letterTiles(w, 10)
+    assert.equal(new Set(t).size, t.length, w)
+    assert.ok([...w].every((c) => t.includes(c)), w)
+    assert.ok(t.length >= 10)
+  }
+})
+
+test('spelling: tushib qolgan harf — unli tanlanadi, variantlarda to‘g‘ri javob bor', () => {
+  for (let k = 0; k < 50; k++) {
+    const i = blankIndex('carrots')
+    assert.ok('aeiou'.includes('carrots'[i]))
+  }
+  assert.ok(blankIndex('dry') > 0)
+  const o = blankOptions('e')
+  assert.equal(o.length, 3); assert.ok(o.includes('e')); assert.equal(new Set(o).size, 3)
+  assert.ok(blankOptions('t').every((c) => !'aeiou'.includes(c)))
+})
+
+test('spelling: ball va yulduzlar', () => {
+  assert.deepEqual([0, 1, 2, 3, 9].map(wordScore), [1, 0.5, 0.5, 0.25, 0.25])
+  assert.deepEqual([100, 90, 89, 60, 10].map(stars), [3, 3, 2, 2, 1])
+})

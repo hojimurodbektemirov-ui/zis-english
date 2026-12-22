@@ -1,0 +1,38 @@
+// Spelling mashqlari mantig'i: harf plitkalari, aralash harflar, tushib qolgan harf, ball
+
+const ABC = 'abcdefghijklmnopqrstuvwxyz'
+const VOWELS = 'aeiou'
+
+const shuffle = (a, rnd = Math.random) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
+
+// Aralash harflar: so'z harflari, lekin asl tartibda emas (agar boshqacha tartib bo'lishi mumkin bo'lsa)
+export function scramble(word, rnd = Math.random) {
+  const a = [...word]
+  if (new Set(a).size < 2) return a
+  for (let k = 0; k < 20; k++) { const b = shuffle(a, rnd); if (b.join('') !== word) return b }
+  return [...a.slice(1), a[0]]
+}
+
+// Klaviatura: so'zdagi har xil harflar + chalg'ituvchi harflar, jami kamida `size` ta
+export function letterTiles(word, size = 10, rnd = Math.random) {
+  const own = [...new Set(word)]
+  const extra = shuffle([...ABC].filter((c) => !own.includes(c)), rnd).slice(0, Math.max(0, size - own.length))
+  return shuffle([...own, ...extra], rnd)
+}
+
+// Tushib qolgan harf: unli harflardan biri (yo'q bo'lsa — birinchi harfdan boshqa istalgani)
+export function blankIndex(word, rnd = Math.random) {
+  const v = [...word].map((c, i) => (VOWELS.includes(c) ? i : -1)).filter((i) => i >= 0)
+  const pool = v.length ? v : [...word].map((_, i) => i).slice(1)
+  return pool.length ? pool[Math.floor(rnd() * pool.length)] : 0
+}
+
+// Tushib qolgan harf uchun 3 ta tanlov: to'g'ri harf + o'xshash (unli bo'lsa — unlilar) 2 ta
+export function blankOptions(ch, rnd = Math.random) {
+  const near = (VOWELS.includes(ch) ? VOWELS : ABC.replace(/[aeiou]/g, '')).replace(ch, '')
+  return shuffle([ch, ...shuffle([...near], rnd).slice(0, 2)], rnd)
+}
+
+// So'z uchun ball: xatosiz — 1, 1–2 xato — 0.5, ko'p xato — 0.25
+export const wordScore = (mistakes) => (mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0.25)
+export const stars = (pct) => (pct >= 90 ? 3 : pct >= 60 ? 2 : 1)

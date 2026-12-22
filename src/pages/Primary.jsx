@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { PRIMARY, primaryUnit, speakerGender } from '../data/primary/index.js'
 import { KID_STEPS } from '../lib/quiz.js'
-import { Icon, speak } from '../components/ui.jsx'
+import { Icon, speak, tint } from '../components/ui.jsx'
 import { speakDialog, stopSpeaking } from '../lib/voice.js'
 
 const unitLabel = (u) => (u.review ? u.title : u.n ? `Unit ${u.n}` : 'Welcome')
@@ -23,6 +23,15 @@ export function PrimaryGrade({ g }) {
           <p className="opacity-95 mt-1 text-sm">Haftasiga 7 dars × 45 daqiqa · {G.period} · {G.units.filter((u) => !u.review).length} unit + {G.units.filter((u) => u.review).length} takror</p>
         </div>
       </section>
+
+      <Link to="/practice/spelling" className="card p-5 flex flex-wrap items-center gap-4 hover:border-ink transition print:hidden">
+        <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl shrink-0" style={{ background: tint('#E8F0FE') }}>🐝</span>
+        <span className="flex-1 min-w-[200px]">
+          <span className="block text-2xl font-bold font-kid">Spelling</span>
+          <span className="block text-muted text-[15px]">So‘zlarni harfma-harf yozishni o‘rganamiz: 9 mavzu, 4 xil o‘yin, katta harflar va ovoz.</span>
+        </span>
+        <span className="kid-btn h-12 px-5 inline-flex items-center gap-2 bg-sun text-[#0B1020]">Boshlash<Icon name="arrow" size={18} /></span>
+      </Link>
 
       <ol className="flex flex-col gap-4">
         {G.units.map((u) => (
