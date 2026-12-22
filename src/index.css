@@ -762,3 +762,8 @@ img.sp-mini { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; 
 .sp-erow-pic { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 20px; background: var(--sp-soft); font-size: 56px; line-height: 1; }
 .sp-erow-pic .sp-img { width: 96px; height: 96px; }
 .sp-erow-pic .sp-emoji { font-size: 56px; }
+/* Spelling: so'z chipi bosilganda harflab aytiladi — joriy harf yonadi */
+.sp-words b i { font-style: normal; display: inline-block; border-radius: 6px; transition: background .15s, color .15s, transform .15s; }
+.sp-words b i.is-at { background: var(--sp); color: var(--surface); transform: translateY(-3px); padding: 0 2px; }
+.sp-words button.is-on { border-color: var(--sp); box-shadow: 0 0 0 3px var(--sp-soft); }
+@media (prefers-reduced-motion: reduce) { .sp-words b i { transition: none; } .sp-words b i.is-at { transform: none; } }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Icon, speak, tone, tint } from '../components/ui.jsx'
-import ParticleGlyph from '../components/ParticleGlyph.jsx'
 import { Confetti } from '../components/Celebrate.jsx'
 import { SpellingPlayer, Pic } from '../components/Spelling.jsx'
 import { useApp } from '../App.jsx'
@@ -48,97 +47,94 @@ export default function Spelling() {
   if (!list && id.startsWith('t-')) { if (!teacher) return <p className="text-muted p-6">Yuklanmoqda…</p>; list = teacher.find((l) => l.id === id) }
   if (!list) return <Navigate to="/spelling" replace />
   if (mode === 'edit') return <Editor list={list} />
-  if (!mode) return <ListHome list={list} />
+  if (!mode) return <Lists teacher={teacher} sel={list} />
   if (!KINDS[mode]) return <Navigate to={'/spelling/' + id} replace />
   return <Run key={id + mode} list={list} mode={mode} />
 }
 
-function ListCard({ l, best }) {
+// So'z chipi: bosilganda so'zni aytadi, keyin harfma-harf (har harf yonib turadi), oxirida yana so'zni
+let spellToken = 0
+function SpellChip({ w }) {
+  const [at, setAt] = useState(-1)
+  useEffect(() => () => { spellToken++ }, [])
+  async function spell() {
+    const my = ++spellToken
+    const step = async (i, text) => { if (my !== spellToken) throw 0; setAt(i); await speak(text); await new Promise((r) => setTimeout(r, 120)) }
+    try {
+      await step(-2, w.w)
+      for (let i = 0; i < w.w.length; i++) await step(i, w.w[i])
+      await step(-2, w.w)
+    } catch (e) {}
+    setAt(-1)
+  }
   return (
     <li>
-      <Link to={'/spelling/' + l.id} className="card p-5 h-full flex flex-col gap-2 hover:border-ink transition">
-        <span className="flex items-center gap-3">
-          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl shrink-0" style={{ background: tint(SOFT) }}>{l.emoji}</span>
-          <span className="flex-1 min-w-0"><strong className="block text-xl font-kid">{l.title}</strong><small className="text-muted">{l.words.length} so‘z{l.author && ` · Ustoz: ${l.author}`}</small></span>
-          {best[l.id + '-test'] != null && <span className="chip bg-green-50 text-green-800 shrink-0">Test {best[l.id + '-test']}%</span>}
-        </span>
-        <span lang="en" className="text-[15px] text-muted">{l.words.map((w) => w.w).join(', ')}</span>
-      </Link>
+      <button type="button" onClick={spell} className={at !== -1 ? 'is-on' : ''} aria-label={`${w.w} — harflab eshitish`}>
+        <Pic item={w} className="sp-mini" />
+        <b aria-hidden="true">{[...w.w].map((c, i) => <i key={i} className={at === i ? 'is-at' : ''}>{c}</i>)}</b>
+        <small lang="uz">{w.uz}</small>
+      </button>
     </li>
   )
 }
-const GRID = 'grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]'
 
-function Lists({ teacher }) {
-  const { user } = useApp()
-  const best = readBest()
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="gr-hero">
-        <ParticleGlyph glyph="Ab" />
-        <div>
-          <h1>Spelling</h1>
-          <p>So‘zlarni harfma-harf yozishni o‘rganamiz. Ro‘yxatni tanlang: avval mashq (har so‘z 3 marta), keyin test.</p>
-        </div>
-      </div>
-      {user && isStaff(user.role) && (
-        <Link to="/spelling/new" className="kid-btn sp-big is-main" style={vars}><span>➕ Yangi ro‘yxat</span><small>So‘zlarni yozing — rasm, tarjima va imlo tekshiruvi avtomatik</small></Link>
-      )}
-      {teacher?.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-2xl font-bold font-kid">👩‍🏫 Ustozlar ro‘yxatlari</h2>
-          <ol className={GRID}>{teacher.map((l) => <ListCard key={l.id} l={l} best={best} />)}</ol>
-        </section>
-      )}
-      <section className="flex flex-col gap-3">
-        {teacher?.length > 0 && <h2 className="text-2xl font-bold font-kid">📚 Tayyor ro‘yxatlar</h2>}
-        <ol className={GRID}>{SPELL_LISTS.map((l) => <ListCard key={l.id} l={l} best={best} />)}</ol>
-      </section>
-    </div>
-  )
-}
+const PLAYS = [
+  { id: 'train', emoji: '✍️', title: 'Mashq', how: 'Har so‘z 3 marta: ko‘rib bos → ko‘chir → xotiradan' },
+  { id: 'test', emoji: '📝', title: 'Test', how: 'So‘zni eshiting va yozing' },
+  ...SPELL_MODES,
+]
 
-function ListHome({ list }) {
+function Lists({ teacher, sel }) {
   const { user } = useApp()
   const nav = useNavigate()
   const best = readBest()
-  async function del() {
+  const all = [...(teacher || []), ...SPELL_LISTS]
+  const shown = sel ? [sel] : all
+  async function del(list) {
     if (!window.confirm(`“${list.title}” ro‘yxati o‘chirilsinmi? Uni qaytarib bo‘lmaydi.`)) return
     try { await api.removeGameSet(list.rowId); await loadTeacherLists(true); nav('/spelling') } catch (e) { window.alert('O‘chirilmadi: ' + e.message) }
   }
   return (
-    <div className="flex flex-col gap-5" style={vars}>
-      <Link to="/spelling" className="btn-ghost h-10 self-start"><Icon name="back" />Barcha ro‘yxatlar</Link>
-      <div className="rounded-[28px] p-6 sm:p-7" style={{ background: tint(SOFT) }}>
-        <p className="eyebrow">Spelling · {list.words.length} so‘z</p>
-        <h1 className="text-4xl font-bold font-kid">{list.emoji} {list.title}</h1>
-        <p className="mt-1 text-ink/75">Mana mashq qilinadigan so‘zlar. Diqqat bilan o‘qing — so‘zni bossangiz, eshitasiz.{list.author && ` Ro‘yxat muallifi: ${list.author}.`}</p>
-        {canEdit(user, list) && (
-          <div className="flex flex-wrap gap-2 mt-3">
-            <Link to={`/spelling/${list.id}/edit`} className="btn-dark h-11"><Icon name="pen" size={18} />Tahrirlash</Link>
-            <button type="button" className="btn-ghost h-11" onClick={del}><Icon name="x" size={18} />O‘chirish</button>
+    <div className="flex flex-col gap-6" style={vars}>
+      <div className="rounded-[28px] p-7" style={{ background: tint(SOFT) }}>
+        <p className="eyebrow">So‘zni harflab yozish</p>
+        <h1 className="text-4xl font-bold">🐝 Spelling</h1>
+        <p className="text-ink/75 mt-2 max-w-2xl">1–4-sinflar uchun {all.length} mavzu. So‘zni bossangiz, harfma-harf aytib beradi. Avval mashq, keyin test va o‘yinlar.</p>
+        {user && isStaff(user.role) && <Link to="/spelling/new" className="btn-dark h-11 mt-4"><Icon name="plus" size={18} />Yangi ro‘yxat</Link>}
+      </div>
+      <div role="tablist" className="flex gap-1 p-1 bg-white border border-line rounded-2xl self-start flex-wrap">
+        {[null, ...all].map((l) => {
+          const on = l ? sel?.id === l.id : !sel
+          return <button key={l?.id || 'all'} role="tab" aria-selected={on} onClick={() => nav(l ? '/spelling/' + l.id : '/spelling', { replace: true })} className={`h-10 px-4 rounded-xl font-semibold ${on ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l ? `${l.emoji} ${l.title}` : 'Hammasi'}</button>
+        })}
+      </div>
+      {shown.map((l) => (
+        <section key={l.id} className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-xl font-bold flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ background: tone(COLOR) }} />{l.emoji} {l.title}</h2>
+            <small className="text-muted">{l.words.length} so‘z{l.author && ` · Ustoz: ${l.author}`}</small>
+            {canEdit(user, l) && (
+              <span className="flex gap-2 ml-auto">
+                <Link to={`/spelling/${l.id}/edit`} className="btn-ghost h-10"><Icon name="pen" size={16} />Tahrirlash</Link>
+                <button type="button" className="btn-ghost h-10" onClick={() => del(l)}><Icon name="x" size={16} />O‘chirish</button>
+              </span>
+            )}
           </div>
-        )}
-      </div>
-      <ul className="sp-words" lang="en">
-        {list.words.map((w) => (
-          <li key={w.w}><button type="button" onClick={() => speak(w.w)}><Pic item={w} className="sp-mini" /><b>{w.w}</b><small lang="uz">{w.uz}</small></button></li>
-        ))}
-      </ul>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Link to={`/spelling/${list.id}/train`} className="kid-btn sp-big is-main"><span>✍️ Mashq</span><small>Har so‘z 3 marta: ko‘rib bos → ko‘chir → xotiradan{best[list.id + '-train'] != null ? ` · ${best[list.id + '-train']}%` : ''}</small></Link>
-        <Link to={`/spelling/${list.id}/test`} className="kid-btn sp-big"><span>📝 Test</span><small>So‘zni eshiting va yozing{best[list.id + '-test'] != null ? ` · eng yaxshi: ${best[list.id + '-test']}%` : ''}</small></Link>
-      </div>
-      <h2 className="text-xl font-bold mt-2">🎮 O‘yinlar</h2>
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))]">
-        {SPELL_MODES.map((m) => (
-          <Link key={m.id} to={`/spelling/${list.id}/${m.id}`} className="card p-4 flex items-center gap-3 hover:border-ink transition">
-            <span className="w-12 h-12 rounded-xl grid place-items-center text-2xl shrink-0" style={{ background: tint(SOFT) }}>{m.emoji}</span>
-            <span className="flex-1 min-w-0"><b className="block">{m.title}</b><small className="text-muted">{m.how}</small></span>
-            {best[list.id + '-' + m.id] != null && <span className="chip bg-green-50 text-green-800 shrink-0">{best[list.id + '-' + m.id]}%</span>}
-          </Link>
-        ))}
-      </div>
+          <ul className="sp-words" lang="en">{l.words.map((w) => <SpellChip key={w.w} w={w} />)}</ul>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {PLAYS.map((m) => {
+              const b = best[l.id + '-' + m.id]
+              return (
+                <Link key={m.id} to={`/spelling/${l.id}/${m.id}`} className="card p-4 flex items-center gap-3 hover:border-ink transition">
+                  <span className="w-12 h-12 rounded-xl grid place-items-center text-2xl shrink-0" style={{ background: tint(SOFT) }}>{m.emoji}</span>
+                  <span className="flex-1 min-w-0"><span className="block font-bold leading-snug">{m.title}</span><span className="block text-sm text-muted">{m.how}</span></span>
+                  {b != null && <span className={`chip shrink-0 ${b >= 80 ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>{b}%</span>}
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
