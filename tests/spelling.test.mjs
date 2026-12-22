@@ -48,3 +48,10 @@ test('spelling: ball va yulduzlar', () => {
   assert.deepEqual([0, 1, 2, 3, 9].map(wordScore), [1, 0.5, 0.5, 0.25, 0.25])
   assert.deepEqual([100, 90, 89, 60, 10].map(stars), [3, 3, 2, 2, 1])
 })
+
+test('spelling: klaviatura barcha harflarni bir martadan qamraydi, test tekshiruvi', async () => {
+  const { QWERTY, ABC_ROWS, checkTest } = await import('../src/lib/spelling.js')
+  for (const rows of [QWERTY, ABC_ROWS]) assert.equal(sorted(rows.join('')), 'abcdefghijklmnopqrstuvwxyz')
+  assert.ok(ABC_ROWS.every((r) => r.length <= 6))
+  assert.deepEqual(checkTest([' Soft ', 'lon', undefined], ['soft', 'long', 'ears']), { ok: [true, false, false], n: 1 })
+})

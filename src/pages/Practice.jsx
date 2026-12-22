@@ -16,8 +16,6 @@ import { READING_EX } from '../data/practice/reading.js'
 import { GRAMMAR, TENSES } from '../data/practice/grammar.js'
 import { PICTURE_TOPICS, VOCAB_EX, WORD_SKILLS } from '../data/practice/words.js'
 import { SPEAKING_TASKS, WRITING_TASKS } from '../data/practice/productive.js'
-import { SPELL_LISTS, SPELL_MODES } from '../data/practice/spelling.js'
-import { SpellingPlayer } from '../components/Spelling.jsx'
 
 // Practice — ko'nikmalar bo'yicha mashqlar markazi (ochiq; natija va XP — hisobga kirganlarga)
 
@@ -70,11 +68,6 @@ export const SECTIONS = [
     ],
   },
   {
-    id: 'spelling', kind: 'spelling', emoji: '🐝', title: 'Spelling', uz: 'So‘zni harflab yozish', color: '#1D4ED8', soft: '#E8F0FE',
-    desc: '1–4-sinflar uchun: 9 mavzu, 4 xil o‘yin — tushib qolgan harf, aralash harflar, ko‘r-yashir-yoz, eshit va yoz. Katta harflar, ovoz bilan.',
-    items: () => SPELL_LISTS.flatMap((l) => SPELL_MODES.map((m) => ({ id: `spell-${l.id}-${m.id}`, group: `${l.emoji} ${l.title}`, emoji: m.emoji, title: m.title, sub: `${l.words.length} so‘z: ${l.words.slice(0, 3).map((w) => w.w).join(', ')}…`, mode: m.id, how: m.how, words: l.words }))),
-  },
-  {
     id: 'word-skills', kind: 'rule', emoji: '🔤', title: 'Word Skills', uz: 'So‘z ko‘nikmalari', color: '#B45309', soft: '#FFF6E5',
     desc: 'Ko‘plik, predloglar, collocation, phrasal verbs, so‘z yasash (suffiks va prefikslar) — A1 dan B2 gacha.',
     items: () => WORD_SKILLS.map((x) => ({ ...x, group: x.level, sub: `${x.questions.length} savol` })),
@@ -95,7 +88,7 @@ export const SECTIONS = [
     items: () => BUSINESS_EX.map((x) => ({ ...x, group: x.level, sub: x.skill })),
   },
 ]
-const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business', reading: 'reading', grammar: 'grammar', vocabulary: 'vocabulary', 'word-skills': 'wordskills', speaking: 'speaking', writing: 'writing', spelling: 'wordskills' }
+const sectionKey = { listening: 'listening', tests: 'test', dictation: 'dictation', 'listen-speak': 'listenspeak', business: 'business', reading: 'reading', grammar: 'grammar', vocabulary: 'vocabulary', 'word-skills': 'wordskills', speaking: 'speaking', writing: 'writing' }
 
 function useResults(user) {
   const [rows, setRows] = useState([])
@@ -139,7 +132,7 @@ function Hub() {
         <ParticleGlyph glyph="Aa" />
         <div>
         <h1>English Practice</h1>
-        <p>O‘n uch bo‘limda mashqlar, Beginner’dan C2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
+        <p>O‘n ikki bo‘limda mashqlar, Beginner’dan C2 gacha. Har mashq javoblari va matni bilan.{!user && ' Natija va XP saqlanishi uchun hisobga kiring.'}</p>
         </div>
       </div>
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
@@ -154,6 +147,11 @@ function Hub() {
             </Link>
           )
         })}
+        <Link to="/spelling" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#E8F0FE') }}>🐝</span>
+          <div><h2 className="text-xl font-bold">Spelling</h2><p className="text-sm font-semibold" style={{ color: tone('#1D4ED8') }}>So‘zni harflab yozish · 1–4-sinf</p></div>
+          <p className="text-muted text-[15px] leading-relaxed flex-1">Har so‘z 3 qadamda: ko‘rib bos, ko‘chir, xotiradan yoz. Keyin test va 4 ta o‘yin.</p>
+        </Link>
         <Link to="/practice/stories" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
           <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#FFF4E0') }}>📚</span>
           <div><h2 className="text-xl font-bold">Stories</h2><p className="text-sm font-semibold" style={{ color: tone('#B45309') }}>Hikoyalar</p></div>
@@ -234,7 +232,6 @@ function Exercise({ S, id }) {
   else if (S.kind === 'reading') body = <ReadingPlayer key={x.id} x={x} color={S.color} onDone={done} />
   else if (S.kind === 'rule') body = <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'vocab') body = x.words ? <PictureVocab key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} /> : <RulePlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
-  else if (S.kind === 'spelling') body = <SpellingPlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'speaking') body = <SpeakingPlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'writing') body = <WritingPlayer key={x.id} x={x} color={S.color} soft={S.soft} onDone={done} />
   else if (S.kind === 'shadow') {

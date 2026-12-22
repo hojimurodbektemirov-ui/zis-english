@@ -24,7 +24,7 @@ export function PrimaryGrade({ g }) {
         </div>
       </section>
 
-      <Link to="/practice/spelling" className="card p-5 flex flex-wrap items-center gap-4 hover:border-ink transition print:hidden">
+      <Link to="/spelling" className="card p-5 flex flex-wrap items-center gap-4 hover:border-ink transition print:hidden">
         <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl shrink-0" style={{ background: tint('#E8F0FE') }}>🐝</span>
         <span className="flex-1 min-w-[200px]">
           <span className="block text-2xl font-bold font-kid">Spelling</span>

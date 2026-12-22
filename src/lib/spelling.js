@@ -36,3 +36,16 @@ export function blankOptions(ch, rnd = Math.random) {
 // So'z uchun ball: xatosiz — 1, 1–2 xato — 0.5, ko'p xato — 0.25
 export const wordScore = (mistakes) => (mistakes === 0 ? 1 : mistakes <= 2 ? 0.5 : 0.25)
 export const stars = (pct) => (pct >= 90 ? 3 : pct >= 60 ? 2 : 1)
+
+// Ekrandagi klaviatura: keng ekranda QWERTY, telefonda alifbo tartibida 6 tadan (tugmalar ≥40 px sig'ishi uchun)
+export const QWERTY = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
+export const ABC_ROWS = ['abcdef', 'ghijkl', 'mnopqr', 'stuvwx', 'yz']
+
+// 3 qadamli mashq: 1 — so'z ko'rinadi va kerakli tugma yonadi, 2 — so'z ko'rinadi, 3 — so'z yashirin (xotiradan)
+export const STEPS = 3
+
+// Test: yozilgan javoblarni tekshirish (katta-kichik harf va bo'shliqlar hisobga olinmaydi)
+export function checkTest(answers, words) {
+  const ok = words.map((w, i) => (answers[i] || '').trim().toLowerCase() === w)
+  return { ok, n: ok.filter(Boolean).length }
+}
