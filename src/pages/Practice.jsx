@@ -7,7 +7,7 @@ import { ListeningPlayer, ListeningTest, Dictation, Shadowing, RulePlayer, Readi
 import { useApp } from '../App.jsx'
 import { api } from '../lib/api.js'
 import { EARNS_XP } from '../lib/engine.js'
-import { readProgress, saveProgress } from '../lib/practice.js'
+import { readProgress, saveProgress, bestFromRefs } from '../lib/practice.js'
 import { LEVEL_COLOR } from '../data/practice/helpers.js'
 import { LISTENING_EX, BUSINESS_EX } from '../data/practice/listening.js'
 import { DICTATION_TOPICS, DICTATION_LEVELS } from '../data/practice/dictation.js'
@@ -96,6 +96,23 @@ function useResults(user) {
   return [rows, setRows]
 }
 
+// Brauzerdagi natijalar + serverdagi XP jurnali (ref: practice-<id>)
+function useProgress(user) {
+  const [prog, setProg] = useState(() => readProgress(user?.id))
+  useEffect(() => {
+    setProg(readProgress(user?.id))
+    if (!user) return
+    let on = true
+    api.doneRefs('practice-').then((rows) => {
+      if (!on) return
+      for (const [id, pct] of Object.entries(bestFromRefs(rows, 'practice-'))) saveProgress(user.id, id, pct)
+      setProg(readProgress(user.id))
+    }).catch(() => {})
+    return () => { on = false }
+  }, [user?.id])
+  return prog
+}
+
 export default function Practice() {
   const { section, id } = useParams()
   if (!section) return <Hub />
@@ -108,7 +125,7 @@ export default function Practice() {
 function Hub() {
   const { user } = useApp()
   const [rows] = useResults(user)
-  const prog = readProgress(user?.id)
+  const prog = useProgress(user)
   return (
     <div className="flex flex-col gap-6">
       <div className="gr-hero">
@@ -143,7 +160,7 @@ function Hub() {
 
 function SectionList({ S }) {
   const { user } = useApp()
-  const prog = readProgress(user?.id)
+  const prog = useProgress(user)
   const items = useMemo(() => S.items(), [S])
   const groups = [...new Set(items.map((x) => x.group))]
   const [g, setG] = useState('all')
