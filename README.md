@@ -60,6 +60,12 @@ Hammasi mavjud jadvallardan (`activity_log`, `word_reviews`, `exam_results`, `mo
 
 Yangi SQL kerak emas. AI Cue Card uchun faqat `supabase functions deploy ai-review` ni qayta bajaring.
 
+## Sinf o'yinlari: saqlangan savollar va sinflar (`/pick`, `/wheel`)
+
+- **Pick a Number**: savol to'plamlari nomi bilan saqlanadi (“Savol to'plamlarim”), keyin bir bosishda o'ynaladi yoki tahrirlanadi.
+- **Spin the Wheel**: har sinf uchun alohida ro'yxat, o'zgarish o'zi saqlanadi. Aylantirishda olib tashlangan ismlarni bitta tugma qaytaradi.
+- Hisobga kirilgan bo'lsa yozuvlar `game_sets` jadvalida turadi va faqat egasiga ko'rinadi (RLS). **`0013_game_sets.sql` ni SQL Editor'da bajarish shart**; bajarilmaguncha hammasi shu brauzerda saqlanadi va jadval paydo bo'lgach o'zi yuboriladi. Kod: `src/lib/gameSets.js`.
+
 ## Sahifalar va kirish huquqi
 
 | Yo‘l | Kim uchun |
