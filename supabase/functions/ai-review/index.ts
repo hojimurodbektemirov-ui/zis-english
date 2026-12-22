@@ -1,7 +1,8 @@
 // Writing tekshiruvi. Sozlash:
 //   supabase secrets set ANTHROPIC_API_KEY=...
 //   supabase functions deploy ai-review
-// Speaking natijasi brauzerda (Web Speech API) hisoblanadi — bu yerda faqat saqlanadi.
+// Speaking (talaffuz mashqi) natijasi brauzerda (Web Speech API) hisoblanadi — bu yerda faqat saqlanadi.
+// IELTS Cue Card (mode: 'cue') — nutq transkriptini AI baholaydi; kalit bo'lmasa brauzerdagi oflayn natija qoladi.
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -36,6 +37,28 @@ const SCHEMA = {
   },
 }
 
+const CUE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['overall', 'criteria', 'strengths', 'mistakes', 'tips', 'improved', 'followups'],
+  properties: {
+    overall: { type: 'number', description: 'Estimated IELTS Speaking band 0-9 in 0.5 steps' },
+    criteria: SCHEMA.properties.criteria,
+    strengths: { type: 'array', items: { type: 'string' } },
+    mistakes: SCHEMA.properties.mistakes,
+    tips: { type: 'array', items: { type: 'string' } },
+    improved: { type: 'string', description: "The student's own answer rewritten at about Band 7.5, keeping their ideas, 180-230 words" },
+    followups: { type: 'array', items: { type: 'string' }, description: '4 IELTS Part 3 discussion questions linked to the topic' },
+  },
+}
+
+const CUE_SYSTEM = `You are an experienced IELTS Speaking examiner grading a Part 2 (cue card) long turn by a school student (grades 8-11).
+You only receive a speech-recognition transcript without punctuation, plus speaking time in seconds. Recognition errors are possible: do not punish odd single words that look like misrecognition.
+Grade with the public band descriptors: Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation. Pronunciation can only be inferred indirectly from the transcript, so stay conservative (no higher than the other criteria average + 0.5).
+Be calibrated: under 60 seconds or under 80 words cannot exceed Band 5; under 90 seconds cannot exceed 6.
+Return exactly four criteria with those names. Give 2-4 strengths, up to 6 mistakes quoted from the transcript with a correction, and 3-5 tips.
+Write strengths, "why" and tips in Uzbek (Latin script), short and practical, addressed to the student. Keep "bad", "good", "improved" and "followups" in English.`
+
 const SYSTEM = `You are an experienced IELTS and Uzbekistan Multilevel (CEFR) writing examiner grading school students (grades 8-11).
 Grade with the official public band descriptors: Task Response (or Task Achievement for letters), Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy.
 Be fair and calibrated: do not inflate scores for short or off-topic answers.
@@ -59,6 +82,28 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
     const { count } = await sb.from('ai_reviews').select('*', { count: 'exact', head: true }).eq('user_id', user.id).gte('created_at', since)
     if ((count ?? 0) >= 6) return json({ error: 'daily_limit' }, 429)
+
+    if (kind === 'speaking' && body.mode === 'cue') {
+      const text = String(body.text ?? '').slice(0, 6000)
+      if (text.trim().split(/\s+/).length < 15) return json({ error: 'too_short' }, 400)
+      if (!Deno.env.get('ANTHROPIC_API_KEY')) return json({ error: 'ai_not_configured' }, 503)
+      const client = new Anthropic()
+      const response = await client.beta.messages.create({
+        model: 'claude-opus-5-5',
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'medium', format: { type: 'json_schema', schema: CUE_SCHEMA } },
+        system: CUE_SYSTEM,
+        messages: [{ role: 'user', content: `Cue card:\n${String(body.prompt ?? '').slice(0, 1000)}\n\nSpeaking time: ${Number(body.seconds) || 0} seconds\n\nTranscript:\n${text}` }],
+      })
+      if (response.stop_reason === 'refusal') return json({ error: 'refused' }, 422)
+      const block = response.content.find((b) => b.type === 'text')
+      if (!block || block.type !== 'text') return json({ error: 'empty' }, 502)
+      const result = { ...JSON.parse(block.text), source: 'server' }
+      await sb.from('ai_reviews').insert({ user_id: user.id, kind, input: text, result })
+      return json(result)
+    }
 
     if (kind === 'speaking') {
       await sb.from('ai_reviews').insert({ user_id: user.id, kind, input: String(body.text ?? ''), result: body.result ?? {} })

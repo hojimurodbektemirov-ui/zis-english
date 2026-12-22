@@ -93,11 +93,25 @@ export const USEFUL = [
 const L_TABLE = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 0]]
 const R_TABLE = [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 0]]
 export const rawToBand = (raw, skill) => (skill === 'listening' ? L_TABLE : R_TABLE).find(([min]) => raw >= min)[1]
+// Teskari: shu bandga erishish uchun kamida nechta to'g'ri javob kerak (40 dan)
+export const rawForBand = (band, skill) => { const t = skill === 'listening' ? L_TABLE : R_TABLE; const row = [...t].reverse().find(([, b]) => b >= band); return row ? row[0] : null }
 // Umumiy band: o'rtacha, eng yaqin 0.5 ga (x.25 → x.5, x.75 → x+1)
 export function overallBand(bands) {
   const avg = bands.reduce((a, b) => a + b, 0) / bands.length
   const whole = Math.floor(avg), frac = avg - whole
   return frac < 0.25 ? whole : frac < 0.75 ? whole + 0.5 : whole + 1
+}
+// Maqsad overall uchun kerakli bandlar: ma'lum ko'nikmalar qo'yilgan, qolganlari teng taqsimlanadi.
+// known — { listening?: band, ... }; natija — { skill: kerakli eng kichik band } (0.5 qadam), yetib bo'lmasa null
+export function bandsNeeded(target, known = {}) {
+  const skills = ['listening', 'reading', 'writing', 'speaking']
+  const free = skills.filter((s) => known[s] == null)
+  if (!free.length) return overallBand(skills.map((s) => known[s])) >= target ? {} : null
+  for (let b = 1; b <= 9; b += 0.5) {
+    const bands = skills.map((s) => (known[s] != null ? known[s] : b))
+    if (overallBand(bands) >= target) return Object.fromEntries(free.map((s) => [s, b]))
+  }
+  return null
 }
 
 // ───────── CEFR ─────────
