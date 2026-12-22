@@ -88,3 +88,10 @@ test('practice: speaking va writing — namuna javob talablarga mos', () => {
   assert.equal(productiveScore({ words: 100, target: 100, used: 5, phrases: 5, ticked: 4, points: 4 }), 100)
   assert.ok(productiveScore({ words: 20, target: 100, used: 0, phrases: 5, ticked: 0, points: 4 }) < 20)
 })
+
+test('serverdagi jurnaldan tiklash: prefiks olib tashlanadi, eng yaxshi natija qoladi', async () => {
+  const { bestFromRefs } = await import('../src/lib/practice.js')
+  const rows = [{ ref: 'course-a1-1', accuracy: 0.6 }, { ref: 'course-a1-1', accuracy: '0.9' }, { ref: 'course-b1-2', accuracy: 0 }, { ref: 'unit-3', accuracy: 1 }, { ref: null, accuracy: 1 }]
+  assert.deepEqual(bestFromRefs(rows, 'course-'), { 'a1-1': 90, 'b1-2': 0 })
+  assert.deepEqual(bestFromRefs(null, 'course-'), {})
+})
