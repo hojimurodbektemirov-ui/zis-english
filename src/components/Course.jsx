@@ -7,9 +7,12 @@ import { speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import LessonGames, { Cards, dueCount } from './LessonGames.jsx'
 import { useApp } from '../App.jsx'
 import { EARNS_XP } from '../lib/engine.js'
+import { api } from '../lib/api.js'
+import { bestFromRefs } from '../lib/practice.js'
 
 // IELTS / CEFR kurslari: modul → dars (nazariya, misollar, lug'at, matn/audio, mashq, yozma/og'zaki topshiriq).
-// Tugatilgan darslar har bir foydalanuvchi uchun alohida, shu brauzerda saqlanadi.
+// Tugatilgan darslar har bir foydalanuvchi uchun alohida, shu brauzerda saqlanadi va
+// serverdagi XP jurnalidan (ref: course-<dars id>) to'ldiriladi — boshqa qurilma yoki manzilda ham ko'rinadi.
 // (Dars mashqlari imtihon natijalari tarixiga yozilmaydi — u faqat to'liq testlar uchun.)
 const keyOf = (uid) => 'zis-course-done:' + (uid || 'guest')
 export function readDone(uid) { try { return new Set(JSON.parse(localStorage.getItem(keyOf(uid)) || '[]')) } catch (e) { return new Set() } }
@@ -30,6 +33,14 @@ export default function Course({ course, color = '#0F766E', soft = '#E6F6F3', us
     markDone(l.id)
     if (first && award && EARNS_XP(user?.role)) award({ activity: 'lesson', accuracy: Math.round(acc * 100) / 100, ref: 'course-' + l.id, topic: l.module?.title || 'Course' }).catch(() => {})
   }
+  useEffect(() => {
+    let on = true
+    api.doneRefs('course-').then((rows) => {
+      const ids = Object.keys(bestFromRefs(rows, 'course-'))
+      if (on && ids.length) setDone((d) => { const s = new Set([...d, ...ids]); writeDone(userId, s); return s })
+    }).catch(() => {}) // tarmoq yo'q — brauzerdagi belgilar qoladi
+    return () => { on = false }
+  }, [userId])
   useEffect(() => { if (open) window.scrollTo({ top: 0, behavior: 'smooth' }) }, [open])
 
   const idx = flat.findIndex((l) => l.id === open)
