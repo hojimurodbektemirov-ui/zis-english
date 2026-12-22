@@ -51,6 +51,15 @@ npm run build      # dist/ — istalgan statik xostingga (Vercel, Netlify)
 
 Hammasi mavjud jadvallardan (`activity_log`, `word_reviews`, `exam_results`, `mock_results`) o'qiladi — yangi SQL kerak emas. Maqsad va imtihon sanasi brauzerda saqlanadi.
 
+## IELTS bo'limi: Cue Card, Writing Checker, kalkulyator, missiyalar (`/ielts`)
+
+- **Cue Card (Speaking Part 2 · AI tahlil)**, “erkin mashq” varianti yonida qoldi: 10 ta karta, 1 daqiqa tayyorgarlik (qoralama + foydali iboralar), 2 daqiqa nutq — mikrofon yozib oladi va nutq matnga aylanadi (Chrome/Edge). Natija: taxminiy band (Fluency, Lexical, Grammar, Pronunciation), kuchli tomonlar, xatolar, tavsiyalar, yaxshilangan javob va Part 3 savollari. Server ulangan bo'lsa `ai-review` (`kind: speaking`, `mode: cue`) AI bilan baholaydi, aks holda `reviewSpeaking` (oflayn). Natija `exam_results` ga yoziladi (`details.mode = 'cue'`).
+- **Writing Checker**: IELTS Writing endi `api.aiReview` orqali — AI kaliti bo'lsa server, bo'lmasa oflayn baholovchi.
+- **Kalkulyator**: overall band (yaxlitlash izohi bilan) va **Maqsadga yo'l** — maqsad band va ma'lum Writing/Speaking bo'yicha qolgan ko'nikmalardan kerakli band va to'g'ri javoblar soni.
+- **4 haftalik reja** (`plan` tabi; “Missiyalar” tabidagi mashqlardan alohida): 4 hafta × 5 vazifa. Testlar va AI tahlillari natijalardan avtomatik belgilanadi, darslar qo'lda. Keyingi hafta oldingisidan 3 ta missiya bajarilganda ochiladi. Kod: `src/lib/ieltsMissions.js`.
+
+Yangi SQL kerak emas. AI Cue Card uchun faqat `supabase functions deploy ai-review` ni qayta bajaring.
+
 ## Sahifalar va kirish huquqi
 
 | Yo‘l | Kim uchun |
