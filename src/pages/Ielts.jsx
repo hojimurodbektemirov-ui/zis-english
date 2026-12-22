@@ -14,6 +14,8 @@ import Course from '../components/Course.jsx'
 import Missions from '../components/Missions.jsx'
 import CueCards from '../components/CueCards.jsx'
 import ListeningWords from '../components/ListeningWords.jsx'
+import SpeakingGuide from '../components/SpeakingGuide.jsx'
+import { IELTS_SPEAKING_GUIDE } from '../data/speakingGuides.js'
 import { IELTS_COURSE } from '../data/course/ielts.js'
 import { IELTS_FORMAT, READING, LISTENING, WRITING_T1, WRITING_T2, SPEAKING, USEFUL } from '../data/exams.js'
 
@@ -175,7 +177,7 @@ function Writing({ onDone }) {
         ) : (
           <>
             <div className="flex justify-between items-baseline"><h2 className="font-bold text-lg">Taxminiy band</h2><span className="font-display text-5xl font-bold">{res.overall}</span></div>
-            {res.criteria.map((c) => <div key={c.name} className="flex flex-col gap-1"><div className="flex justify-between text-sm"><span>{c.name}</span><strong>{c.score}</strong></div><Bar pct={(c.score / 9) * 100} h={6} color="#0F766E" /></div>)}
+            {res.criteria.map((c) => <div key={c.name} className="flex flex-col gap-1"><div className="flex justify-between text-sm"><span>{c.name}</span><strong>{c.score}</strong></div><Bar pct={(c.score / 9) * 100} h={6} color="#0F766E" soft="#E6F6F3" /></div>)}
             {res.mistakes?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">XATOLAR</p>{res.mistakes.map((m, i) => <p key={i} className="text-sm"><s className="text-red-700">{m.bad}</s> → <strong className="text-green-700">{m.good}</strong> — {m.why}</p>)}</div>}
             {res.tips?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">TAVSIYALAR</p>{res.tips.map((t, i) => <p key={i} className="text-sm">{t}</p>)}</div>}
             {res.source === 'offline' && <p className="text-[12px] text-muted">Oflayn baholash — taxminiy.</p>}
@@ -213,7 +215,7 @@ function Speaking({ save }) {
   const [part, setPart] = useState(2)
   return (
     <div className="flex flex-col gap-5">
-      <Tabs tabs={[[1, 'Part 1'], [2, 'Part 2 · AI tahlil'], ['free', 'Part 2 · erkin mashq'], [3, 'Part 3']]} value={part} onChange={setPart} />
+      <Tabs tabs={[['guide', 'Qo‘llanma'], [1, 'Part 1'], [2, 'Part 2 · AI tahlil'], ['free', 'Part 2 · erkin mashq'], [3, 'Part 3']]} value={part} onChange={setPart} />
       {part === 1 && (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
           {SPEAKING.part1.map(([t, qs]) => (
@@ -225,6 +227,7 @@ function Speaking({ save }) {
           <p className="text-sm text-muted">Har bir savolga 2–3 gap bilan javob bering: javob + sabab + misol.</p>
         </div>
       )}
+      {part === 'guide' && <SpeakingGuide guide={IELTS_SPEAKING_GUIDE} color="#0F766E" soft="#E6F6F3" />}
       {part === 2 && <CueCard onSaved={save} />}
       {part === 'free' && <CueCards />}
       {part === 3 && (
