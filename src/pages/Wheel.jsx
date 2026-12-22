@@ -5,8 +5,12 @@ import WheelCanvas from '../components/WheelCanvas.jsx'
 import { parseEntries, encodeWheel, decodeWheel, MAX_SHARE } from '../lib/wheel.js'
 import { readQuestionFile } from '../lib/pick.js'
 import { useGameText } from '../lib/gameLang.js'
+import { useGameSets } from '../lib/useGameSets.js'
+import { useApp } from '../App.jsx'
+import SaveStatus from '../components/SaveStatus.jsx'
 
 const KEY = 'zis-wheel'
+const PREFS = 'zis-wheel-prefs'
 const NAMES = 'Ali\nBarno\nDiyor\nFotima\nJasur\nKamola\nOtabek\nSevara'
 const THEMES = {
   zis: ['#5B55E0', '#D4FF3A', '#2F7BF6', '#F25C54', '#FFC93C', '#14946A'],
@@ -15,65 +19,83 @@ const THEMES = {
   fest: ['#C1121F', '#F8F4E6', '#1B7F3B', '#F2B705'],
 }
 const OPTS = { seconds: 8, sound: true, confetti: true, autoRemove: false, theme: 'zis', message: null }
-// Bo'sh nom va null yozuv o'rniga tanlangan tildagi standart matn ko'rinadi
-const blank = (id, title = '', text = NAMES) => ({ id, title, text, results: [] })
+// Yozuv: { id, title, data: { text, results, out } }; out — aylantirishdan keyin olib tashlangan ismlar (qaytarish mumkin)
+const blank = (title = '', text = '', results = []) => ({ id: crypto.randomUUID(), title, data: { text, results, out: [] } })
+const sample = () => [{ ...blank('', NAMES), sample: true }]
+const stored = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch (e) { return null } }
 
-// Hamma g'ildiraklar (masalan, har sinf uchun bittadan) shu brauzerda saqlanadi
-function load() {
-  let s = { wheels: [blank(1)], cur: 1, opts: OPTS }
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY))
-    const ok = Array.isArray(d.wheels) && d.wheels.length && d.wheels.every((w) => typeof w.text === 'string' && typeof w.title === 'string' && Array.isArray(w.results))
-    if (ok) s = { wheels: d.wheels.map((w) => (w.title === 'Omad g‘ildiragi' || w.title === `${w.id}-g‘ildirak` ? { ...w, title: '' } : w)), cur: d.wheels.some((w) => w.id === d.cur) ? d.cur : d.wheels[0].id, opts: { ...OPTS, ...d.opts, theme: THEMES[d.opts?.theme] ? d.opts.theme : 'zis', message: d.opts?.message === 'Tabriklaymiz!' ? null : d.opts?.message ?? null } }
-  } catch (e) {}
-  const shared = decodeWheel(location.hash.replace(/^#w=/, ''))
-  if (!shared) return s
-  const same = s.wheels.find((w) => w.title === shared.title && w.text === shared.text)
-  if (same) return { ...s, cur: same.id }
-  const id = Math.max(...s.wheels.map((w) => w.id)) + 1
-  return { ...s, wheels: [...s.wheels, blank(id, shared.title, shared.text)], cur: id }
+// Eski versiyada hamma g'ildiraklar bitta kalitda turgan. Bo'sh nom o'rniga tanlangan tildagi standart matn ko'rinadi
+function legacy() {
+  const ws = stored(KEY)?.wheels
+  return (Array.isArray(ws) ? ws : []).filter((w) => typeof w?.text === 'string' && w.text.trim() && (w.text !== NAMES || w.title))
+    .map((w) => blank(w.title === 'Omad g‘ildiragi' || w.title === `${w.id}-g‘ildirak` ? '' : w.title || '', w.text, Array.isArray(w.results) ? w.results : []))
+}
+// Rang, ovoz, vaqt va oxirgi tanlangan sinf shu brauzerda qoladi
+function loadPrefs() {
+  const d = stored(PREFS) || {}, o = d.opts || stored(KEY)?.opts || {}
+  return { cur: d.cur, opts: { ...OPTS, ...o, theme: THEMES[o.theme] ? o.theme : 'zis', message: o.message === 'Tabriklaymiz!' ? null : o.message ?? null } }
 }
 
 // G'ildirak (Wheel of names): ro'yxatdan tasodifiy tanlash
 export default function Wheel() {
+  const { user } = useApp()
+  return <Game key={user?.id || 'guest'} user={user} />
+}
+
+function Game({ user }) {
   const { wheel: L, err: E } = useGameText()
-  const [st, setSt] = useState(load)
+  const sets = useGameSets('wheel', user, { legacy, sample })
+  const [st, setSt] = useState(loadPrefs)
   const [tab, setTab] = useState('names')
   const [spinning, setSpinning] = useState(false)
   const [winner, setWinner] = useState(null)
   const [note, setNote] = useState(null)
-  const control = useRef(null); const stage = useRef(null); const file = useRef(null)
+  const control = useRef(null); const title = useRef(null); const stage = useRef(null); const file = useRef(null)
   const { opts } = st
-  const wheel = st.wheels.find((w) => w.id === st.cur)
+  const saved = sets.items.find((w) => w.id === st.cur) || sets.items[0]
+  const wheel = { id: saved.id, title: saved.title, out: [], ...saved.data }
   const entries = useMemo(() => parseEntries(wheel.text), [wheel.text])
   const colors = THEMES[opts.theme]
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {} }, [st])
-  useEffect(() => { if (location.hash.startsWith('#w=')) history.replaceState(history.state, '', location.pathname) }, [])
+  useEffect(() => { try { localStorage.setItem(PREFS, JSON.stringify(st)) } catch (e) {} }, [st])
+  // Ulashilgan havola: ro'yxat hisobdan yuklangach qo'shiladi, shunda bori ikkinchi marta yozilmaydi
+  useEffect(() => {
+    if (sets.state === 'loading' || !location.hash.startsWith('#w=')) return
+    const shared = decodeWheel(location.hash.slice(3))
+    history.replaceState(history.state, '', location.pathname)
+    if (!shared) return
+    const same = sets.items.find((w) => w.title === shared.title && w.data.text === shared.text)
+    const row = same || blank(shared.title, shared.text)
+    if (!same) sets.save(row)
+    setSt((s) => ({ ...s, cur: row.id }))
+  }, [sets.state])
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 6000); return () => clearTimeout(t) }, [note])
   useEffect(() => {
     const k = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !document.querySelector('dialog[open]')) { e.preventDefault(); control.current?.spin() } }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
 
-  const titleOf = (w) => w.title.trim() || (w.id === 1 ? L.title : L.wheelN(w.id))
-  const edit = (patch) => setSt((s) => ({ ...s, wheels: s.wheels.map((w) => (w.id === s.cur ? { ...w, ...(typeof patch === 'function' ? patch(w) : patch) } : w)) }))
+  const titleOf = (w) => { const i = sets.items.findIndex((x) => x.id === w.id); return w.title.trim() || (i ? L.wheelN(i + 1) : L.title) }
+  // Aylanish tugaganda ham eng yangi yozuv ustiga yoziladi (nom shu orada o'zgargan bo'lishi mumkin)
+  const now = useRef(wheel); now.current = wheel
+  const edit = (patch) => { const { id, title, text, results, out } = now.current; const { title: t = title, ...data } = patch; sets.save({ id, title: t, data: { text, results, out, ...data } }) }
   const setOpt = (patch) => setSt((s) => ({ ...s, opts: { ...s.opts, ...patch } }))
   const lines = () => wheel.text.split(/\r\n|\r|\n/).filter((l) => l.trim())
 
   function done(entry, color) {
     setSpinning(false); setWinner({ ...entry, color })
-    edit((w) => ({ results: [entry.name, ...w.results].slice(0, 500) }))
+    edit({ results: [entry.name, ...now.current.results].slice(0, 500) })
   }
   function close(remove) {
-    if (remove) edit((w) => ({ text: w.text.split(/\r\n|\r|\n/).filter((_, i) => i !== winner.line).join('\n') }))
+    if (remove) {
+      const all = wheel.text.split(/\r\n|\r|\n/)
+      edit({ text: all.filter((_, i) => i !== winner.line).join('\n'), out: [...wheel.out, all[winner.line]] })
+    }
     setWinner(null)
   }
-  function addWheel() { setSt((s) => { const id = Math.max(...s.wheels.map((w) => w.id)) + 1; return { ...s, wheels: [...s.wheels, blank(id, '', '')], cur: id } }); setTab('names') }
-  function dropWheel() {
-    if (!confirm(L.dropAsk(titleOf(wheel)))) return
-    setSt((s) => { const rest = s.wheels.filter((w) => w.id !== s.cur); const wheels = rest.length ? rest : [blank(1)]; return { ...s, wheels, cur: wheels[0].id } })
-  }
+  const putBack = () => edit({ text: [...lines(), ...wheel.out].join('\n'), out: [] })
+  function addWheel() { const w = blank(); sets.save(w); setSt((s) => ({ ...s, cur: w.id })); setTab('names'); title.current.focus() }
+  function dropWheel() { if (confirm(L.dropAsk(titleOf(wheel)))) sets.remove(wheel.id) }
   async function copy(text, ok) {
     try { await navigator.clipboard.writeText(text); setNote({ ok: true, text: ok }) } catch (e) { setNote({ ok: false, text: L.copyFail }) }
   }
@@ -99,7 +121,7 @@ export default function Wheel() {
       <section ref={stage} aria-label={L.title} className="wheel-stage">
         <div className="relative flex items-center gap-2">
           <h1 className="sr-only">{L.title}</h1>
-          <input className="wheel-title" value={wheel.title} maxLength={60} placeholder={titleOf({ ...wheel, title: '' })} aria-label={L.nameLabel} onChange={(e) => edit({ title: e.target.value })} />
+          <input ref={title} className="wheel-title" value={wheel.title} maxLength={60} placeholder={L.listHint} aria-label={L.nameLabel} onChange={(e) => edit({ title: e.target.value })} />
           <button className="wheel-tool" aria-label={L.share} onClick={share} disabled={!entries.length}><Icon name="arrow" size={18} className="-rotate-45" /><span className="hidden sm:inline">{L.share}</span></button>
           {document.fullscreenEnabled && <button className="wheel-tool" aria-label={L.full} onClick={full}><Icon name="device" size={18} className="rotate-90" /><span className="hidden sm:inline">{L.full}</span></button>}
         </div>
@@ -114,13 +136,17 @@ export default function Wheel() {
       </section>
 
       <section aria-label={L.panel} className="card p-5 flex flex-col gap-4 min-w-0">
-        <div className="flex gap-2">
-          <select className="input px-3 min-w-0 flex-1 font-semibold" aria-label={L.choose} value={st.cur} disabled={spinning} onChange={(e) => setSt((s) => ({ ...s, cur: Number(e.target.value) }))}>
-            {st.wheels.map((w) => <option key={w.id} value={w.id}>{titleOf(w)}</option>)}
-          </select>
-          <button className="btn-ghost px-3.5" onClick={addWheel} disabled={spinning} aria-label={L.add} title={L.add}><Icon name="plus" /></button>
-          <button className="btn-ghost px-3.5" onClick={dropWheel} disabled={spinning} aria-label={L.drop} title={L.drop}><Icon name="x" /></button>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xl font-bold">{L.lists}</h2>
+          <div className="flex gap-2">
+            <button className="btn-ghost h-11 px-3" onClick={addWheel} disabled={spinning} aria-label={L.add} title={L.add}><Icon name="plus" /></button>
+            <button className="btn-ghost h-11 px-3" onClick={dropWheel} disabled={spinning} aria-label={L.drop} title={L.drop}><Icon name="x" /></button>
+          </div>
         </div>
+        <div role="group" aria-label={L.choose} className="flex flex-wrap gap-2 max-h-[152px] overflow-y-auto">
+          {sets.items.map((w) => <button key={w.id} aria-pressed={w.id === wheel.id} disabled={spinning} onClick={() => setSt((s) => ({ ...s, cur: w.id }))} className={`h-11 px-4 max-w-full truncate rounded-xl border font-semibold ${w.id === wheel.id ? 'bg-indigo text-white border-indigo' : 'bg-white border-line hover:border-ink'}`}>{titleOf(w)}</button>)}
+        </div>
+        <SaveStatus state={sets.state} retry={sets.refresh} next="/wheel" />
         <div className="flex gap-1 rounded-2xl bg-paper p-1" role="group" aria-label={L.section}>
           {TABS.map(([k, l, n]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={`flex-1 h-10 rounded-xl font-semibold text-[14px] whitespace-nowrap ${tab === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}{n != null && <span className=" ml-1 tabular-nums">{n}</span>}</button>)}
         </div>
@@ -133,6 +159,7 @@ export default function Wheel() {
             <button className="btn-ghost px-2 text-[14px]" disabled={spinning || entries.length < 2} onClick={() => edit({ text: lines().sort((a, b) => a.trim().localeCompare(b.trim(), 'uz')).join('\n') })}>{L.sort}</button>
             <button className="btn-ghost px-2 text-[14px]" disabled={spinning} onClick={() => file.current.click()}>{L.file}</button>
           </div>
+          {wheel.out.length > 0 && <button className="btn-ghost px-2 text-[14px]" disabled={spinning} onClick={putBack}><Icon name="refresh" size={18} />{L.putBack(wheel.out.length)}</button>}
           <input ref={file} type="file" accept=".docx,.txt" onChange={upload} className="hidden" aria-label={L.fileLabel} />
           <p className="text-sm text-muted">{L.weight}</p>
         </>}
