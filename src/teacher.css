@@ -1,0 +1,118 @@
+/* ───────── Ustoz paneli: sinf doskasi (Teacher.jsx, StaffXp.jsx, Profile.jsx, Shell) ─────────
+   Doska yashili va to'yingan plitkalar rejimga bog'liq emas; tp-soft kartalari --surface orqali moslashadi.
+   Natija ranglari (tp-l1 … tp-l4) partalar, jadval va kuchsiz mavzularda bir xil ma'noda ishlatiladi. */
+:root { --board: #0B4D3C; --board-deep: #07382C; --tp-coral: #FF7A5C; --tp-sun: #FFC93C; --tp-blue: #1D4ED8; --tp-violet: #5B2BE0; }
+.tp-l0 { background: rgb(var(--b-paper)); color: rgb(var(--t-muted)); }
+.tp-l1 { background: #CF3418; color: #fff; }
+.tp-l2 { background: #FFC93C; color: #2A1A00; }
+.tp-l3 { background: #8CC8FF; color: #06264D; }
+.tp-l4 { background: #1D4ED8; color: #fff; }
+
+/* Yuqori panel va menyu */
+.tp-head { background: var(--board-deep); border-color: transparent; color: #fff; }
+.tp-head nav a, .tp-head > div > button, .tp-head > div > div > button { color: #CDE7DD; }
+.tp-head nav a:hover, .tp-head > div > button:hover, .tp-head > div > div > button:hover { color: #fff; background: rgba(255, 255, 255, .13); }
+/* Liga belgisi va ovoz oynasi yashil fonda ham o'qiladi */
+.tp-head a[title='Liga'] { background: #fff !important; color: #0B1020 !important; }
+[data-theme='dark'] .tp-head a[title='Liga'] { background: rgba(255, 255, 255, .13) !important; color: #fff !important; }
+.tp-head [role='dialog'] { color: rgb(var(--t-ink)); }
+.tp-head .zm-b { fill: #D4FF3A !important; }
+.tp-head .zm-z { stroke: #0B1020 !important; }
+.tp-head :focus-visible, .tp-board :focus-visible, .staff-xp.is-vivid :focus-visible { outline-color: #D4FF3A; }
+.tp-nav { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 8px; border-radius: 18px; font-weight: 600; font-size: 15px; color: rgb(var(--t-ink)); transition: background .15s; }
+.tp-nav:hover { background: var(--surface); }
+.tp-nav > i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; }
+.tp-nav.active { background: var(--board); color: #fff; }
+.tp-nav.active > i { background: #D4FF3A !important; color: #0B1020 !important; }
+
+/* Doska */
+.tp-board { background: var(--board); color: #fff; border-radius: 32px; padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); }
+.tp-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-tab { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; font-weight: 700; font-size: 16px; background: var(--board-deep); color: #fff; transition: background .15s; }
+.tp-tab:hover { background: #062B22; }
+.tp-tab small { font-size: 14px; font-weight: 600; color: #B5DACB; }
+.tp-tab[aria-pressed='true'] { background: #D4FF3A; color: #0B1020; }
+.tp-tab[aria-pressed='true'] small { color: #3B4A00; }
+.tp-tab.is-new { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
+.tp-room { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
+/* Sinf nomi ingliz tili daftarining to'rt chizig'i ustida turadi */
+.tp-name { font: 800 clamp(64px, 7.4vw, 116px)/1.2 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background:
+    linear-gradient(rgba(255,255,255,.3) 0 0) 0 .2em / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 10px, transparent 10px 18px) 0 .56em / 100% 2px no-repeat,
+    linear-gradient(#FF7A5C 0 0) 0 .925em / 100% 3px no-repeat,
+    linear-gradient(rgba(255,255,255,.3) 0 0) 0 1.17em / 100% 2px no-repeat; }
+.tp-name.is-text { font-size: clamp(34px, 3.6vw, 56px); line-height: 1.05; letter-spacing: -.03em; white-space: normal; background: none; text-wrap: balance; }
+.tp-code { display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 18px; border-radius: 18px; background: #fff; color: #0B1020; text-align: left; transition: background .15s; }
+.tp-code:hover { background: #E9FBF3; }
+.tp-code small { display: block; font-size: 13px; font-weight: 600; color: #4A5568; }
+.tp-code strong { display: block; font: 800 24px/1.15 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: .12em; }
+
+/* Partalar: rang — o'rtacha natija, yongan stul — bugun faol */
+.tp-desks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+.tp-desks.is-empty { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tp-desk { display: flex; flex-direction: column; gap: 5px; width: 100%; animation: pop .4s cubic-bezier(.2, .8, .2, 1) both; }
+.tp-desk > span { display: flex; flex-direction: column; justify-content: space-between; height: 66px; padding: 8px 10px; border-radius: 14px 14px 6px 6px; text-align: left; transition: transform .15s; }
+.tp-desk:hover > span { transform: translateY(-3px); }
+.tp-desk b { font-size: 13px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-desk strong { font: 800 24px/1 "Bricolage Grotesque", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.tp-desk .tp-l0 { background: rgba(255, 255, 255, .14); color: #fff; }
+.tp-desk::after { content: ''; width: 46%; height: 6px; margin: 0 auto; border-radius: 3px 3px 8px 8px; background: rgba(0, 0, 0, .28); }
+.tp-desk.is-on::after { background: #D4FF3A; }
+.tp-desk.is-free { animation: none; }
+.tp-desk.is-free > span { border: 2px dashed rgba(255, 255, 255, .32); }
+.tp-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; font-weight: 600; }
+.tp-key span { display: inline-flex; align-items: center; gap: 6px; }
+.tp-key i { width: 16px; height: 16px; border-radius: 5px; }
+.tp-key i.is-chair { height: 6px; background: #D4FF3A; }
+.tp-new { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 12px; align-items: end; }
+.tp-new label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+
+/* To'yingan plitkalar */
+.tp-tiles { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tp-tiles.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tp-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; min-height: 148px; padding: 20px; border-radius: 26px; }
+.tp-tile > :not(svg) { position: relative; }
+.tp-tile > span { font-weight: 600; font-size: 15px; }
+.tp-tile > strong { margin-top: auto; font: 800 clamp(34px, 3.6vw, 52px)/1 "Bricolage Grotesque", Inter, sans-serif; letter-spacing: -.03em; }
+.tp-tile > strong.is-text { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: -.02em; }
+.tp-tile > small { font-size: 14px; line-height: 1.35; }
+.tp-tile > svg { position: absolute; right: -16px; bottom: -20px; opacity: .2; }
+.is-coral { background: var(--tp-coral); color: #2B0B02; }
+.is-sun { background: var(--tp-sun); color: #2A1A00; }
+.is-blue { background: var(--tp-blue); color: #fff; }
+.is-violet { background: var(--tp-violet); color: #fff; }
+
+/* Bo'limlar: rangli yumshoq fon */
+.tp-soft { border-radius: 28px; padding: clamp(18px, 2vw, 26px); background: color-mix(in srgb, var(--c) 17%, var(--surface)); }
+.tp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; background: var(--surface); }
+.tp-pct { display: grid; place-items: center; width: 68px; height: 60px; flex: none; border-radius: 14px; font: 800 22px/1 "Bricolage Grotesque", Inter, sans-serif; }
+.tp-tr { scroll-margin-top: 120px; }
+.tp-tr.is-pick > * { box-shadow: 0 -2px 0 rgb(var(--t-ink)), 0 2px 0 rgb(var(--t-ink)); }
+
+/* Ustozning o'z XP si */
+.staff-xp.is-vivid { background: var(--tp-violet); border-color: transparent; color: #fff; }
+.staff-xp.is-vivid .text-muted { color: #DDD3FF; }
+.staff-xp.is-vivid .staff-lvl { background: #D4FF3A; color: #0B1020; }
+.staff-xp.is-vivid [role='progressbar'] { background: rgba(0, 0, 0, .3) !important; }
+.staff-xp.is-vivid [role='progressbar'] > div { background: #D4FF3A !important; }
+.staff-xp.is-vivid .staff-todo { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); }
+.staff-xp.is-vivid .bg-lime { color: #0B1020; }
+.staff-xp.is-vivid .btn-dark { background: #fff; color: #0B1020; }
+
+@media (max-width: 1100px) {
+  .tp-room { grid-template-columns: minmax(0, 1fr); }
+  .tp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .tp-board { border-radius: 26px; }
+  .tp-tiles.is-3 { grid-template-columns: minmax(0, 1fr); }
+  .tp-tiles.is-3 .tp-tile { min-height: 116px; }
+  .tp-tile { min-height: 132px; padding: 16px; }
+  .tp-tile > svg { width: 72px; height: 72px; }
+  .tp-desks { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 8px; }
+  .tp-desks.is-empty { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tp-new { grid-template-columns: minmax(0, 1fr) 90px; }
+  .tp-new button { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .tp-desk { animation: none; } .tp-desk > span { transition: none; } }

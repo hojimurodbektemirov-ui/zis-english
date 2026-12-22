@@ -141,6 +141,18 @@ export function Stat({ label, value, sub, tone }) {
   )
 }
 
+// Ustoz paneli plitkasi: to'yingan rangli fon (c: sun, coral, blue, violet — teacher.css)
+export function Tile({ as: Tag = 'div', c, icon, label, value, sub }) {
+  return (
+    <Tag className={`tp-tile is-${c}`}>
+      <Icon name={icon} size={104} />
+      <span>{label}</span>
+      <strong className={/^\d/.test(value) ? '' : 'is-text'}>{value}</strong>
+      {sub && <small>{sub}</small>}
+    </Tag>
+  )
+}
+
 // Ma'lumotdagi qat'iy rang (daraja, bo'lim) — matn (tone) yoki och fon (tint) sifatida rejimga moslashadi; qiymatlar index.css da
 export const tone = (c) => `color-mix(in oklab, ${c} var(--tone-k), var(--tone-to))`
 export const tint = (c) => `color-mix(in srgb, ${c} var(--tint-k), var(--tint-to))`

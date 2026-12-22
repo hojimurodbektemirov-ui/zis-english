@@ -3,7 +3,7 @@ import { useApp } from '../App.jsx'
 import { Link } from 'react-router-dom'
 import { api, MODE } from '../lib/api.js'
 import * as E from '../lib/engine.js'
-import { Stat, UserAvatar } from '../components/ui.jsx'
+import { Stat, Tile, UserAvatar } from '../components/ui.jsx'
 import AvatarPicker from '../components/AvatarPicker.jsx'
 import Roadmap from '../components/Roadmap.jsx'
 import { PassportCard, YearCard } from '../components/Journey.jsx'
@@ -14,6 +14,7 @@ const BADGES = { streak30: '30 kunlik zanjir', streak100: '100 kunlik zanjir', d
 export default function Profile() {
   const { user, setUser, toast } = useApp()
   const [name, setName] = useState(user.fullName)
+  const teacher = user.role === 'teacher'
   const lp = E.levelProgress(user.xp || 0)
   const progress = useProgressData(E.EARNS_XP(user.role) ? user : null)
   useEffect(() => { if (progress && location.hash === '#yutuqlar') document.getElementById('yutuqlar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [progress])
@@ -21,9 +22,9 @@ export default function Profile() {
   async function reset() { if (!confirm('Demo ma’lumotlari boshlang‘ich holatga qaytariladi. Davom etasizmi?')) return; await api.resetDemo(); location.href = import.meta.env.BASE_URL }
   return (
     <div className="flex flex-col gap-6 max-w-[880px]">
-      <div className="flex items-center gap-5 flex-wrap">
-        <UserAvatar u={user} size={80} />
-        <div><h1 className="text-4xl font-bold">{user.fullName}</h1><p className="text-muted">{user.login || (user.email || '').split('@')[0]} ·{{ student: 'O‘quvchi', teacher: 'O‘qituvchi', parent: 'Ota-ona', admin: 'Admin' }[user.role]}{user.grade ? ` · ${user.grade}-sinf` : ''}</p></div>
+      <div className={`flex items-center gap-5 flex-wrap ${teacher ? 'tp-board !flex-row' : ''}`}>
+        <UserAvatar u={user} size={teacher ? 104 : 80} />
+        <div className="min-w-0"><h1 className={teacher ? 'tp-name is-text' : 'text-4xl font-bold'}>{user.fullName}</h1><p className={teacher ? 'mt-2 text-[17px]' : 'text-muted'}>{user.login || (user.email || '').split('@')[0]} · {{ student: 'O‘quvchi', teacher: 'O‘qituvchi', parent: 'Ota-ona', admin: 'Admin' }[user.role]}{user.grade ? ` · ${user.grade}-sinf` : ''}</p></div>
       </div>
       {user.role === 'student' && (
         <>
@@ -49,12 +50,19 @@ export default function Profile() {
       )}
       {E.isStaff(user.role) && (
         <>
-          <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
+          {teacher ? (
+            <div className="tp-tiles">
+              <Tile c="violet" icon="bolt" label="Daraja" value={lp.level} sub={`${user.xp || 0} XP jami`} />
+              <Tile c="coral" icon="flame" label="Zanjir" value={`${user.streakCount || 0} kun`} sub={`Freeze: ${user.streakFreezes || 0}/2`} />
+              <Tile c="sun" icon="coin" label="Tangalar" value={user.coins || 0} sub="do‘konda sarflanadi" />
+              <Tile c="blue" icon="trophy" label="Liga" value={E.TIERS[(user.leagueTier || 1) - 1].name} sub="Ustozlar va adminlar ligasi" />
+            </div>
+          ) : <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
             <Stat label="Daraja" value={lp.level} sub={`${user.xp || 0} XP jami`} />
             <Stat label="Zanjir" value={`${user.streakCount || 0} kun`} sub={`Freeze: ${user.streakFreezes || 0}/2`} />
             <Stat label="Tangalar" value={user.coins || 0} />
             <Stat label="Liga" value={E.TIERS[(user.leagueTier || 1) - 1].name} sub="Ustozlar va adminlar ligasi" />
-          </div>
+          </div>}
           <AchievementsCard data={progress} user={user} />
           <YearCard data={progress} />
           <ActivityCard data={progress} user={user} />
