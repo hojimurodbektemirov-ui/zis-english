@@ -192,6 +192,15 @@ const demo = {
     save(db); return mine
   },
   async removeMyWord(en) { const db = load(); const id = localStorage.getItem(SESSION); db.myWords = db.myWords || {}; db.myWords[id] = (db.myWords?.[id] || []).filter((x) => x.en !== en); save(db) },
+  // O'yin to'plamlari (Pick a Number savollari, Spin the Wheel ro'yxatlari) — faqat egasiniki
+  async gameSets(owner, kind) { return (load().gameSets || []).filter((s) => s.userId === owner && s.kind === kind).map(({ id, title, data }) => ({ id, title, data })) },
+  async saveGameSet(owner, kind, { id, title, data }) {
+    const db = load(); db.gameSets = db.gameSets || []
+    const row = { id, userId: owner, kind, title, data }; const i = db.gameSets.findIndex((s) => s.id === id)
+    if (i < 0) db.gameSets.push(row); else db.gameSets[i] = row
+    save(db)
+  },
+  async removeGameSet(id) { const db = load(); db.gameSets = (db.gameSets || []).filter((s) => s.id !== id); save(db) },
   async aiReview(kind, payload) {
     const result = kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
     const db = load(); db.aiReviews.push({ id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), kind, input: payload.text, result, at: new Date().toISOString() }); save(db)
@@ -359,6 +368,10 @@ const live = {
     must(await sb.from('user_words').upsert(rows, { onConflict: 'user_id,en', ignoreDuplicates: true }))
   },
   async removeMyWord(en) { must(await sb.from('user_words').delete().eq('user_id', await uid()).eq('en', en)) },
+  // 0013_game_sets.sql. user_id aniq yoziladi: hisob almashgan bo'lsa, RLS yozuvni rad etadi
+  async gameSets(owner, kind) { return must(await sb.from('game_sets').select('id, title, data').eq('user_id', owner).eq('kind', kind).order('created_at').order('id')) },
+  async saveGameSet(owner, kind, { id, title, data }) { must(await sb.from('game_sets').upsert({ id, user_id: owner, kind, title, data })) },
+  async removeGameSet(id) { must(await sb.from('game_sets').delete().eq('id', id)) },
   async aiReview(kind, payload) {
     const { data, error } = await sb.functions.invoke('ai-review', { body: { kind, ...payload } })
     if (error || !data || data.error) {
