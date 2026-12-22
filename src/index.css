@@ -755,3 +755,10 @@ input.vt-field { width: 15ch; }
 @keyframes sp-blink { 50% { opacity: 0; } }
 @media (min-width: 1800px) { .sp-kb { max-width: 1100px; } .sp-key { flex-basis: 92px; height: 84px; font-size: 42px; } .sp-key.is-wide { flex-basis: 170px; } .sp-words b { font-size: 32px; } }
 @media (prefers-reduced-motion: reduce) { .sp-key.is-hint, .sp-typed i { animation: none; } }
+/* Spelling: ustoz ro'yxatlaridagi surat (Wikimedia) va kichik rasm */
+.sp-img { width: clamp(72px, 14vw, 112px); height: clamp(72px, 14vw, 112px); object-fit: cover; border-radius: 20px; font-size: 0; }
+.sp-mini { font-size: 18px; }
+img.sp-mini { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
+.sp-erow-pic { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 20px; background: var(--sp-soft); font-size: 56px; line-height: 1; }
+.sp-erow-pic .sp-img { width: 96px; height: 96px; }
+.sp-erow-pic .sp-emoji { font-size: 56px; }

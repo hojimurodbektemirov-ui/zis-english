@@ -49,3 +49,6 @@ export function checkTest(answers, words) {
   const ok = words.map((w, i) => (answers[i] || '').trim().toLowerCase() === w)
   return { ok, n: ok.filter(Boolean).length }
 }
+
+// Rasm faqat Wikimedia'dan (boshqa domendagi manzil ko'rsatilmaydi — ustoz ro'yxatlari bazadan hammaga chiqadi)
+export const safeImg = (u) => (typeof u === 'string' && /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s"'<>]+$/.test(u) ? u : '')

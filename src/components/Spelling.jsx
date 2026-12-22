@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, speak, tone, tint } from './ui.jsx'
 import { Confetti } from './Celebrate.jsx'
-import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars } from '../lib/spelling.js'
+import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars, safeImg } from '../lib/spelling.js'
 
 // Spelling o'yini (1–4-sinflar): so'zni harfma-harf terish. x: { mode, how, words: [{ w, uz, e }] }
 const SOUND = 'zis-spell-sound'
+// So'z rasmi: ustoz ro'yxatlarida Wikimedia surati bo'lishi mumkin, aks holda emoji
+export function Pic({ item, className = 'sp-emoji' }) {
+  const src = safeImg(item.img)
+  return src ? <img src={src} alt="" loading="lazy" className={`sp-img ${className}`} referrerPolicy="no-referrer" /> : <span className={className} aria-hidden="true">{item.e}</span>
+}
+
 const PRAISE = ['Barakalla!', 'Zo‘r!', 'Ajoyib!', 'Qoyil!', 'Super!']
 
 export function SpellingPlayer({ x, color, soft, onDone }) {
@@ -97,7 +103,7 @@ function Word({ item, mode, sound, onNext }) {
   return (
     <div className="sp-card">
       <div className="sp-pic">
-        <span className="sp-emoji" aria-hidden="true">{item.e}</span>
+        <Pic item={item} />
         <button type="button" className="sp-say kid-btn" onClick={() => speak(w)} aria-label="So‘zni eshitish"><Icon name="speaker" size={30} /></button>
         <span className="sp-uz" lang="uz">{item.uz}</span>
       </div>
@@ -152,7 +158,7 @@ function Result({ x, miss, vars, again }) {
       <ul className="sp-review" lang="en">
         {x.words.map((w, k) => (
           <li key={w.w} className={miss[k] ? 'is-ok' : 'is-star'}>
-            <button type="button" onClick={() => speak(w.w)} aria-label={`${w.w} — eshitish`}><span aria-hidden="true">{w.e}</span>{w.w}</button>
+            <button type="button" onClick={() => speak(w.w)} aria-label={`${w.w} — eshitish`}><Pic item={w} className="sp-mini" />{w.w}</button>
             <small>{miss[k] ? `${miss[k]} xato` : '⭐'}</small>
           </li>
         ))}

@@ -201,6 +201,8 @@ const demo = {
     save(db)
   },
   async removeGameSet(id) { const db = load(); db.gameSets = (db.gameSets || []).filter((s) => s.id !== id); save(db) },
+  // Spelling ro'yxatlari: hammaga ochiq (0014_spelling_sets.sql)
+  async spellingSets() { return (load().gameSets || []).filter((s) => s.kind === 'spelling').map(({ id, userId, title, data }) => ({ id, userId, title, data })) },
   async aiReview(kind, payload) {
     const result = kind === 'writing' ? reviewWriting(payload.text, payload.minWords) : payload.result
     const db = load(); db.aiReviews.push({ id: crypto.randomUUID(), userId: localStorage.getItem(SESSION), kind, input: payload.text, result, at: new Date().toISOString() }); save(db)
@@ -372,6 +374,7 @@ const live = {
   async gameSets(owner, kind) { return must(await sb.from('game_sets').select('id, title, data').eq('user_id', owner).eq('kind', kind).order('created_at').order('id')) },
   async saveGameSet(owner, kind, { id, title, data }) { must(await sb.from('game_sets').upsert({ id, user_id: owner, kind, title, data })) },
   async removeGameSet(id) { must(await sb.from('game_sets').delete().eq('id', id)) },
+  async spellingSets() { return must(await sb.from('game_sets').select('id, user_id, title, data').eq('kind', 'spelling').order('created_at').order('id')).map(({ user_id, ...r }) => ({ ...r, userId: user_id })) },
   async aiReview(kind, payload) {
     const { data, error } = await sb.functions.invoke('ai-review', { body: { kind, ...payload } })
     if (error || !data || data.error) {

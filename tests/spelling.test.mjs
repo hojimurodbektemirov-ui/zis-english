@@ -55,3 +55,17 @@ test('spelling: klaviatura barcha harflarni bir martadan qamraydi, test tekshiru
   assert.ok(ABC_ROWS.every((r) => r.length <= 6))
   assert.deepEqual(checkTest([' Soft ', 'lon', undefined], ['soft', 'long', 'ears']), { ok: [true, false, false], n: 1 })
 })
+
+test('spelling: ustoz so‘zlari — ajratish, imlo takliflari, rasm manzili faqat Wikimedia', async () => {
+  const { splitWords, editDistance, suggestLocal, platformWords, safeImg } = await import('../src/lib/wordAuto.js')
+  assert.deepEqual(splitWords('Rabbit, carrot;\nJUMP  rabbit. a, ice-cream'), ['rabbit', 'carrot', 'jump', 'icecream'])
+  assert.equal(splitWords(Array.from({ length: 30 }, (_, i) => 'w' + 'abcdefghijklmnopqrstuvwxyzabcd'[i]).join(' ')).length, 20)
+  assert.equal(editDistance('carot', 'carrot'), 1); assert.equal(editDistance('kitten', 'sitting'), 3); assert.equal(editDistance('', 'ab'), 2)
+  assert.ok(platformWords().size > 250)
+  assert.equal(platformWords().get('carrots').e, '🥕')
+  assert.ok(suggestLocal('rabit').includes('rabbit') || suggestLocal('favorite').includes('favourite'))
+  assert.deepEqual(suggestLocal('cat'), suggestLocal('cat').filter((w) => w !== 'cat'))
+  assert.equal(safeImg('https://upload.wikimedia.org/wikipedia/commons/a/b.jpg'), 'https://upload.wikimedia.org/wikipedia/commons/a/b.jpg')
+  assert.ok(safeImg('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/b.jpg/330px-b.jpg?utm_source=x'))
+  for (const bad of ['https://thumb.wikimedia.org.evil.com/x.jpg', 'http://upload.wikimedia.org/x.jpg', 'https://evil.com/x.jpg', 'javascript:alert(1)', 'https://upload.wikimedia.org/x" onerror="x', null]) assert.equal(safeImg(bad), '', String(bad))
+})
