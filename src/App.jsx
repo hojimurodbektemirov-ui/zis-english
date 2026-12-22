@@ -157,7 +157,7 @@ function Shell() {
           <Link to="/app" aria-label="Bosh sahifa" className="shrink-0"><Logo kid={kid} compact={user.role === 'student' || staff} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
           <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
-            {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/spelling', 'Spelling'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR'], ['/vocab', 'Vocab']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 shrink-0 whitespace-nowrap rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
+            {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR'], ['/vocab', 'Vocab']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 shrink-0 whitespace-nowrap rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
           </nav>
           <div className="flex-1" />
           <ThemeToggle />
