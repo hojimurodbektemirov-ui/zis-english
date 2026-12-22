@@ -37,9 +37,18 @@ export default function TtsGenerator() {
       </div>
       {MODE !== 'supabase' && <p className="text-sm text-muted">Demo rejimda mavjud emas.</p>}
       {MODE === 'supabase' && provider === null && !err && (
-        <div className="text-sm bg-amber-50 text-amber-900 rounded-xl px-4 py-3 leading-relaxed">
-          TTS kaliti o‘rnatilmagan. Supabase → <strong>Edge Functions → Secrets</strong> ga quyidagilardan birini qo‘shing:
-          <ul className="list-disc pl-5 mt-1"><li><code>AZURE_SPEECH_KEY</code> + <code>AZURE_SPEECH_REGION</code> — Sonia/Ryan (UK), Jenny/Guy (US); oyiga 500 ming belgi bepul</li><li><code>ELEVENLABS_API_KEY</code> — eng jonli ovoz (pullik tarif kerak bo‘lishi mumkin)</li><li><code>OPENAI_API_KEY</code></li></ul>
+        <div className="text-sm bg-amber-50 text-amber-900 rounded-xl px-4 py-3 leading-relaxed flex flex-col gap-2">
+          <p><strong>Sayt hozir ham ovozli ishlaydi</strong> — so‘z va dialoglarni brauzerning ingliz ovozi o‘qiydi (Edge va Chrome’da eng tabiiy). Diktor yozuvlari (yanada jonli ovoz) uchun bir marta TTS kaliti kerak.</p>
+          <p className="font-semibold">Bepul Azure kalitini olish (5 daqiqa):</p>
+          <ol className="list-decimal pl-5 flex flex-col gap-0.5">
+            <li><a className="underline" href="https://portal.azure.com" target="_blank" rel="noreferrer">portal.azure.com</a> ga kiring (Microsoft akkaunti bilan).</li>
+            <li>Qidiruvga <code>Speech service</code> yozing → <strong>Create</strong>. Region: <code>westeurope</code>, Pricing tier: <strong>Free F0</strong>.</li>
+            <li>Yaratilgach: <strong>Keys and Endpoint</strong> → <code>KEY 1</code> ni nusxalang.</li>
+            <li>Supabase → <strong>Edge Functions → Secrets</strong> ga qo‘shing: <code>AZURE_SPEECH_KEY</code> = nusxalangan kalit, <code>AZURE_SPEECH_REGION</code> = <code>westeurope</code>.</li>
+            <li>Shu sahifani yangilang — “Yetishmayotganlarini yaratish” tugmasi chiqadi.</li>
+          </ol>
+          <p className="text-[13px]">Muqobil: <code>ELEVENLABS_API_KEY</code> (eng jonli, pullik bo‘lishi mumkin) yoki <code>OPENAI_API_KEY</code>.</p>
+          <div><button className="btn-ghost" onClick={() => { const a = getPrefs().accent; speak(a === 'en-US' ? 'Hi there! Welcome to ZIS English.' : 'Hello! Welcome to ZIS English.') }}><Icon name="speaker" size={18} />Hozirgi ovozni eshitish</button></div>
         </div>
       )}
       {err && <p role="alert" className="text-sm text-red-800 bg-red-50 rounded-xl px-3 py-2">{err}</p>}
