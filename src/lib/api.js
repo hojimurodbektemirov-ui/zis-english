@@ -105,6 +105,8 @@ const demo = {
   async updateProfile(patch) { const db = load(); const id = localStorage.getItem(SESSION); const u = db.users.find((x) => x.id === id); Object.assign(u, { fullName: patch.fullName ?? u.fullName }); save(db); return pub(u) },
   // O'z faolligim (faollik xaritasi va yutuqlar uchun): oxirgi `days` kun
   async myActivity(days = 365) { const db = load(); const id = localStorage.getItem(SESSION); const from = Date.now() - days * 864e5; return db.logs.filter((l) => l.userId === id && Date.parse(l.at) >= from).map(({ activity, accuracy, xp, at }) => ({ activity, accuracy, xp, at })) },
+  // Tugatilgan dars/mashqlar (ref shu prefiks bilan boshlanadi): boshqa qurilma yoki manzilda belgilarni tiklash uchun
+  async doneRefs(prefix) { const db = load(); const id = localStorage.getItem(SESSION); return db.logs.filter((l) => l.userId === id && l.activity === 'lesson' && l.ref?.startsWith(prefix)).map(({ ref, accuracy }) => ({ ref, accuracy })) },
   async daily() { const db = load(); const id = localStorage.getItem(SESSION); const d = db.daily[id]; return d && d.day === E.dayOf() ? d : E.newDaily(E.dayOf()) },
   async award(input) {
     if (E.ACTIVITIES[input.activity]?.staff) return { ok: false, reason: 'Bu faoliyat avtomatik yoziladi' }
@@ -255,6 +257,16 @@ const live = {
     const id = await uid(); if (!id) return []
     const rows = must(await sb.from('activity_log').select('activity, accuracy, xp, created_at').eq('user_id', id).gte('created_at', new Date(Date.now() - days * 864e5).toISOString()).order('created_at', { ascending: false }).limit(5000))
     return rows.map((r) => ({ activity: r.activity, accuracy: r.accuracy, xp: r.xp, at: r.created_at }))
+  },
+  // Tugatilgan dars/mashqlar — faqat o'qish; sahifalab, chunki server bir so'rovda ko'pi bilan 1000 qator beradi
+  async doneRefs(prefix) {
+    const id = await uid(); if (!id) return []
+    const out = []
+    for (let from = 0; ; from += 1000) {
+      const rows = must(await sb.from('activity_log').select('ref, accuracy').eq('user_id', id).eq('activity', 'lesson').like('ref', prefix + '%').order('id').range(from, from + 999))
+      out.push(...rows)
+      if (rows.length < 1000) return out
+    }
   },
   async award({ activity, accuracy = 1, ref, topic }) { const r = must(await sb.rpc('award_activity', { p_activity: activity, p_accuracy: accuracy, p_ref: ref, p_topic: topic })); return { ...r, profile: await me() } },
   async reviewWord(key, correct) { must(await sb.rpc('review_word', { p_key: key, p_correct: correct })) },

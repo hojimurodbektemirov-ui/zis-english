@@ -54,6 +54,17 @@ export function saveProgress(uid, id, pct) {
   return first
 }
 
+// Serverdagi yozuvlardan ({ ref, accuracy }) tiklash: { [id]: eng yaxshi foiz }
+export function bestFromRefs(rows, prefix) {
+  const best = {}
+  for (const { ref, accuracy } of rows || []) {
+    if (!ref?.startsWith(prefix)) continue
+    const id = ref.slice(prefix.length)
+    best[id] = Math.max(best[id] ?? 0, Math.round((+accuracy || 0) * 100))
+  }
+  return best
+}
+
 // Test variantlarini aralashtirish (to'g'ri javob har doim "A" bo'lib qolmasin); answer indeksi yangilanadi
 export function shuffleOptions(qs, rnd = Math.random) {
   return qs.map((q) => {
