@@ -129,12 +129,17 @@ const NAV = {
   admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
 }
 
+// Ustoz menyusidagi belgilar ranglari: [fon, belgi]
+const TP_ICON = { '': ['#0B4D3C', '#fff'], learn: ['#1D4ED8', '#fff'], words: ['#FFC93C', '#2A1A00'], duel: ['#FF7A5C', '#2B0B02'], league: ['#5B2BE0', '#fff'], rating: ['#FFC93C', '#2A1A00'], exam: ['#1D4ED8', '#fff'], shop: ['#FF7A5C', '#2B0B02'], profile: ['#5B2BE0', '#fff'] }
+
 function Shell() {
   const { user, setUser } = useApp()
   const nav = useNavigate()
   const band = user.role === 'student' ? E.bandOf(user.grade) : null
   const items = (NAV[user.role] || []).filter(([k]) => !(k === 'exam' && band && band !== 'exam') && !(k === 'duel' && band === 'kids'))
   const kid = band === 'kids'
+  const staff = user.role === 'teacher'
+  const navIcon = (k, icon) => staff ? <i style={{ background: TP_ICON[k][0], color: TP_ICON[k][1] }}><Icon name={icon} /></i> : <Icon name={icon} />
   const lp = E.levelProgress(user.xp || 0)
   const tier = E.TIERS[(user.leagueTier || 1) - 1]
 
@@ -142,9 +147,9 @@ function Shell() {
 
   return (
     <div className={`min-h-screen ${kid ? 'bg-[#FFF7E8]' : 'bg-paper'}`}>
-      <header className={`bg-white border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
+      <header className={`${staff ? 'tp-head' : 'bg-white'} border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
         <div className="max-w-[1240px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 h-[68px] flex items-center gap-1 min-[360px]:gap-2 sm:gap-4">
-          <Link to="/app" aria-label="Bosh sahifa" className="shrink-0"><Logo kid={kid} compact={user.role === 'student'} /></Link>
+          <Link to="/app" aria-label="Bosh sahifa" className="shrink-0"><Logo kid={kid} compact={user.role === 'student' || staff} /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
           <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
             {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR'], ['/vocab', 'Vocab']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 shrink-0 whitespace-nowrap rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
@@ -173,12 +178,12 @@ function Shell() {
           <ul className="flex lg:flex-col gap-1 overflow-x-auto lg:sticky lg:top-[92px] pb-1">
             {items.map(([k, icon, label]) => (
               <li key={k} className="shrink-0">
-                <NavLink end to={'/app' + (k ? '/' + k : '')} className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] transition ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'} ${kid ? 'font-kid text-base' : ''}`}>
-                  <Icon name={icon} />{label}
+                <NavLink end to={'/app' + (k ? '/' + k : '')} className={({ isActive }) => staff ? 'tp-nav' + (isActive ? ' active' : '') : `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] transition ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'} ${kid ? 'font-kid text-base' : ''}`}>
+                  {navIcon(k, icon)}{label}
                 </NavLink>
               </li>
             ))}
-            {E.EARNS_XP(user.role) && <li className="shrink-0"><NavLink to="/app/profile" className={({ isActive }) => `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'}`}><Icon name="user" />Profil</NavLink></li>}
+            {E.EARNS_XP(user.role) && <li className="shrink-0"><NavLink to="/app/profile" className={({ isActive }) => staff ? 'tp-nav' + (isActive ? ' active' : '') : `flex items-center gap-3 h-12 px-4 rounded-2xl font-semibold text-[15px] ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-white hover:text-ink'}`}>{navIcon('profile', 'user')}Profil</NavLink></li>}
           </ul>
         </nav>
         <main className="flex-1 min-w-0">

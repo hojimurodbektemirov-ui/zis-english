@@ -6,7 +6,7 @@ import * as E from '../lib/engine.js'
 import { Icon, Bar } from './ui.jsx'
 
 // Ustoz / admin paneli tepasida: o'z XP, darajasi, bugungi kvestlari va umumiy reytingdagi o'rni
-export default function StaffXp() {
+export default function StaffXp({ vivid = false }) {
   const { user, daily } = useApp()
   const [rank, setRank] = useState(null)
   useEffect(() => {
@@ -15,9 +15,9 @@ export default function StaffXp() {
   const lp = E.levelProgress(user.xp || 0)
   const q = E.questProgress(daily, 'staff')
   return (
-    <section className="card p-5 sm:p-6 flex flex-wrap gap-5 items-center" aria-label="Mening XP">
+    <section className={`staff-xp card p-5 sm:p-6 flex flex-wrap gap-5 items-center ${vivid ? 'is-vivid' : ''}`} aria-label="Mening XP">
       <div className="flex items-center gap-4 flex-[1_1_240px] min-w-0">
-        <span className="w-14 h-14 shrink-0 rounded-2xl bg-indigo text-white grid place-items-center font-display text-2xl font-bold" title="Daraja">{lp.level}</span>
+        <span className="staff-lvl w-14 h-14 shrink-0 rounded-2xl bg-indigo text-white grid place-items-center font-display text-2xl font-bold" title="Daraja">{lp.level}</span>
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <p className="font-bold">{user.xp || 0} XP · {E.ROLE_LABEL[user.role]}</p>
           <Bar pct={lp.pct} h={8} />
@@ -27,7 +27,7 @@ export default function StaffXp() {
       <ul className="flex-[1_1_240px] min-w-0 flex flex-col gap-1.5 text-[14px]" aria-label="Bugungi kvestlar">
         {q.list.map((x) => (
           <li key={x.key} className="flex items-center gap-2">
-            <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${x.done ? 'bg-lime' : 'bg-paper border border-line'}`}>{x.done && <Icon name="check" size={12} />}</span>
+            <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center ${x.done ? 'bg-lime' : 'staff-todo bg-paper border border-line'}`}>{x.done && <Icon name="check" size={12} />}</span>
             <span className={x.done ? 'line-through text-muted' : ''}>{x.t}</span>
           </li>
         ))}
