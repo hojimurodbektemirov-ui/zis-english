@@ -8,3 +8,6 @@ export const LEVEL_COLOR = { Beginner: '#16A34A', A1: '#0EA5E9', A2: '#4338CA', 
 
 // Matnni gaplarga bo'lish (diktant, shadowing)
 export const sentences = (t) => String(t).match(/[^.!?]+[.!?]+["”’]?/g)?.map((s) => s.trim()).filter(Boolean) || [String(t)]
+
+// Ovoz uchun bo'laklar: tts funksiyasi 600 belgigacha qabul qiladi, uzunroq abzas gapma-gap o'qiladi
+export const speechParts = (t) => (t.length > 600 ? sentences(t) : [t])
