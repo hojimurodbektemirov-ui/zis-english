@@ -3,6 +3,11 @@
 // Practice mashqlariga bu yerda yozuv kerak emas: mashqning o'ziga `added: 'YYYY-MM-DD'` qo'yilsa, o'zi chiqadi (lib/news.js).
 export const NEWS = [
   {
+    id: 'why-wrong', date: '2026-12-25', emoji: '💡', to: '/practice/types',
+    title: { en: 'Why was it wrong?', ru: 'Почему неверно?', uz: 'Nega xato?' },
+    text: { en: 'Every wrong answer now shows the trap, the line in the text and a tip.', ru: 'Каждый неверный ответ теперь показывает ловушку, строку в тексте и совет.', uz: 'Har xato javob ostida endi tuzoq, matndagi jumla va maslahat chiqadi.' },
+  },
+  {
     id: 'question-types', date: '2026-12-25', emoji: '🎯', to: '/practice/types',
     title: { en: 'Practice by question type', ru: 'Практика по типу вопроса', uz: 'Savol turi bo‘yicha mashq' },
     text: { en: 'Only TRUE/FALSE/NOT GIVEN, only headings — one type at a time.', ru: 'Только TRUE/FALSE/NOT GIVEN или только заголовки — по одному типу.', uz: 'Faqat TRUE/FALSE/NOT GIVEN yoki faqat sarlavhalar — bitta tur.' },

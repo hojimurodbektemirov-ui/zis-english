@@ -92,7 +92,7 @@ function Reading({ onDone }) {
         </article>
         <div className="lg:w-[460px] w-full flex flex-col gap-3">
           <p className="text-sm text-muted">1–5: TRUE — matnga mos, FALSE — matnga zid, NOT GIVEN — matnda ma’lumot yo‘q.</p>
-          <QuizBlock questions={READING.questions} onDone={(...a) => { setDone(true); onDone(...a) }} />
+          <QuizBlock questions={READING.questions} passage={READING.paragraphs} onDone={(...a) => { setDone(true); onDone(...a) }} />
           {done && <Takeaway title={READING.title} questions={READING.questions} lines={READING.paragraphs} />}
           <MarkedWords />
         </div>
@@ -125,7 +125,7 @@ function Listening({ onDone }) {
       </div>
       {showScript && <div className="card p-6 flex flex-col gap-1.5 text-[15px]">{LISTENING.script.map(([w, l], i) => <p key={i}><strong className="text-teal mr-2">{LISTENING.names[w]}:</strong>{l}</p>)}</div>}
       <p className="text-sm text-muted">1–4: bitta so‘z yoki raqam yozing.</p>
-      <QuizBlock questions={LISTENING.questions} onDone={(...a) => { setDone(true); onDone(...a) }} />
+      <QuizBlock questions={LISTENING.questions} passage={LISTENING.script} onDone={(...a) => { setDone(true); onDone(...a) }} />
       {done && <Takeaway title={LISTENING.title} questions={LISTENING.questions} lines={LISTENING.script} audio />}
     </div>
   )

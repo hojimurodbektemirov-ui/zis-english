@@ -53,7 +53,7 @@ export function ListeningPlayer({ ex, color, onDone }) {
         <button className="btn-ghost h-10" onClick={() => setShow(!show)}>{show ? 'Matnni yashirish' : 'Matnni ko‘rish'}</button>
       </div>
       {show && <Script ex={ex} color={color} />}
-      <QuizBlock key={ex.id} questions={qs} onDone={(n, t) => { setShow(true); onDone(n, t, { plays }) }} />
+      <QuizBlock key={ex.id} questions={qs} passage={ex.script} onDone={(n, t) => { setShow(true); onDone(n, t, { plays }) }} />
     </div>
   )
 }
@@ -98,7 +98,7 @@ export function ListeningTest({ parts: raw, color, onDone, minutes }) {
               <span className="chip bg-paper">{checked ? 'Tugadi' : `Qolgan: ${Math.max(0, left)} marta`}</span>
             </div>
             {checked && <Script ex={p} color={color} />}
-            <QuizBlock questions={p.questions} startAt={from} hideSubmit checked={checked}
+            <QuizBlock questions={p.questions} passage={p.script} startAt={from} hideSubmit checked={checked}
               value={Object.fromEntries(p.questions.map((_, qi) => [qi, ans[pi + ':' + qi]]))}
               onChange={(qi, v) => setAns((a) => ({ ...a, [pi + ':' + qi]: v }))} />
           </section>
@@ -284,7 +284,7 @@ export function ReadingPlayer({ x, color, onDone }) {
           <button className="btn-ghost h-9 px-3 text-sm" onClick={() => speakDialog(x.text.flatMap(speechParts).map((t) => ['F', t]))}><Icon name="speaker" size={16} />Tinglash</button></div>
         {x.text.map((p, i) => <p key={i} className="text-[16px] leading-relaxed">{p}</p>)}
       </article>
-      <QuizBlock key={x.id} questions={qs} onDone={(n, t) => onDone(n, t)} />
+      <QuizBlock key={x.id} questions={qs} passage={x.text} onDone={(n, t) => onDone(n, t)} />
     </div>
   )
 }

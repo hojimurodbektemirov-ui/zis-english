@@ -85,7 +85,7 @@ function Passage({ t, p, next, n, of }) {
           </article>
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-bold">{t.name}</h2>
-            <QuizBlock questions={p.questions} onDone={() => setDone(true)} />
+            <QuizBlock questions={p.questions} passage={p.paragraphs} onDone={() => setDone(true)} />
             {done && (next
               ? <Link className="btn-lime self-start" to={`/practice/types/${t.id}/${next.id}`}>Keyingi matn<Icon name="arrow" /></Link>
               : <p className="text-muted">Bu turdagi barcha matnlarni ishladingiz. Xatolaringiz “Xatolar daftari”da.</p>)}

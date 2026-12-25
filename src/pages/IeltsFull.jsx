@@ -101,7 +101,7 @@ function FullReading({ save, test }) {
           <div className="lg:w-[480px] w-full flex flex-col gap-3">
             <p className="font-semibold">{P.intro}</p>
             <p className="text-[13px] text-muted">{P.questions.some((q) => q.type === 'ynng') ? 'YES — muallif fikriga mos · NO — muallif fikriga zid · NOT GIVEN — muallif bu haqda fikr bildirmagan' : 'TRUE — matnga mos · FALSE — matnga zid · NOT GIVEN — matnda ma’lumot yo‘q'}</p>
-            <QuizBlock questions={P.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
+            <QuizBlock questions={P.questions} passage={P.paragraphs} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
             {done && parts.map((p, k) => <div key={k} hidden={k !== part}><Takeaway title={p.title} questions={p.questions} lines={p.paragraphs} startAt={st[k]} /></div>)}
             {part < 2 && <button className="btn-ghost self-end" onClick={() => { setPart(part + 1); window.scrollTo(0, 0) }}>Keyingi matn <Icon name="arrow" size={18} /></button>}
           </div>
@@ -168,7 +168,7 @@ function FullListening({ save }) {
           <p className="text-muted text-[15px]">{S.intro} Avval savollarni o‘qing. Haqiqiy imtihonda audio faqat bir marta eshittiriladi{plays[part] ? ` — siz ${plays[part]} marta eshitdingiz` : ''}.</p>
         </div>
       </div>
-      <QuizBlock questions={S.questions} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
+      <QuizBlock questions={S.questions} passage={S.script} startAt={st[part]} value={answers[part]} onChange={onChange(part)} checked={!!done} hideSubmit />
       {done && LISTENING_TEST.map((s, k) => <div key={k} hidden={k !== part}><Takeaway title={s.title} questions={s.questions} lines={s.script} startAt={st[k]} audio /></div>)}
       {done && (
         <details className="card p-5"><summary className="font-semibold cursor-pointer">Audio matni (transcript)</summary>

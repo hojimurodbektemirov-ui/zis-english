@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from './ui.jsx'
 import { api, MODE } from '../lib/api.js'
 import { mistakes, questionMistake, questionKey, herePath } from '../lib/mistakes.js'
+import { explainMistake } from '../lib/explain.js'
 
 // IELTS/CEFR natijalari — serverda (Supabase: exam_results), demo rejimda brauzerda
 export function useExamResults(exam) {
@@ -43,7 +44,18 @@ export const isRight = (q, a) => (q.type === 'gap' ? q.accept.includes(norm(a ||
 
 // Savollar bloki: TRUE/FALSE/NOT GIVEN, YES/NO/NOT GIVEN, test (mcq) va bo'sh joy (gap). Hammasini to'ldirib, bir martada tekshiriladi.
 // Boshqariladigan rejim (to'liq test): value / onChange / checked tashqaridan beriladi, hideSubmit — umumiy tugma tashqarida
-export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, checked: extChecked, hideSubmit }) {
+// passage — matn yoki audio skripti ([[harf/kim, matn], …]): xato javobga dalil jumlani shundan topadi
+function WhyWrong({ x }) {
+  return (
+    <dl className="rounded-xl bg-paper border border-red-200 p-3 flex flex-col gap-2 text-[15px]">
+      <div><dt className="font-semibold">Nima adashtirdi</dt><dd>{x.trap}</dd></div>
+      {x.evidence && <div><dt className="font-semibold">Matndagi joy</dt><dd className="italic">“{x.evidence}”</dd></div>}
+      {x.next && <div><dt className="font-semibold">Keyingi safar</dt><dd>{x.next}</dd></div>}
+    </dl>
+  )
+}
+
+export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, checked: extChecked, hideSubmit, passage }) {
   const [own, setAns] = useState({})
   const [ownChecked, setChecked] = useState(false)
   const ans = value ?? own
@@ -87,6 +99,7 @@ export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, che
                   <strong className={ok ? 'text-green-800' : 'text-red-800'}>{ok ? 'To‘g‘ri.' : `Javob: ${q.type === 'mcq' ? q.options[q.answer] : q.type === 'gap' ? q.accept[0] : q.answer}.`}</strong> <span className="text-ink/80">{q.explain}</span>
                 </p>
               )}
+              {checked && !ok && <WhyWrong x={explainMistake(q, ans[i], passage)} />}
             </li>
           )
         })}
