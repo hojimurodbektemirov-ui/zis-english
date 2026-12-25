@@ -13,7 +13,7 @@ test('uch tilda kalitlar va parametrlar bir xil', () => {
 })
 
 test('sahifalar ishlatgan har bir kalit lug‘atda bor', () => {
-  for (const [file, part] of [['pages/Landing.jsx', 'home'], ['pages/Stories.jsx', 'stories'], ['pages/VocabTests.jsx', 'vocab'], ['components/PublicLayout.jsx', 'nav'], ['pages/Pick.jsx', 'pick'], ['pages/Wheel.jsx', 'wheel'], ['components/WheelCanvas.jsx', 'wheel']]) {
+  for (const [file, part] of [['pages/Landing.jsx', 'home'], ['pages/Stories.jsx', 'stories'], ['pages/VocabTests.jsx', 'vocab'], ['components/PublicLayout.jsx', 'nav'], ['components/NewsBell.jsx', 'news'], ['pages/Pick.jsx', 'pick'], ['pages/Wheel.jsx', 'wheel'], ['components/WheelCanvas.jsx', 'wheel']]) {
     const keys = [...readFileSync(new URL('../src/' + file, import.meta.url), 'utf8').matchAll(/\bL\.(\w+)/g)].map((m) => m[1])
     assert.ok(keys.length > 0, file)
     for (const k of keys) assert.ok(k in GAME_TEXT.en[part], `${file}: L.${k}`)

@@ -1,0 +1,25 @@
+// Yangiliklar (sarlavhadagi qo'ng'iroqcha). Saytga yangi narsa qo'shilganda shu ro'yxatga bitta yozuv qo'shing:
+// id — takrorlanmas va keyin o'zgarmaydi ("o'qildi" belgisi shu id bo'yicha saqlanadi), to — bosilganda ochiladigan sahifa.
+// Practice mashqlariga bu yerda yozuv kerak emas: mashqning o'ziga `added: 'YYYY-MM-DD'` qo'yilsa, o'zi chiqadi (lib/news.js).
+export const NEWS = [
+  {
+    id: 'speaking-guides', date: '2026-12-22', emoji: '🗣️', to: '/ielts',
+    title: { en: 'Speaking guides', ru: 'Гид по Speaking', uz: 'Speaking qo‘llanmalari' },
+    text: { en: 'How to build an answer: IELTS and CEFR Multilevel.', ru: 'Как строить ответ: IELTS и CEFR Multilevel.', uz: 'Javobni qanday qurish kerak: IELTS va CEFR Multilevel.' },
+  },
+  {
+    id: 'spelling', date: '2026-12-22', emoji: '🔤', to: '/spelling',
+    title: { en: 'Spelling for grades 1 to 4', ru: 'Spelling для 1–4 классов', uz: '1–4-sinflar uchun Spelling' },
+    text: { en: 'Listen, spell the word and take a test.', ru: 'Слушайте, пишите слово по буквам и проходите тест.', uz: 'So‘zni tinglang, harflab yozing va test ishlang.' },
+  },
+  {
+    id: 'stories', date: '2026-12-20', emoji: '📚', to: '/practice/stories',
+    title: { en: 'Stories from A1 to C2', ru: 'Истории от A1 до C2', uz: 'A1 dan C2 gacha hikoyalar' },
+    text: { en: 'Choose your level and read.', ru: 'Выберите свой уровень и читайте.', uz: 'Darajangizni tanlang va o‘qing.' },
+  },
+  {
+    id: 'vocab-tests', date: '2026-12-20', emoji: '🧠', to: '/vocab',
+    title: { en: 'Vocab Tests', ru: 'Vocab Tests', uz: 'Vocab Tests' },
+    text: { en: 'Upper-Intermediate vocabulary tests.', ru: 'Тесты по лексике уровня Upper-Intermediate.', uz: 'Upper-Intermediate darajadagi lug‘at testlari.' },
+  },
+]

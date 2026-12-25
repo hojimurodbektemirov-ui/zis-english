@@ -66,6 +66,15 @@ Yangi SQL kerak emas. AI Cue Card uchun faqat `supabase functions deploy ai-revi
 - **Spin the Wheel**: har sinf uchun alohida ro'yxat, o'zgarish o'zi saqlanadi. Aylantirishda olib tashlangan ismlarni bitta tugma qaytaradi.
 - Hisobga kirilgan bo'lsa yozuvlar `game_sets` jadvalida turadi va faqat egasiga ko'rinadi (RLS). **`0013_game_sets.sql` ni SQL Editor'da bajarish shart**; bajarilmaguncha hammasi shu brauzerda saqlanadi va jadval paydo bo'lgach o'zi yuboriladi. Kod: `src/lib/gameSets.js`.
 
+## Yangiliklar (sarlavhadagi qo'ng'iroqcha)
+
+O'qilmagan yangiliklar soni `+1`, `+2` bo'lib turadi, yonidagi ikki ptichka hammasini o'qilgan qiladi. **Saytga yangi narsa qo'shilganda:**
+
+- Practice mashqi (Reading, Listening, Grammar, Vocabulary): mashqning o'ziga `added: '2026-12-25'` (qo'shilgan kun) yozing — qo'ng'iroqchada o'zi chiqadi.
+- Boshqa hammasi: `src/data/news.js` ga bitta yozuv (uch tilda sarlavha va matn).
+
+Yangilik 60 kun ko'rinadi. Belgilar mehmonda brauzerda, kirganlarda hisobda (`user_metadata.news_read`) saqlanadi — SQL kerak emas. Kod: `src/lib/news.js`.
+
 ## Sahifalar va kirish huquqi
 
 | Yo‘l | Kim uchun |

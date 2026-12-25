@@ -16,6 +16,7 @@ import VocabTests from './pages/VocabTests.jsx'
 import Spelling from './pages/Spelling.jsx'
 import Wheel from './pages/Wheel.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
+import NewsBell from './components/NewsBell.jsx'
 import VoiceSettings from './components/VoiceSettings.jsx'
 import { Login } from './pages/Auth.jsx'
 import Home from './pages/Home.jsx'
@@ -154,12 +155,14 @@ function Shell() {
     <div className={`min-h-screen ${kid ? 'bg-[#FFF7E8]' : 'bg-paper'}`}>
       <header className={`${staff ? 'tp-head' : 'bg-white'} border-b ${kid ? 'border-[#F3E6CC] border-b-[3px]' : 'border-line'} sticky top-0 z-30`}>
         <div className="max-w-[1240px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 h-[68px] flex items-center gap-1 min-[360px]:gap-2 sm:gap-4">
-          <Link to="/app" aria-label="Bosh sahifa" className="shrink-0"><Logo kid={kid} compact={user.role === 'student' || staff} /></Link>
+          {/* Kichik telefonda tugmalar sig'ishi uchun logo yashirinadi: bosh sahifa menyuda ham bor */}
+          <Link to="/app" aria-label="Bosh sahifa" className={`shrink-0 ${E.EARNS_XP(user.role) ? 'hidden min-[400px]:block' : ''}`}><Logo kid={kid} compact /></Link>
           {MODE === 'demo' && <span className="chip bg-amber-100 text-amber-900 hidden xl:inline-flex">Demo rejim</span>}
           <nav aria-label="Ochiq bo‘limlar" className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
             {[['/', 'Darslar 1–11'], ['/practice', 'Practice'], ['/pick', 'Pick a Number'], ['/wheel', 'Spin the Wheel'], ['/ielts', 'IELTS'], ['/cefr', 'CEFR'], ['/vocab', 'Vocab']].map(([to, l]) => <Link key={to} to={to} className="h-10 px-3 shrink-0 whitespace-nowrap rounded-xl grid place-items-center font-semibold text-[15px] text-muted hover:text-ink hover:bg-paper">{l}</Link>)}
           </nav>
           <div className="flex-1" />
+          <NewsBell />
           <ThemeToggle />
           <VoiceSettings />
           {E.EARNS_XP(user.role) && (
