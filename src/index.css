@@ -34,6 +34,8 @@
 @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
 .bob { animation: bob 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pop, .shake, .bob { animation: none; } }
+/* Sarlavhadagi yangiliklar soni */
+.news-badge { position: absolute; top: 0; right: -3px; min-width: 20px; height: 18px; padding: 0 4px; border-radius: 9px; background: #DC2626; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
 .flip { transition: transform .5s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
 .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 

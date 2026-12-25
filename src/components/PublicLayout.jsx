@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { useApp } from '../App.jsx'
 import { Icon, Logo, ThemeToggle, ZisMark, ItMark } from './ui.jsx'
 import zisLogo from '../assets/zis-school.webp'
+import NewsBell from './NewsBell.jsx'
 import VoiceSettings from './VoiceSettings.jsx'
 import { useGameLang, setGameLang } from '../lib/gameLang.js'
 import { GAME_TEXT } from '../data/gameText.js'
@@ -35,6 +36,7 @@ export default function PublicLayout({ children, wide = false, langs = false, ni
           <nav aria-label={L.menu} className="hidden xl:flex items-center gap-1 ml-4">{links}</nav>
           <div className="flex-1" />
           {langs && <LangSwitch lang={lang} night={night} />}
+          <NewsBell lang={langs ? lang : 'uz'} />
           <ThemeToggle />
           <VoiceSettings />
           {user

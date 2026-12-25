@@ -97,6 +97,8 @@ const demo = {
   async adminSetPassword(uid, password) { if (password.length < 6) throw new Error('Parol kamida 6 belgi'); const db = load(); db.users.find((x) => x.id === uid).password = password; save(db) },
   async adminDeleteUser(uid) { const db = load(); if (uid === localStorage.getItem(SESSION)) throw new Error('O‘zingizni o‘chira olmaysiz'); db.users = db.users.filter((x) => x.id !== uid); save(db) },
   async signOut() { localStorage.removeItem(SESSION) },
+  async newsRead() { return [] }, // demo'da belgilar brauzerning o'zida (lib/news.js)
+  async saveNewsRead() {},
   async setAvatar(id) {
     const db = load(); const u = db.users.find((x) => x.id === localStorage.getItem(SESSION))
     if (!E.avatarUnlocked(u, id)) throw new Error('Bu avatar hali ochilmagan — do‘kondan oling')
@@ -257,6 +259,9 @@ const live = {
   async adminSetPassword(uid, password) { must(await sb.rpc('admin_set_password', { p_user: uid, p_password: password })) },
   async adminDeleteUser(uid) { must(await sb.rpc('admin_delete_user', { p_user: uid })) },
   async signOut() { await sb.auth.signOut() },
+  // O'qilgan yangiliklar hisobning o'zida (auth user_metadata) turadi: jadval va SQL kerak emas, boshqa qurilmada ham ko'rinadi
+  async newsRead() { const r = must(await sb.auth.getUser()).user?.user_metadata?.news_read; return Array.isArray(r) ? r : [] },
+  async saveNewsRead(ids) { must(await sb.auth.updateUser({ data: { news_read: ids } })) },
   async setAvatar(id) {
     const p = await me(); if (!E.avatarUnlocked(p, id)) throw new Error('Bu avatar hali ochilmagan — do‘kondan oling')
     must(await sb.from('profiles').update({ avatar: id }).eq('id', p.id)); return me()
