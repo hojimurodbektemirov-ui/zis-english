@@ -153,6 +153,11 @@ function Hub() {
           <div><h2 className="text-xl font-bold">Spelling</h2><p className="text-sm font-semibold" style={{ color: tone('#1D4ED8') }}>So‘zni harflab yozish · 1–4-sinf</p></div>
           <p className="text-muted text-[15px] leading-relaxed flex-1">Har so‘z 3 qadamda: ko‘rib bos, ko‘chir, xotiradan yoz. Keyin test va 4 ta o‘yin.</p>
         </Link>
+        <Link to="/practice/types" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#E0F2FE') }}>🎯</span>
+          <div><h2 className="text-xl font-bold">Savol turi bo‘yicha</h2><p className="text-sm font-semibold" style={{ color: tone('#0369A1') }}>Reading · bitta tur</p></div>
+          <p className="text-muted text-[15px] leading-relaxed flex-1">Faqat TRUE/FALSE/NOT GIVEN, faqat Matching headings yoki boshqa bitta turni ishlang — har savol o‘z matni bilan.</p>
+        </Link>
         <Link to="/practice/mistakes" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
           <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#EDE9FE') }}>📒</span>
           <div><h2 className="text-xl font-bold">Xatolar daftari</h2><p className="text-sm font-semibold" style={{ color: tone('#6D28D9') }}>{mistakes.list().length ? mistakes.list().length + ' ta xato kutmoqda' : 'Hozircha bo‘sh'}</p></div>

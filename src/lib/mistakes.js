@@ -31,5 +31,5 @@ export const cleanWord = (w) => String(w).toLowerCase().replace(/[’‘`]/g, "'
 export function wordMistake(w, from) { const word = cleanWord(w); return word ? { key: 'w:' + word, kind: 'w', w: word, from } : null }
 
 export const herePath = () => (typeof location === 'undefined' ? '/' : location.pathname)
-const SOURCES = [[/movies/, 'Movie Dictation'], [/spelling/, 'Spelling'], [/vocab/, 'Vocab Tests'], [/stories/, 'Stories'], [/ielts/, 'IELTS'], [/cefr/, 'CEFR'], [/exam/, 'Imtihon'], [/practice/, 'Practice'], [/lesson|class|learn/, 'Dars']]
+const SOURCES = [[/movies/, 'Movie Dictation'], [/practice\/types/, 'Savol turi'], [/spelling/, 'Spelling'], [/vocab/, 'Vocab Tests'], [/stories/, 'Stories'], [/ielts/, 'IELTS'], [/cefr/, 'CEFR'], [/exam/, 'Imtihon'], [/practice/, 'Practice'], [/lesson|class|learn/, 'Dars']]
 export const sourceName = (path) => (SOURCES.find(([r]) => r.test(path)) || [null, 'Mashq'])[1]
