@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { LISTENING_EX, BUSINESS_EX } from '../src/data/practice/listening.js'
 import { DICTATION_TOPICS } from '../src/data/practice/dictation.js'
 import { ARTICLES, CONVERSATIONS } from '../src/data/practice/listenSpeak.js'
-import { sentences } from '../src/data/practice/helpers.js'
+import { sentences, speechParts } from '../src/data/practice/helpers.js'
 import { diffWords, similarity, words, shuffleOptions, pictureQuiz, phrasesUsed, productiveScore, countWords } from '../src/lib/practice.js'
 import { SPEAKING_TASKS, WRITING_TASKS } from '../src/data/practice/productive.js'
 import { READING_EX } from '../src/data/practice/reading.js'
@@ -59,7 +59,7 @@ test('practice: nutq o‘xshashligi', () => {
 test('practice: reading, grammar, vocabulary, word skills', () => {
   const ids = new Set([...LISTENING_EX, ...BUSINESS_EX].map((x) => x.id))
   for (const x of [...READING_EX, ...GRAMMAR, ...TENSES, ...VOCAB_EX, ...WORD_SKILLS, ...PICTURE_TOPICS]) { assert.ok(!ids.has(x.id), 'takror id ' + x.id); ids.add(x.id) }
-  for (const x of READING_EX) { assert.ok(x.text.length >= 1); checkQuestions(x.id, x.questions) }
+  for (const x of READING_EX) { assert.ok(x.text.length >= 1); for (const t of x.text) { assert.equal(speechParts(t).join(' '), t, x.id + ': ovozda matn yo‘qolmasin'); assert.ok(speechParts(t).every((p) => p.length <= 600), x.id) } checkQuestions(x.id, x.questions) }
   for (const x of [...GRAMMAR, ...TENSES, ...WORD_SKILLS]) { assert.ok(x.rule, x.id); checkQuestions(x.id, x.questions) }
   for (const x of VOCAB_EX) checkQuestions(x.id, x.questions)
   for (const lv of ['A1', 'A2', 'B1', 'B2']) { assert.ok(GRAMMAR.filter((x) => x.level === lv).length >= 4, lv); assert.ok(WORD_SKILLS.filter((x) => x.level === lv).length >= 2, lv) }

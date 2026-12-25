@@ -4,7 +4,7 @@ import { QuizBlock } from './ExamKit.jsx'
 import { speak, speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import { diffWords, similarity, shuffleOptions, pictureQuiz, phrasesUsed, countWords, productiveScore } from '../lib/practice.js'
 import { reviewWriting } from '../lib/localAi.js'
-import { sentences } from '../data/practice/helpers.js'
+import { sentences, speechParts } from '../data/practice/helpers.js'
 
 // Practice bo'limining mashq o'ynatgichlari: Listening, Listening test, Diktant, Shadowing (maqola va suhbat)
 
@@ -279,7 +279,7 @@ export function ReadingPlayer({ x, color, onDone }) {
     <div className="grid gap-5 lg:grid-cols-2 items-start">
       <article className="card p-6 flex flex-col gap-3 lg:sticky lg:top-[92px] lg:max-h-[calc(100vh-110px)] lg:overflow-auto">
         <div className="flex items-center justify-between gap-2"><p className="eyebrow">Matn · {words} so‘z</p>
-          <button className="btn-ghost h-9 px-3 text-sm" onClick={() => speakDialog(x.text.map((t) => ['F', t]))}><Icon name="speaker" size={16} />Tinglash</button></div>
+          <button className="btn-ghost h-9 px-3 text-sm" onClick={() => speakDialog(x.text.flatMap(speechParts).map((t) => ['F', t]))}><Icon name="speaker" size={16} />Tinglash</button></div>
         {x.text.map((p, i) => <p key={i} className="text-[16px] leading-relaxed">{p}</p>)}
       </article>
       <QuizBlock key={x.id} questions={qs} onDone={(n, t) => onDone(n, t)} />
