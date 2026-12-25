@@ -152,6 +152,11 @@ function Hub() {
           <div><h2 className="text-xl font-bold">Spelling</h2><p className="text-sm font-semibold" style={{ color: tone('#1D4ED8') }}>So‘zni harflab yozish · 1–4-sinf</p></div>
           <p className="text-muted text-[15px] leading-relaxed flex-1">Har so‘z 3 qadamda: ko‘rib bos, ko‘chir, xotiradan yoz. Keyin test va 4 ta o‘yin.</p>
         </Link>
+        <Link to="/practice/movies" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#FDE8E8') }}>🎬</span>
+          <div><h2 className="text-xl font-bold">Movie Dictation</h2><p className="text-sm font-semibold" style={{ color: tone('#B91C1C') }}>Multfilmdan diktant</p></div>
+          <p className="text-muted text-[15px] leading-relaxed flex-1">Shrek va Kung Fu Pandadan bitta gapni eshiting, harfma-harf yozing va aytib ko‘ring.</p>
+        </Link>
         <Link to="/practice/stories" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
           <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#FFF4E0') }}>📚</span>
           <div><h2 className="text-xl font-bold">Stories</h2><p className="text-sm font-semibold" style={{ color: tone('#B45309') }}>Hikoyalar</p></div>

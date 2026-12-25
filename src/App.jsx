@@ -11,6 +11,7 @@ import Ielts from './pages/Ielts.jsx'
 import Cefr from './pages/Cefr.jsx'
 import Practice from './pages/Practice.jsx'
 import Stories from './pages/Stories.jsx'
+import Movies from './pages/Movies.jsx'
 import Pick from './pages/Pick.jsx'
 import VocabTests from './pages/VocabTests.jsx'
 import Spelling from './pages/Spelling.jsx'
@@ -92,6 +93,8 @@ export default function App() {
         <Route path="/ielts" element={<RequireLogin><PublicLayout wide><Ielts /></PublicLayout></RequireLogin>} />
         <Route path="/cefr" element={<RequireLogin><PublicLayout wide><Cefr /></PublicLayout></RequireLogin>} />
         {/* Ochiq: Practice — ko'nikmalar mashqlari (natija va XP — hisobga kirganlarga) */}
+        <Route path="/practice/movies" element={<PublicLayout wide><Movies /></PublicLayout>} />
+        <Route path="/practice/movies/:id" element={<PublicLayout wide><Movies /></PublicLayout>} />
         <Route path="/practice/stories" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
         <Route path="/practice/stories/:id" element={<PublicLayout wide langs><Stories /></PublicLayout>} />
         <Route path="/practice" element={<PublicLayout wide><Practice /></PublicLayout>} />

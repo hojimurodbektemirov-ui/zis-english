@@ -161,7 +161,7 @@ export function Dictation({ lines, color, onDone }) {
   )
 }
 
-function Diff({ r }) {
+export function Diff({ r }) {
   return (
     <div className="rounded-2xl bg-paper p-3 text-lg leading-relaxed">
       {r.parts.map((p, k) => <span key={k} className={`mr-1.5 ${p.ok ? 'text-green-800' : 'text-red-700 underline decoration-2'}`}>{p.w}</span>)}

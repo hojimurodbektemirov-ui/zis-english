@@ -3,6 +3,11 @@
 // Practice mashqlariga bu yerda yozuv kerak emas: mashqning o'ziga `added: 'YYYY-MM-DD'` qo'yilsa, o'zi chiqadi (lib/news.js).
 export const NEWS = [
   {
+    id: 'movie-dictation', date: '2026-12-25', emoji: '🎬', to: '/practice/movies',
+    title: { en: 'Movie Dictation', ru: 'Диктант по мультфильмам', uz: 'Multfilmdan diktant' },
+    text: { en: 'Hear a line from Shrek or Kung Fu Panda and type it.', ru: 'Послушайте фразу из «Шрека» или «Кунг-фу панды» и напишите её.', uz: 'Shrek yoki Kung Fu Pandadan gapni eshiting va yozing.' },
+  },
+  {
     id: 'speaking-guides', date: '2026-12-22', emoji: '🗣️', to: '/ielts',
     title: { en: 'Speaking guides', ru: 'Гид по Speaking', uz: 'Speaking qo‘llanmalari' },
     text: { en: 'How to build an answer: IELTS and CEFR Multilevel.', ru: 'Как строить ответ: IELTS и CEFR Multilevel.', uz: 'Javobni qanday qurish kerak: IELTS va CEFR Multilevel.' },
