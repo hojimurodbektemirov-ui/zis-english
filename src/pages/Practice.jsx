@@ -9,6 +9,7 @@ import { api } from '../lib/api.js'
 import { EARNS_XP } from '../lib/engine.js'
 import { readProgress, saveProgress, bestFromRefs } from '../lib/practice.js'
 import { LEVEL_COLOR } from '../data/practice/helpers.js'
+import { mistakes } from '../lib/mistakes.js'
 import { LISTENING_EX, BUSINESS_EX } from '../data/practice/listening.js'
 import { DICTATION_TOPICS, DICTATION_LEVELS } from '../data/practice/dictation.js'
 import { ARTICLES, CONVERSATIONS } from '../data/practice/listenSpeak.js'
@@ -151,6 +152,11 @@ function Hub() {
           <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#E8F0FE') }}>🐝</span>
           <div><h2 className="text-xl font-bold">Spelling</h2><p className="text-sm font-semibold" style={{ color: tone('#1D4ED8') }}>So‘zni harflab yozish · 1–4-sinf</p></div>
           <p className="text-muted text-[15px] leading-relaxed flex-1">Har so‘z 3 qadamda: ko‘rib bos, ko‘chir, xotiradan yoz. Keyin test va 4 ta o‘yin.</p>
+        </Link>
+        <Link to="/practice/mistakes" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
+          <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#EDE9FE') }}>📒</span>
+          <div><h2 className="text-xl font-bold">Xatolar daftari</h2><p className="text-sm font-semibold" style={{ color: tone('#6D28D9') }}>{mistakes.list().length ? mistakes.list().length + ' ta xato kutmoqda' : 'Hozircha bo‘sh'}</p></div>
+          <p className="text-muted text-[15px] leading-relaxed flex-1">Hamma mashqdagi xato savol va so‘zlar bir joyda. Qayta ishlang — to‘g‘ri topilgani daftardan chiqadi.</p>
         </Link>
         <Link to="/practice/movies" className="card p-6 flex flex-col gap-3 hover:border-ink transition">
           <span className="w-14 h-14 rounded-2xl grid place-items-center text-3xl" style={{ background: tint('#FDE8E8') }}>🎬</span>

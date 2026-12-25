@@ -4,6 +4,7 @@ import { QuizBlock } from './ExamKit.jsx'
 import { speak, speakDialog, stopSpeaking, ttsSupported } from '../lib/voice.js'
 import { diffWords, similarity, shuffleOptions, pictureQuiz, phrasesUsed, countWords, productiveScore } from '../lib/practice.js'
 import { reviewWriting } from '../lib/localAi.js'
+import { mistakes, wordMistake, herePath } from '../lib/mistakes.js'
 import { sentences, speechParts } from '../data/practice/helpers.js'
 
 // Practice bo'limining mashq o'ynatgichlari: Listening, Listening test, Diktant, Shadowing (maqola va suhbat)
@@ -124,6 +125,7 @@ export function Dictation({ lines, color, onDone }) {
   function check() {
     const r = diffWords(cur, text)
     const next = [...res]; next[i] = r; setRes(next)
+    mistakes.add(r.parts.filter((p) => !p.ok).map((p) => wordMistake(p.w, herePath())))
   }
   function next() {
     setText('')

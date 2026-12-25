@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, speak, tone, tint } from './ui.jsx'
 import { Confetti } from './Celebrate.jsx'
 import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars, safeImg } from '../lib/spelling.js'
+import { mistakes, wordMistake, herePath } from '../lib/mistakes.js'
 
 // Spelling o'yini (1–4-sinflar): so'zni harfma-harf terish. x: { mode, how, words: [{ w, uz, e }] }
 const SOUND = 'zis-spell-sound'
@@ -23,6 +24,7 @@ export function SpellingPlayer({ x, color, soft, onDone }) {
   const end = miss.length === x.words.length
 
   function next(m) {
+    if (m > 0) mistakes.add([wordMistake(x.words[i].w, herePath())])
     const all = [...miss, m]
     setMiss(all)
     if (all.length < x.words.length) setI(i + 1)

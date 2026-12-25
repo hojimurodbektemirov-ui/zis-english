@@ -6,6 +6,7 @@ import { speak, stopSpeaking } from '../lib/voice.js'
 import { diffWords } from '../lib/practice.js'
 import { isLetter, sameChar, skipToLetter, wordAt, wordKey, accuracy } from '../lib/movies.js'
 import { MOVIE_SCENES, MOVIE_WORDS } from '../data/movies.js'
+import { mistakes, wordMistake, herePath } from '../lib/mistakes.js'
 
 // Movie Dictation: multfilmdan bitta gapni eshitib, harfma-harf yozish, keyin aytib ko'rish
 const DONE = 'zis-movies-done', MISS = 'zis-movies-miss', SOUND = 'zis-movies-sound'
@@ -109,6 +110,7 @@ function Scene({ sc, next }) {
   useEffect(() => {
     if (!done) return
     if (acc >= 80) write(DONE, [...new Set([...read(DONE, []), sc.id])])
+    mistakes.add([...missed.current].map((w) => wordMistake(w, herePath())))
     write(MISS, [...new Set([...[...missed.current].filter(Boolean), ...read(MISS, [])])].slice(0, 40))
   }, [done]) // eslint-disable-line
 

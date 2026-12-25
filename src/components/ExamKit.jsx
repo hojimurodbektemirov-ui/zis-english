@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './ui.jsx'
 import { api, MODE } from '../lib/api.js'
+import { mistakes, questionMistake, questionKey, herePath } from '../lib/mistakes.js'
 
 // IELTS/CEFR natijalari — serverda (Supabase: exam_results), demo rejimda brauzerda
 export function useExamResults(exam) {
@@ -49,6 +50,16 @@ export function QuizBlock({ questions, onDone, startAt = 1, value, onChange, che
   const checked = extChecked ?? ownChecked
   const score = questions.filter((q, i) => isRight(q, ans[i])).length
   const filled = questions.every((q, i) => ans[i] !== undefined && ans[i] !== '')
+  // tekshirilganda xatolar daftarga tushadi, to'g'ri ishlanganlari daftardan chiqadi
+  const logged = useRef(false)
+  useEffect(() => {
+    if (!checked) { logged.current = false; return }
+    if (logged.current) return
+    logged.current = true
+    const from = herePath()
+    mistakes.remove(questions.filter((q, i) => isRight(q, ans[i])).map(questionKey))
+    mistakes.add(questions.map((q, i) => (isRight(q, ans[i]) ? null : questionMistake(q, ans[i], from))))
+  }, [checked]) // eslint-disable-line
   const set = (i, v) => { if (checked) return; if (onChange) onChange(i, v); else setAns((a) => ({ ...a, [i]: v })) }
   return (
     <div className="flex flex-col gap-4">
