@@ -166,7 +166,7 @@ export function Dictation({ lines, color, onDone }) {
 export function Diff({ r }) {
   return (
     <div className="rounded-2xl bg-paper p-3 text-lg leading-relaxed">
-      {r.parts.map((p, k) => <span key={k} className={`mr-1.5 ${p.ok ? 'text-green-800' : 'text-red-700 underline decoration-2'}`}>{p.w}</span>)}
+      {r.parts.map((p, k) => <span key={k} className={`inline-block mr-1.5 ${p.ok ? 'text-green-800' : 'text-red-700 underline decoration-2'}`}>{p.w}</span>)}
       <span className="ml-2 text-sm text-muted">{r.score}/{r.total}</span>
       {r.extra.length > 0 && <p className="text-sm text-muted mt-1">Ortiqcha yoki noto‘g‘ri: <span className="line-through">{r.extra.join(' ')}</span></p>}
     </div>

@@ -786,3 +786,6 @@ img.sp-mini { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; 
 @keyframes mv-blink { 50% { border-bottom-color: transparent; } }
 @keyframes mv-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .mv-c.cur, .mv-c.bad { animation: none; } }
+
+/* IELTS Reading: marker (CSS Custom Highlight API) */
+::highlight(ielts-mark) { background-color: #FDE68A; color: #0b1020; }

@@ -4,6 +4,7 @@ import { Icon, Bar, speak } from './ui.jsx'
 import { api, MODE } from '../lib/api.js'
 import { reviewSpeaking } from '../lib/localAi.js'
 import { CUE_CARDS } from '../data/ieltsCueCards.js'
+import { FillerText } from './IeltsLab.jsx'
 
 const PREP = 60, TALK = 120
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -170,7 +171,7 @@ export default function CueCard({ onSaved }) {
           {phase === 'result' && res && (
             <div className="flex flex-col gap-4 border-t border-line pt-4">
               {audioUrl && <div className="flex flex-col gap-1"><p className="text-sm font-semibold">Yozuvingiz</p><audio controls src={audioUrl} className="w-full" /></div>}
-              <details className="rounded-2xl bg-paper p-3"><summary className="cursor-pointer font-semibold text-sm">Nutqingiz matni ({res.stats.words} so‘z)</summary><p className="text-[15px] leading-relaxed mt-2">{(SR ? textRef.current : typed).trim()}</p></details>
+              <details className="rounded-2xl bg-paper p-3"><summary className="cursor-pointer font-semibold text-sm">Nutqingiz matni ({res.stats.words} so‘z)</summary><p className="text-[15px] leading-relaxed mt-2"><FillerText text={(SR ? textRef.current : typed).trim()} /></p>{res.stats.fillers > 0 && <p className="text-[13px] text-muted mt-2">Sariq — to‘ldiruvchi so‘zlar ({res.stats.fillers} ta). Ularning o‘rniga qisqa pauza qiling.</p>}</details>
               {res.improved && (
                 <div className="rounded-2xl border border-[#0F766E]/30 bg-[#E6F6F3] p-4 flex flex-col gap-2">
                   <div className="flex items-center gap-2"><p className="font-bold flex-1">{res.source === 'offline' ? 'Namuna javob (Band 7+)' : 'Yaxshilangan javobingiz'}</p><button onClick={() => speak(res.improved)} className="btn-ghost h-9 px-3"><Icon name="speaker" size={16} />Eshitish</button></div>
@@ -198,7 +199,7 @@ export default function CueCard({ onSaved }) {
             <>
               <div className="flex justify-between items-baseline"><h2 className="font-bold text-lg">Taxminiy band</h2><span className="font-display text-5xl font-bold">{res.overall}</span></div>
               {res.criteria.map((c) => <div key={c.name} className="flex flex-col gap-1"><div className="flex justify-between text-sm"><span>{c.name}</span><strong>{c.score}</strong></div><Bar pct={(c.score / 9) * 100} h={6} color="#0F766E" /></div>)}
-              <p className="text-[13px] text-muted">{res.stats.wpm != null && `${res.stats.wpm} so‘z/daqiqa · ${res.stats.seconds} soniya · `}{res.stats.words} so‘z</p>
+              <p className="text-[13px] text-muted">{res.stats.wpm != null && `${res.stats.wpm} so‘z/daqiqa · ${res.stats.seconds} soniya · `}{res.stats.words} so‘z{res.stats.fillers != null && ` · to‘ldiruvchi so‘zlar: ${res.stats.fillers}`}</p>
               {res.strengths?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">KUCHLI TOMONLAR</p>{res.strengths.map((t, i) => <p key={i} className="text-sm">✓ {t}</p>)}</div>}
               {res.mistakes?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">XATOLAR</p>{res.mistakes.map((m, i) => <p key={i} className="text-sm"><s className="text-red-700">{m.bad}</s> → <strong className="text-green-700">{m.good}</strong> — {m.why}</p>)}</div>}
               {res.tips?.length > 0 && <div className="border-t border-line pt-3 flex flex-col gap-2"><p className="text-[13px] font-bold text-muted">BANDNI OSHIRISH UCHUN</p>{res.tips.map((t, i) => <p key={i} className="text-sm">{t}</p>)}</div>}

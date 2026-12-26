@@ -3,6 +3,11 @@
 // Practice mashqlariga bu yerda yozuv kerak emas: mashqning o'ziga `added: 'YYYY-MM-DD'` qo'yilsa, o'zi chiqadi (lib/news.js).
 export const NEWS = [
   {
+    id: 'ielts-lab-plus', date: '2026-12-26', emoji: '🧪', to: '/ielts',
+    title: { en: 'IELTS Lab: daily plan, shadowing, essay compare', ru: 'IELTS: план на день, shadowing, сравнение эссе', uz: 'IELTS: kunlik reja, shadowing, insho taqqoslash' },
+    text: { en: 'A daily plan from your exam date, shadowing with speed control, a reading marker and an improved version of your essay.', ru: 'План на день по дате экзамена, shadowing со скоростью, маркер для Reading и улучшенная версия эссе.', uz: 'Imtihon sanasiga qarab kunlik reja, tezlikli shadowing, Reading uchun marker va inshoning yaxshilangan varianti.' },
+  },
+  {
     id: 'why-wrong', date: '2026-12-25', emoji: '💡', to: '/practice/types',
     title: { en: 'Why was it wrong?', ru: 'Почему неверно?', uz: 'Nega xato?' },
     text: { en: 'Every wrong answer now shows the trap, the line in the text and a tip.', ru: 'Каждый неверный ответ теперь показывает ловушку, строку в тексте и совет.', uz: 'Har xato javob ostida endi tuzoq, matndagi jumla va maslahat chiqadi.' },

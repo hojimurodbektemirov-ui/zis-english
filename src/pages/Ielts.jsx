@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon, Bar, speak } from '../components/ui.jsx'
 import { Tabs, QuizBlock, History, SaveStatus, useExamResults } from '../components/ExamKit.jsx'
@@ -14,6 +14,7 @@ import Course from '../components/Course.jsx'
 import Missions from '../components/Missions.jsx'
 import CueCards from '../components/CueCards.jsx'
 import ListeningWords from '../components/ListeningWords.jsx'
+import { DailyPlan, ShadowLab, useMarker, MarkerBar, ExamTimer, WritingExtras } from '../components/IeltsLab.jsx'
 import SpeakingGuide from '../components/SpeakingGuide.jsx'
 import { IELTS_SPEAKING_GUIDE } from '../data/speakingGuides.js'
 import { IELTS_COURSE } from '../data/course/ielts.js'
@@ -38,13 +39,15 @@ export default function Ielts() {
       <SaveStatus status={status} error={error} />
       {tab === 'course' && <Course course={IELTS_COURSE} color="#0F766E" soft="#E6F6F3" userId={user.id} />}
       {tab === 'missions' && <Missions userId={user.id} />}
+      {tab === 'plan' && <DailyPlan rows={rows} userId={user.id} onGo={(t) => { setTab(t); if (t === 'listening') setLsub('shadow') }} />}
       {tab === 'plan' && <IeltsMissions rows={rows} userId={user.id} onGo={setTab} />}
       {tab === 'overview' && <Overview rows={rows} />}
       {tab === 'calc' && <BandCalculator />}
       {tab === 'mock' && <IeltsFull save={save} />}
       {tab === 'reading' && <Reading onDone={(s, t, answers) => save({ section: 'reading', label: 'Reading — ' + READING.title, score: s, maxScore: t, details: { answers } })} />}
-      {tab === 'listening' && <Tabs tabs={[['words', 'Listening Words'], ['test', 'Section 1 testi']]} value={lsub} onChange={setLsub} />}
+      {tab === 'listening' && <Tabs tabs={[['words', 'Listening Words'], ['shadow', 'Shadowing'], ['test', 'Section 1 testi']]} value={lsub} onChange={setLsub} />}
       {tab === 'listening' && lsub === 'words' && <ListeningWords />}
+      {tab === 'listening' && lsub === 'shadow' && <ShadowLab />}
       {tab === 'listening' && lsub === 'test' && <Listening onDone={(s, t, answers) => save({ section: 'listening', label: 'Listening — Section 1', score: s, maxScore: t, details: { answers } })} />}
       {tab === 'writing' && <Writing onDone={(task, r, text, prompt) => save({ section: 'writing', label: 'Writing ' + task, band: r.overall, details: { task, prompt, text, criteria: r.criteria, words: r.stats.words } })} />}
       {tab === 'speaking' && <Speaking save={save} />}
@@ -80,14 +83,16 @@ function Reading({ onDone }) {
   const [start] = useState(Date.now())
   const [done, setDone] = useState(false)
   const [sec, setSec] = useState(0)
+  const art = useRef(null), marker = useMarker(art)
   useEffect(() => { const t = setInterval(() => setSec(Math.round((Date.now() - start) / 1000)), 1000); return () => clearInterval(t) }, [start])
   return (
     <LookupProvider>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <article className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
+        <article ref={art} className="card p-6 sm:p-8 flex-1 min-w-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
           <p className="eyebrow mb-1">Reading passage · tavsiya: 20 daqiqa · {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</p>
           <h2 className="text-3xl font-bold mb-1">{READING.title}</h2>
           <p className="text-sm text-muted mb-4">Notanish so‘zni bosing — tarjimasi chiqadi va so‘z qizil bilan belgilanadi.</p>
+          <MarkerBar m={marker} />
           {READING.paragraphs.map(([k, p]) => <p key={k} className="leading-relaxed mb-4 text-[16px]"><strong className="mr-2 text-teal">{k}</strong><LookupText text={p} /></p>)}
         </article>
         <div className="lg:w-[460px] w-full flex flex-col gap-3">
@@ -137,6 +142,7 @@ function Writing({ onDone }) {
   const [text, setText] = useState('')
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [checked, setChecked] = useState('')
   const { award, daily } = useApp()
   const used = daily?.counts?.ai || 0
   const min = task === 't1' ? WRITING_T1.minWords : 250
@@ -146,12 +152,13 @@ function Writing({ onDone }) {
     const prompt = task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]
     setBusy(true)
     const r = await api.aiReview('writing', { text, minWords: min, prompt, exam: 'ielts' })
-    setRes(r); setBusy(false)
+    setRes(r); setChecked(text); setBusy(false)
     onDone(task === 't1' ? 'Task 1' : 'Task 2', r, text, prompt)
     await award({ activity: 'ai', accuracy: Math.min(1, r.overall / 9 + 0.2), ref: 'ai-iw-' + task + t2 + '-' + words, topic: 'Writing' })
   }
   function pick(k, i = 0) { setTask(k); setT2(i); setRes(null); setText('') }
   return (
+    <div className="flex flex-col gap-5">
     <div className="flex flex-col lg:flex-row gap-5 items-start">
       <div className="flex-1 min-w-0 card p-6 flex flex-col gap-4 w-full">
         <div className="flex flex-wrap gap-2">
@@ -159,7 +166,7 @@ function Writing({ onDone }) {
           {WRITING_T2.map((_, i) => <button key={i} onClick={() => pick('t2', i)} className={`chip h-9 ${task === 't2' && t2 === i ? 'bg-ink text-white' : 'bg-paper'}`}>Task 2 · {i + 1}</button>)}
         </div>
         <div className="bg-paper rounded-2xl p-4 leading-relaxed">
-          <strong className="block text-[13px] text-muted mb-1">{task === 't1' ? 'TASK 1 · 20 daqiqa · kamida 150 so‘z' : 'TASK 2 · 40 daqiqa · kamida 250 so‘z'}</strong>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1"><strong className="text-[13px] text-muted">{task === 't1' ? 'TASK 1 · 20 daqiqa · kamida 150 so‘z' : 'TASK 2 · 40 daqiqa · kamida 250 so‘z'}</strong><ExamTimer minutes={task === 't1' ? 20 : 40} /></div>
           {task === 't1' ? WRITING_T1.prompt : WRITING_T2[t2]}
         </div>
         {task === 't1' && <Chart />}
@@ -184,6 +191,8 @@ function Writing({ onDone }) {
           </>
         )}
       </div>
+    </div>
+    {res && checked && <WritingExtras text={checked} res={res} />}
     </div>
   )
 }
