@@ -64,9 +64,9 @@ export function essayStats(text) {
 export const NATURAL = [
   [/\bIn my opinion,? I think\b/g, 'In my opinion,', 'Bir xil ma’no ikki marta.'],
   [/\bi\b(?=[\s,.'’])/g, 'I', '“I” doim katta harf bilan.'],
-  [/\ba (?=[aeiou]\w)/g, 'an ', 'Unli tovushdan oldin “an”.'],
+  // useful, university, one — harf unli, lekin tovush undosh: "a" qoladi
+  [/\ba (?=(?:[ai]|e(?!u)|o(?!ne)|u(?!s[eu]|ni|r[oa]))\w)/g, 'an ', 'Unli tovushdan oldin “an”.'],
   [/\bdiscuss about\b/gi, 'discuss', '“discuss” predlogsiz ishlatiladi.'],
-  [/\ba lot of\b/gi, 'a great deal of', 'Akademik uslub.'],
   [/\bvery good\b/gi, 'highly beneficial', 'Kuchliroq sifat.'],
   [/\bvery bad\b/gi, 'harmful', 'Kuchliroq sifat.'],
   [/\bvery important\b/gi, 'crucial', 'Kuchliroq sifat.'],
@@ -119,10 +119,14 @@ export function tokenDiff(a, b) {
 
 // ── Speaking: to'ldiruvchi so'zlarni ajratish (transkriptda belgilash uchun) ──
 const FILL_RE = /\b(um+|uh+|erm|er|hmm|like|you know|i mean)\b/gi
+const LIKE_VERB = /\b(i|you|we|they|would|'d|to|do|don't|really|also|looks?|feels?|sounds?|seems?|just|would)\s+$/i
+export const fillerCount = (text) => fillerParts(text).filter((p) => p.filler).length
 export function fillerParts(text) {
   const s = String(text), out = []; let last = 0
   FILL_RE.lastIndex = 0
   for (let m; (m = FILL_RE.exec(s));) { // matchAll emas: Chrome 70 doskalarda yo'q
+    // "I like it", "would like to", "looks like" — fe'l/predlog, to'ldiruvchi emas
+    if (/^like$/i.test(m[0]) && LIKE_VERB.test(s.slice(Math.max(0, m.index - 12), m.index))) continue
     if (m.index > last) out.push({ t: s.slice(last, m.index), filler: false })
     out.push({ t: m[0], filler: true }); last = m.index + m[0].length
   }

@@ -4,7 +4,7 @@ import { Diff } from './PracticeKit.jsx'
 import { speak, stopSpeaking } from '../lib/voice.js'
 import { diffWords } from '../lib/practice.js'
 import * as P from '../lib/progress.js'
-import { SHADOW_LINES, dailyPlan, essayStats, naturalize, tokenDiff, fillerParts } from '../lib/ieltsLab.js'
+import { SHADOW_LINES, dailyPlan, essayStats, naturalize, tokenDiff, fillerParts, fillerCount } from '../lib/ieltsLab.js'
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* xotira to'la */ } }
@@ -216,5 +216,9 @@ export function WritingExtras({ text, res }) {
 
 // ───────── Speaking: transkriptda to'ldiruvchi so'zlarni belgilash ─────────
 export function FillerText({ text }) {
-  return fillerParts(text).map((p, k) => (p.filler ? <mark key={k} className="bg-amber-100 text-amber-900 rounded px-0.5">{p.t}</mark> : p.t))
+  const n = fillerCount(text)
+  return <>
+    <p className="text-[15px] leading-relaxed mt-2">{fillerParts(text).map((p, k) => (p.filler ? <mark key={k} className="bg-amber-100 text-amber-900 rounded px-0.5">{p.t}</mark> : p.t))}</p>
+    {n > 0 && <p className="text-[13px] text-muted mt-2">Sariq — to‘ldiruvchi so‘zlar ({n} ta). Ularning o‘rniga qisqa pauza qiling.</p>}
+  </>
 }

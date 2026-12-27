@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dailyPlan, essayStats, naturalize, tokenDiff, fillerParts, SHADOW_LINES, DAILY_TASKS } from '../src/lib/ieltsLab.js'
+import { dailyPlan, essayStats, naturalize, tokenDiff, fillerParts, fillerCount, SHADOW_LINES, DAILY_TASKS } from '../src/lib/ieltsLab.js'
 
 const today = new Date(2026, 11, 26)
 
@@ -26,6 +26,8 @@ test('ielts lab: tabiiyroq variant xatolarni almashtiradi, so‘z ichini buzmayd
   assert.equal(r.text, 'In my opinion, I have a plan, it is highly beneficial. Young people cannot wait.')
   assert.equal(naturalize('ideas and idea', [{ bad: 'idea', good: 'plan' }]).text, 'ideas and plan')
   assert.equal(naturalize('I have a apple').text, 'I have an apple')
+  assert.equal(naturalize('a useful idea, a university, a one-day trip, a euro coin').text, 'a useful idea, a university, a one-day trip, a euro coin')
+  assert.equal(naturalize('a lot of students').text, 'a lot of students')
   assert.equal(naturalize('Hello').notes.length, 0)
 })
 
@@ -36,9 +38,10 @@ test('ielts lab: tokenDiff matnni yo‘qotmaydi', () => {
 })
 
 test('ielts lab: to‘ldiruvchi so‘zlar ajratiladi, matn to‘liq qoladi', () => {
-  const t = 'um I like you know hiking'
+  const t = 'um I, like, you know hiking'
   const p = fillerParts(t)
   assert.equal(p.map((x) => x.t).join(''), t)
   assert.deepEqual(p.filter((x) => x.filler).map((x) => x.t), ['um', 'like', 'you know'])
+  assert.equal(fillerCount('Um I would like to talk, he is like very kind. I like it. It looks like rain.'), 2)
   assert.equal(new Set(SHADOW_LINES).size, SHADOW_LINES.length)
 })
