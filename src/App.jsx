@@ -35,6 +35,7 @@ import Teacher from './pages/Teacher.jsx'
 import Parent from './pages/Parent.jsx'
 import Admin from './pages/Admin.jsx'
 import Stats from './pages/Stats.jsx'
+import AdminTeachers from './pages/AdminTeachers.jsx'
 import Leaderboard from './pages/Leaderboard.jsx'
 
 function awardError(e) {
@@ -141,7 +142,7 @@ const NAV = {
   student: [['', 'home', 'Bosh sahifa'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['shop', 'bag', 'Do‘kon'], ['exam', 'pen', 'Imtihon']],
   teacher: [['', 'chart', 'Sinflarim'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
   parent: [['', 'users', 'Farzandim'], ['profile', 'user', 'Profil']],
-  admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
+  admin: [['', 'shield', 'Boshqaruv'], ['stats', 'pulse', 'Statistika'], ['teachers', 'users', 'Ustozlar'], ['teacher', 'chart', 'Sinflar'], ['learn', 'book', 'Darslar'], ['words', 'cards', 'Lug‘at'], ['duel', 'swords', 'Duel'], ['league', 'trophy', 'Liga'], ['rating', 'star', 'Reyting'], ['exam', 'pen', 'Imtihon'], ['shop', 'bag', 'Do‘kon']],
 }
 
 // Ustoz menyusidagi belgilar ranglari: [fon, belgi]
@@ -218,6 +219,7 @@ function Shell() {
             <Route path="profile" element={<Profile />} />
             <Route path="teacher" element={<Teacher />} />
             {user.role === 'admin' && <Route path="stats" element={<Stats />} />}
+            {user.role === 'admin' && <Route path="teachers" element={<AdminTeachers />} />}
             <Route path="*" element={<Navigate to="/app" />} />
           </Routes>
         </main>

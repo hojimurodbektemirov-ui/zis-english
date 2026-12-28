@@ -15,7 +15,9 @@ const who = (r) => E.ROLE_LABEL[r.role] + (r.role === 'student' && r.grade ? ` �
 
 export default function Leaderboard() {
   const { user } = useApp()
-  const [scope, setScope] = useState('all')
+  // O'quvchi va ota-ona ustozlar natijasini ko'rmaydi: faqat o'quvchilar reytingi (server ham shunday cheklaydi, 0015)
+  const staff = E.isStaff(user.role)
+  const [scope, setScope] = useState(staff ? 'all' : 'student')
   const [period, setPeriod] = useState('week')
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
@@ -31,7 +33,7 @@ export default function Leaderboard() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap justify-between items-end gap-4">
-        <div><p className="eyebrow">O‘quvchilar, ustozlar va adminlar birga</p><h1 className="text-4xl font-bold">Umumiy reyting</h1></div>
+        <div><p className="eyebrow">{staff ? 'O‘quvchilar, ustozlar va adminlar birga' : 'Barcha o‘quvchilar'}</p><h1 className="text-4xl font-bold">Umumiy reyting</h1></div>
         <Link to="/app/league" className="btn-ghost h-10"><Icon name="trophy" size={16} />Haftalik liga</Link>
       </div>
 
@@ -39,9 +41,11 @@ export default function Leaderboard() {
         <div role="tablist" aria-label="Davr" className="flex gap-1 p-1 bg-white border border-line rounded-2xl">
           {PERIODS.map(([k, l]) => <button key={k} role="tab" aria-selected={period === k} onClick={() => setPeriod(k)} className={`h-10 px-4 rounded-xl font-semibold ${period === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}</button>)}
         </div>
-        <div role="tablist" aria-label="Kimlar" className="flex gap-1 p-1 bg-white border border-line rounded-2xl overflow-x-auto max-w-full">
-          {SCOPES.map(([k, l]) => <button key={k} role="tab" aria-selected={scope === k} onClick={() => setScope(k)} className={`shrink-0 h-10 px-4 rounded-xl font-semibold ${scope === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}</button>)}
-        </div>
+        {staff && (
+          <div role="tablist" aria-label="Kimlar" className="flex gap-1 p-1 bg-white border border-line rounded-2xl overflow-x-auto max-w-full">
+            {SCOPES.map(([k, l]) => <button key={k} role="tab" aria-selected={scope === k} onClick={() => setScope(k)} className={`shrink-0 h-10 px-4 rounded-xl font-semibold ${scope === k ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}>{l}</button>)}
+          </div>
+        )}
       </div>
 
       {data?.fallback && <p className="chip bg-amber-100 text-amber-900 self-start h-auto py-2">Ustozlar reytingi server yangilanganidan keyin ko‘rinadi. Hozircha faqat shu haftalik liga natijalari.</p>}
