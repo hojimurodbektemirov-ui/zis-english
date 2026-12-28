@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars } from '../src/lib/spelling.js'
+import { scramble, letterTiles, blankIndex, blankOptions, wordScore, stars, rowToList, shareUrl } from '../src/lib/spelling.js'
 import { SPELL_LISTS, SPELL_MODES } from '../src/data/practice/spelling.js'
 
 const sorted = (a) => [...a].sort().join('')
@@ -68,4 +68,12 @@ test('spelling: ustoz so‘zlari — ajratish, imlo takliflari, rasm manzili faq
   assert.equal(safeImg('https://upload.wikimedia.org/wikipedia/commons/a/b.jpg'), 'https://upload.wikimedia.org/wikipedia/commons/a/b.jpg')
   assert.ok(safeImg('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/b.jpg/330px-b.jpg?utm_source=x'))
   for (const bad of ['https://thumb.wikimedia.org.evil.com/x.jpg', 'http://upload.wikimedia.org/x.jpg', 'https://evil.com/x.jpg', 'javascript:alert(1)', 'https://upload.wikimedia.org/x" onerror="x', null]) assert.equal(safeImg(bad), '', String(bad))
+})
+
+test('spelling: ustoz ro‘yxati tozalanadi, ota-onalar havolasi ro‘yxat id’siga bog‘liq', () => {
+  const l = rowToList({ id: 'abc', title: 'Day 1', data: { words: [{ w: 'taxi', uz: 'taksi', e: '🚕', img: 'https://evil.example/x.png' }, { w: 'BAD word' }, null] } })
+  assert.deepEqual(l.words, [{ w: 'taxi', uz: 'taksi', e: '🚕', img: '' }])
+  assert.deepEqual(rowToList({ id: 'x' }).words, [])
+  assert.equal(shareUrl('https://zis-english.uz', '/', l.id), 'https://zis-english.uz/mashq/t-abc')
+  assert.equal(shareUrl('https://a.github.io', '/zis-english', l.id), 'https://a.github.io/zis-english/mashq/t-abc')
 })

@@ -6,7 +6,7 @@ import { SpellingPlayer, Pic } from '../components/Spelling.jsx'
 import { useApp } from '../App.jsx'
 import { EARNS_XP, isStaff } from '../lib/engine.js'
 import { api } from '../lib/api.js'
-import { QWERTY, ABC_ROWS, STEPS, checkTest, wordScore, stars, safeImg } from '../lib/spelling.js'
+import { QWERTY, ABC_ROWS, STEPS, checkTest, wordScore, stars, safeImg, rowToList, shareUrl } from '../lib/spelling.js'
 import { SPELL_LISTS, SPELL_MODES } from '../data/practice/spelling.js'
 
 // Spelling — 1–4-sinflar uchun alohida bo'lim. Mashq: har so'z 3 qadamda (ko'rib bos → ko'chir → xotiradan), keyin test
@@ -22,11 +22,7 @@ let teacherCache = null
 async function loadTeacherLists(force) {
   if (teacherCache && !force) return teacherCache
   const rows = await api.spellingSets().catch(() => [])
-  teacherCache = rows.map((r) => ({
-    id: 't-' + r.id, rowId: r.id, userId: r.userId, emoji: '📝', title: String(r.title || ''), author: String(r.data?.author || '').slice(0, 60),
-    words: (Array.isArray(r.data?.words) ? r.data.words : []).filter((w) => /^[a-z]{2,20}$/.test(w?.w))
-      .map((w) => ({ w: w.w, uz: String(w.uz || '').slice(0, 60), e: String(w.e || '🔤').slice(0, 8), img: safeImg(w.img) })),
-  })).filter((l) => l.words.length >= 2)
+  teacherCache = rows.map(rowToList).filter((l) => l.words.length >= 2)
   listeners.forEach((f) => f(teacherCache))
   return teacherCache
 }
@@ -50,6 +46,71 @@ export default function Spelling() {
   if (!mode) return <Lists teacher={teacher} sel={list} />
   if (!KINDS[mode]) return <Navigate to={'/spelling/' + id} replace />
   return <Run key={id + mode} list={list} mode={mode} />
+}
+
+// Ota-onalar uchun yopiq sahifa (/mashq/:id): menyu, sarlavha va boshqa bo'limlarga havola yo'q — faqat shu so'zlar.
+// Ustoz ro'yxatni tahrirlasa, xuddi shu havolada yangi so'zlar chiqadi
+export function SpellingShare() {
+  const { id } = useParams()
+  const [list, setList] = useState(undefined) // undefined — yuklanmoqda, null — topilmadi
+  const [err, setErr] = useState(false)
+  const [run, setRun] = useState(null) // { mode, n }
+  async function load() {
+    const own = SPELL_LISTS.find((l) => l.id === id)
+    if (own) return setList(own)
+    try {
+      const l = (await api.spellingSets()).map(rowToList).find((x) => x.id === id)
+      setList(l?.words.length ? l : null); setErr(false)
+    } catch (e) { setErr(true) }
+  }
+  useEffect(() => { load() }, [id])
+  // Kechagi ochiq qolgan sahifaga qaytilganda so'zlar yangilanadi (mashq o'rtasida emas)
+  useEffect(() => {
+    if (run) return
+    const on = () => { if (document.visibilityState === 'visible') load() }
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [id, !run])
+  useEffect(() => { if (!list) return; const t = document.title; document.title = `${list.title} — Spelling`; return () => { document.title = t } }, [list?.title])
+  const start = (mode) => setRun((r) => ({ mode, n: (r?.n || 0) + 1 }))
+
+  let body
+  if (list && run) body = <Run key={run.n} list={list} mode={run.mode} share={{ start, exit: () => { setRun(null); load() } }} />
+  else if (list) body = (
+    <div className="flex flex-col gap-5">
+      <div className="rounded-[28px] p-6 sm:p-7" style={{ background: tint(SOFT) }}>
+        <h1 className="text-3xl sm:text-4xl font-bold font-kid">{list.emoji} {list.title}</h1>
+        <p className="text-ink/75 mt-2">{list.words.length} ta so‘z.{list.author && ` Ustoz: ${list.author}.`} So‘zni bossangiz, harflab aytib beradi.</p>
+      </div>
+      <ul className="sp-words" lang="en">{list.words.map((w) => <SpellChip key={w.w} w={w} />)}</ul>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {PLAYS.slice(0, 2).map((m) => (
+          <button key={m.id} type="button" onClick={() => start(m.id)} className="card p-5 flex items-center gap-4 text-left hover:border-ink transition">
+            <span className="w-14 h-14 rounded-xl grid place-items-center text-3xl shrink-0" style={{ background: tint(SOFT) }}>{m.emoji}</span>
+            <span className="flex-1 min-w-0"><span className="block font-bold text-xl leading-snug">{m.title}</span><span className="block text-sm text-muted">{m.how}</span></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+  else if (err) body = <div className="card p-6 flex flex-col items-start gap-4"><p>So‘zlar yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.</p><button type="button" className="btn-dark h-11" onClick={load}>Qayta yuklash</button></div>
+  else body = <p className="card p-6">{list === null ? 'Bu havoladagi so‘zlar topilmadi. Ustozdan yangi havola so‘rang.' : 'Yuklanmoqda…'}</p>
+  return <main className="min-h-screen bg-paper" style={vars}><div className="max-w-[860px] mx-auto px-4 py-6">{body}</div></main>
+}
+
+// Ustoz uchun: yopiq sahifa havolasini nusxalash
+function ShareButton({ list }) {
+  const [msg, setMsg] = useState('')
+  const url = shareUrl(window.location.origin, import.meta.env.BASE_URL, list.id)
+  async function copy() {
+    try { await navigator.clipboard.writeText(url); setMsg('✓ Nusxalandi. Ota-onalarga yuboring.') } catch (e) { setMsg(url) }
+  }
+  return (
+    <>
+      <button type="button" className="btn-dark h-10" onClick={copy}>🔗 Ota-onalar havolasi</button>
+      {msg && <span role="status" className="text-sm font-semibold break-all select-all">{msg}</span>}
+    </>
+  )
 }
 
 // So'z chipi: bosilganda so'zni aytadi, keyin harfma-harf (har harf yonib turadi), oxirida yana so'zni
@@ -113,6 +174,7 @@ function Lists({ teacher, sel }) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h2 className="text-xl font-bold flex items-center gap-2"><span className="w-3 h-3 rounded-full" style={{ background: tone(COLOR) }} />{l.emoji} {l.title}</h2>
             <small className="text-muted">{l.words.length} so‘z{l.author && ` · Ustoz: ${l.author}`}</small>
+            {user && isStaff(user.role) && <ShareButton list={l} />}
             {canEdit(user, l) && (
               <span className="flex gap-2 ml-auto">
                 <Link to={`/spelling/${l.id}/edit`} className="btn-ghost h-10"><Icon name="pen" size={16} />Tahrirlash</Link>
@@ -139,7 +201,8 @@ function Lists({ teacher, sel }) {
   )
 }
 
-function Run({ list, mode }) {
+// share — yopiq sahifada: { start(mode), exit() }, boshqa sahifalarga havola chiqmaydi
+function Run({ list, mode, share }) {
   const { user, award } = useApp()
   const [res, setRes] = useState(null)
   useEffect(() => { window.scrollTo(0, 0) }, [])
@@ -154,15 +217,22 @@ function Run({ list, mode }) {
   return (
     <div className="flex flex-col gap-4" style={vars}>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={'/spelling/' + list.id} className="btn-ghost h-10"><Icon name="back" />{list.emoji} {list.title}</Link>
+        {share ? <button type="button" className="btn-ghost h-10" onClick={share.exit}><Icon name="back" />{list.emoji} {list.title}</button>
+          : <Link to={'/spelling/' + list.id} className="btn-ghost h-10"><Icon name="back" />{list.emoji} {list.title}</Link>}
         <span className="font-kid font-bold text-xl">{KINDS[mode]}</span>
       </div>
       {res && (
         <div role="status" className="card p-4 flex flex-wrap items-center gap-3">
           <strong className="font-display text-2xl">{res.pct}%</strong>
-          <span className="flex-1 min-w-[180px] text-[15px]">Qanday davom etamiz?{!user && ' XP uchun hisobga kiring.'}</span>
-          {mode !== 'test' && <Link to={`/spelling/${list.id}/test`} className="btn-dark h-11">📝 Shu so‘zlardan test</Link>}
-          <Link to={'/spelling/' + list.id} className="btn-ghost h-11">Ro‘yxatga qaytish</Link>
+          <span className="flex-1 min-w-[180px] text-[15px]">Qanday davom etamiz?{!user && !share && ' XP uchun hisobga kiring.'}</span>
+          {share ? <>
+            {mode !== 'test' && <button type="button" className="btn-dark h-11" onClick={() => share.start('test')}>📝 Shu so‘zlardan test</button>}
+            <button type="button" className="btn-ghost h-11" onClick={() => share.start(mode)}>🔁 Yana bir bor</button>
+            <button type="button" className="btn-ghost h-11" onClick={share.exit}>So‘zlarga qaytish</button>
+          </> : <>
+            {mode !== 'test' && <Link to={`/spelling/${list.id}/test`} className="btn-dark h-11">📝 Shu so‘zlardan test</Link>}
+            <Link to={'/spelling/' + list.id} className="btn-ghost h-11">Ro‘yxatga qaytish</Link>
+          </>}
         </div>
       )}
       {mode === 'train' ? <Trainer list={list} onDone={done} /> : mode === 'test' ? <TestRun list={list} onDone={done} />
@@ -379,7 +449,7 @@ function Editor({ list }) {
       <div className="rounded-[28px] p-6 sm:p-7" style={{ background: tint(SOFT) }}>
         <p className="eyebrow">Spelling · ustoz uchun</p>
         <h1 className="text-3xl font-bold font-kid">{list ? '✏️ Ro‘yxatni tahrirlash' : '➕ Yangi ro‘yxat'}</h1>
-        <p className="mt-1 text-ink/75">So‘zlarni yozing va “Tekshirish”ni bosing: imlo tekshiriladi, rasm va o‘zbekcha tarjima avtomatik qo‘yiladi. Saqlangan ro‘yxatni saytdagi hamma ko‘radi.</p>
+        <p className="mt-1 text-ink/75">So‘zlarni yozing va “Tekshirish”ni bosing: imlo tekshiriladi, rasm va o‘zbekcha tarjima avtomatik qo‘yiladi. Saqlangan ro‘yxatni saytdagi hamma ko‘radi. Ro‘yxatni tahrirlasangiz, ota-onalardagi havola o‘zgarmaydi: unda yangi so‘zlar chiqadi.</p>
       </div>
       <div className="card p-5 flex flex-col gap-4">
         <label className="flex flex-col gap-1 font-semibold">Ro‘yxat nomi

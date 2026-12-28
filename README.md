@@ -81,6 +81,7 @@ Yangilik 60 kun ko'rinadi. Belgilar mehmonda brauzerda, kirganlarda hisobda (`us
 |---|---|
 | `/` | Ochiq — bosh sahifa: 1–11-sinf ENGLISH lessons, pastda IELTS va CEFR |
 | `/class/1` … `/class/11` | Ochiq — sinf darslari, so‘zlar (bosib eshitish), mashqlar. Login shart emas |
+| `/mashq/:id` | Ochiq, menyusiz — ota-onalarga beriladigan havola: bitta Spelling ro‘yxati (mashq va test). Ustoz `/spelling` da “Ota-onalar havolasi”ni nusxalaydi; ro‘yxat tahrirlansa, havola o‘zgarmaydi |
 | `/practice` | Ochiq — English Practice: Listening (Beginner–B2) va testlar, Reading, Grammar + Verbs & Tenses, Vocabulary (rasmli), Word Skills, Speaking, Writing, Diktant, Listen & Speak, Business English. Natija va XP — hisobga kirganlarga (`exam_results`, exam = `practice`, `0012_practice.sql`) |
 | `/ielts`, `/cefr` | **Login + parol** bilan. Kirilmagan bo‘lsa `/login?next=…` ga yuboradi, kirgach qaytaradi |
 | `/app/*` | Hisob egalari: o‘quvchi (XP, liga, duel), o‘qituvchi, ota-ona, admin |

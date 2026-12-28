@@ -16,7 +16,7 @@ import Mistakes from './pages/Mistakes.jsx'
 import QuestionTypes from './pages/QuestionTypes.jsx'
 import Pick from './pages/Pick.jsx'
 import VocabTests from './pages/VocabTests.jsx'
-import Spelling from './pages/Spelling.jsx'
+import Spelling, { SpellingShare } from './pages/Spelling.jsx'
 import Wheel from './pages/Wheel.jsx'
 import PublicLayout from './components/PublicLayout.jsx'
 import NewsBell from './components/NewsBell.jsx'
@@ -114,6 +114,8 @@ export default function App() {
         <Route path="/spelling" element={<PublicLayout wide><Spelling /></PublicLayout>} />
         <Route path="/spelling/:id" element={<PublicLayout wide><Spelling /></PublicLayout>} />
         <Route path="/spelling/:id/:mode" element={<PublicLayout wide><Spelling /></PublicLayout>} />
+        {/* Ota-onalarga beriladigan yopiq sahifa: menyusiz, faqat bitta ro'yxat */}
+        <Route path="/mashq/:id" element={<SpellingShare />} />
         <Route path="/pick" element={<PublicLayout wide langs><Pick /></PublicLayout>} />
         {/* Ochiq: G'ildirak — ro'yxatdan tasodifiy ism tanlash */}
         <Route path="/wheel" element={<PublicLayout wide langs><Wheel /></PublicLayout>} />

@@ -52,3 +52,13 @@ export function checkTest(answers, words) {
 
 // Rasm faqat Wikimedia'dan (boshqa domendagi manzil ko'rsatilmaydi — ustoz ro'yxatlari bazadan hammaga chiqadi)
 export const safeImg = (u) => (typeof u === 'string' && /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^\s"'<>]+$/.test(u) ? u : '')
+
+// Bazadagi ustoz ro'yxatini o'yinga mos holga keltirish (buzuq so'zlar tushib qoladi)
+export const rowToList = (r) => ({
+  id: 't-' + r.id, rowId: r.id, userId: r.userId, emoji: '📝', title: String(r.title || ''), author: String(r.data?.author || '').slice(0, 60),
+  words: (Array.isArray(r.data?.words) ? r.data.words : []).filter((w) => typeof w?.w === 'string' && /^[a-z]{2,20}$/.test(w.w))
+    .map((w) => ({ w: w.w, uz: String(w.uz || '').slice(0, 60), e: String(w.e || '🔤').slice(0, 8), img: safeImg(w.img) })),
+})
+
+// Ota-onalarga beriladigan yopiq sahifa manzili (menyusiz). Ro'yxat tahrirlansa ham manzil o'zgarmaydi
+export const shareUrl = (origin, base, id) => origin + base.replace(/\/*$/, '/') + 'mashq/' + id
