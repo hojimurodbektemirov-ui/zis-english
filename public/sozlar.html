@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spelling mashqi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14235a;--pen:#1f4fd8;--line:#b9d0f5;--red:#d92b2b;--ok:#13795b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Andika,"Trebuchet MS",sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 40px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:0 0 8px}
+p{margin:0 0 16px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:8px 18px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffb700;outline-offset:2px}
+.main{background:var(--pen);border-color:var(--pen);color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+label{display:block;font-weight:700;margin-bottom:14px}
+input,textarea{display:block;width:100%;font:inherit;font-weight:400;color:inherit;border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px;background:#fff}
+textarea{line-height:32px;min-height:346px;padding:10px 12px;background:repeating-linear-gradient(#fff 0 31px,var(--line) 31px 32px) local 0 10px}
+ol.words{list-style:none;padding:0;margin:0;border-top:2px solid var(--line)}
+.words li{border-bottom:2px solid var(--line)}
+.words button{width:100%;border:0;border-radius:0;text-align:left;display:flex;gap:12px;align-items:baseline;padding:8px 4px}
+.words b{font-size:24px}.words small{font-size:16px;opacity:.8}.words s{color:var(--red)}
+.words i{font-style:normal;margin-left:auto;font-weight:700}
+.good{color:var(--ok)}.bad{color:var(--red)}
+progress{width:100%;height:10px;accent-color:var(--pen);display:block;margin:14px 0}
+.center{text-align:center}
+.big{font-size:clamp(30px,10vw,54px);font-weight:700;min-height:1.5em;overflow-wrap:anywhere}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:64px;margin:8px 0}
+.slots span{width:clamp(26px,8vw,44px);height:60px;border-bottom:4px solid var(--line);font-size:36px;line-height:58px;font-weight:700;color:var(--pen)}
+.slots .now{border-color:var(--red)}.slots .gap{border-color:transparent}
+.msg{min-height:1.6em;font-weight:700;margin:6px 0}
+.kb div{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.kb button{flex:0 1 58px;padding:0;min-height:52px;font-size:23px;border-color:var(--line)}
+.kb .hint{background:#ffd23f;border-color:var(--ink);font-weight:700}
+.kb .wrong{background:#ffe1e1;border-color:var(--red)}
+.kb .wide{flex-basis:130px;font-size:17px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="embed" type="application/json">null</script>
+<script>
+{
+// So'zlar havolaning # qismida yoki (yuklab olingan faylda) yuqoridagi "embed" ichida turadi. Server kerak emas.
+const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+const app = document.getElementById('app')
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const isL = (c) => /[a-z]/i.test(c)
+const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, '')
+const $ = (id) => document.getElementById(id)
+const KEY = 'spelling-draft'
+let onKey = null, timer = 0
+
+const encode = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const decode = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))))
+// {t: sarlavha, w: [[so'z, tarjima], ...]}
+function clean(d) {
+  if (!d || !Array.isArray(d.w)) return null
+  const w = d.w.filter((x) => Array.isArray(x) && letters(String(x[0] || ''))).slice(0, 30).map((x) => [String(x[0]).slice(0, 40), String(x[1] || '').slice(0, 60)])
+  return w.length ? { t: String(d.t || 'Bugungi so‘zlar').slice(0, 60), w } : null
+}
+// Har qatorda bitta so'z; tarjima " - " yoki "=" dan keyin
+function parse(text) {
+  const seen = new Set()
+  return text.replace(/[‘’ʼ`]/g, "'").split(/[\n,;]+/).map((l) => {
+    const [a, ...b] = l.trim().split(/\s+[-–—]\s+|\s*[=:]\s*/)
+    return [a.replace(/^\d+[.)]\s*/, '').trim(), b.join(' - ').trim()]
+  }).filter(([a]) => letters(a) && !seen.has(a.toLowerCase()) && seen.add(a.toLowerCase())).slice(0, 30)
+}
+
+let voice = null
+const pickVoice = () => { const v = speechSynthesis.getVoices(); voice = v.find((x) => /en[-_]GB/i.test(x.lang)) || v.find((x) => /^en/i.test(x.lang)) || null }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice }
+function say(...texts) {
+  if (!('speechSynthesis' in window)) return
+  speechSynthesis.cancel()
+  for (const t of texts) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'en-GB'; if (voice) u.voice = voice; u.rate = .85; speechSynthesis.speak(u) }
+}
+const spell = (w) => say(w, ...[...letters(w)], w)
+
+// ───────── Ustoz sahifasi
+function teacher() {
+  onKey = null
+  let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+  app.innerHTML = `<h1>Bugungi so‘zlar</h1><p>So‘zlarni yozing va havolani ota-onalarga yuboring. Ular faqat shu so‘zlarni ko‘radi.</p>
+  <label>Sarlavha<input id="title" maxlength="60" value="${esc(d.t ?? 'Bugungi 10 so‘z')}"></label>
+  <label>So‘zlar, har qatorda bittadan<textarea id="list" lang="en" spellcheck="true" placeholder="taxi - taksi">${esc(d.x || '')}</textarea></label>
+  <p>Tarjima shart emas. Yozmoqchi bo‘lsangiz: taxi - taksi</p>
+  <div class="row"><button class="main" id="copy">Havolani nusxalash</button><button id="see">Ko‘rib chiqish</button><button id="save">HTML fayl qilib olish</button></div>
+  <p id="note" class="msg" role="status"></p><input id="url" readonly hidden aria-label="Havola">`
+  const get = () => {
+    const x = $('list').value, t = $('title').value.trim()
+    try { localStorage.setItem(KEY, JSON.stringify({ t, x })) } catch (e) {}
+    return clean({ t, w: parse(x) })
+  }
+  const need = (f) => () => { const o = get(); if (o) f(o); else $('note').textContent = 'Avval so‘zlarni yozing.' }
+  $('title').oninput = $('list').oninput = () => { get(); $('note').textContent = ''; $('url').hidden = true }
+  $('copy').onclick = need(async (o) => {
+    if (!/^https?:/.test(location.protocol)) return $('note').textContent = 'Havola ishlashi uchun bu fayl internetga (saytga) qo‘yilgan bo‘lishi kerak. Hozir “HTML fayl qilib olish”ni ishlating.'
+    const u = location.href.split('#')[0] + '#' + encode(o)
+    $('url').value = u; $('url').hidden = false
+    try { await navigator.clipboard.writeText(u); $('note').textContent = `Nusxalandi: ${o.w.length} ta so‘z.` } catch (e) { $('url').select(); $('note').textContent = 'Pastdagi havolani o‘zingiz nusxalang.' }
+  })
+  $('see').onclick = need((o) => home(o, teacher))
+  $('save').onclick = need((o) => {
+    const html = SOURCE.replace(/(<script id="embed"[^>]*>)null/, (m, a) => a + JSON.stringify(o).replace(/</g, '\\u003c'))
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'spelling-sozlar.html'; a.click()
+    $('note').textContent = 'Fayl yuklab olindi. Ichida faqat shu so‘zlar bor.'
+  })
+}
+
+// ───────── O'quvchi sahifasi
+const rows = (list, extra = () => '') => `<ol class="words">${list.map(([w, uz], i) => `<li><button data-i="${i}" aria-label="${esc(w)}, eshitish"><b lang="en">${esc(w)}</b><small>${esc(uz)}</small>${extra(i)}</button></li>`).join('')}</ol>`
+const bindRows = (list) => app.querySelectorAll('.words button').forEach((b) => b.onclick = () => spell(list[b.dataset.i][0]))
+function home(d, back) {
+  onKey = null; clearTimeout(timer); document.title = d.t
+  app.innerHTML = `${back ? '<div class="row"><button id="back">Tahrirlashga qaytish</button></div>' : ''}<h1>${esc(d.t)}</h1><p>So‘zni bossangiz, harflab aytib beradi.</p>${rows(d.w)}
+  <div class="row"><button class="main" id="train">Mashqni boshlash</button><button id="test">Test ishlash</button></div>`
+  bindRows(d.w)
+  const quit = () => home(d, back)
+  if (back) $('back').onclick = back
+  $('train').onclick = () => train(d.w, quit); $('test').onclick = () => test(d.w, quit)
+}
+function keyboard(extra = '') {
+  return `<div class="kb">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => `<div>${[...r].map((c) => `<button data-k="${c}" lang="en">${c}</button>`).join('')}</div>`).join('')}<div>${extra}</div></div>`
+}
+const bindKeys = () => app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => onKey?.(b.dataset.k))
+addEventListener('keydown', (e) => {
+  if (!onKey || e.ctrlKey || e.metaKey || e.altKey) return
+  const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.key
+  if (k === 'Enter' && document.activeElement?.tagName === 'BUTTON') return
+  if (/^[a-z]$/.test(k) || k === 'Backspace' || k === 'Enter') { e.preventDefault(); onKey(k) }
+})
+
+// Har so'z 3 marta: yongan harfni bosish, ko'chirish, xotiradan
+const STEP = ['Yongan harflarni bosing', 'So‘zga qarab yozing', 'Endi xotiradan yozing']
+function train(list, quit) {
+  let i = 0, step = 0, pos = 0, miss = 0, bad = '', busy = false
+  const errs = []
+  const skip = () => { const w = list[i][0]; while (pos < w.length && !isL(w[pos])) pos++ }
+  function draw() {
+    const [w, uz] = list[i], full = pos >= w.length, hint = !step && !full ? w[pos].toLowerCase() : ''
+    app.innerHTML = `<div class="row"><button id="quit">So‘zlarga qaytish</button><button id="hear">Eshitish</button></div>
+    <progress max="${list.length * 3}" value="${i * 3 + step}"></progress>
+    <div class="center"><p>${i + 1}/${list.length}-so‘z, ${step + 1}/3-marta. ${STEP[step]}.</p><div class="big" lang="en">${step < 2 || full ? esc(w) : '?'}</div><div>${esc(uz) || '&nbsp;'}</div>
+    <div class="slots" lang="en">${[...w].map((c, k) => `<span class="${isL(c) ? (k === pos ? 'now' : '') : 'gap'}">${k < pos || !isL(c) ? esc(c) : ''}</span>`).join('')}</div>
+    <p class="msg ${full ? 'good' : 'bad'}" role="status">${full ? 'To‘g‘ri!' : bad ? 'Yana urinib ko‘ring' : ''}</p></div>${keyboard(step && !full ? '<button class="wide" id="help">Yordam</button>' : '')}`
+    if (hint) app.querySelector(`[data-k="${hint}"]`).classList.add('hint')
+    if (bad) app.querySelector(`[data-k="${bad}"]`).classList.add('wrong')
+    bindKeys(); $('quit').onclick = quit; $('hear').onclick = () => say(w)
+    if ($('help')) $('help').onclick = () => { step--; begin() }
+  }
+  function begin() { pos = 0; bad = ''; busy = false; skip(); draw(); say(list[i][0]) }
+  onKey = (k) => {
+    if (busy || k.length > 1) return
+    const w = list[i][0]
+    if (k !== w[pos].toLowerCase()) { miss++; bad = k; return draw() }
+    bad = ''; pos++; skip(); draw(); say(k)
+    if (pos < w.length) return
+    busy = true
+    timer = setTimeout(() => {
+      if (step < 2) step++
+      else { errs.push(miss); miss = 0; step = 0; if (++i === list.length) return finish(list, errs.map((m) => !m), errs.map((m) => m ? m + ' xato' : 'xatosiz'), quit, true) }
+      begin()
+    }, 900)
+  }
+  begin()
+}
+function test(list, quit) {
+  let cur = ''; const ans = []
+  function draw() {
+    const [, uz] = list[ans.length]
+    app.innerHTML = `<div class="row"><button id="quit">So‘zlarga qaytish</button><button id="hear" class="main">Eshitish</button></div><progress max="${list.length}" value="${ans.length}"></progress>
+    <div class="center"><p>${ans.length + 1}/${list.length}-so‘z. Eshiting va yozing.</p><div>${esc(uz) || '&nbsp;'}</div><div class="big" lang="en" aria-live="polite">${cur || '_'}</div></div>
+    ${keyboard('<button class="wide" data-k="Backspace">O‘chirish</button><button class="wide main" data-k="Enter">Keyingisi</button>')}`
+    bindKeys(); $('quit').onclick = quit; $('hear').onclick = () => say(list[ans.length][0])
+  }
+  onKey = (k) => {
+    if (k === 'Backspace') cur = cur.slice(0, -1)
+    else if (k !== 'Enter') { if (cur.length < 40) cur += k }
+    else {
+      if (!cur) return
+      ans.push(cur); cur = ''
+      if (ans.length === list.length) { const ok = list.map(([w], i) => letters(w) === ans[i]); return finish(list, ok, ans.map((a, i) => ok[i] ? 'to‘g‘ri' : `<s>${esc(a)}</s>`), quit, false) }
+      say(list[ans.length][0])
+    }
+    draw()
+  }
+  draw(); say(list[0][0])
+}
+function finish(list, ok, notes, quit, trained) {
+  onKey = null
+  const n = ok.filter(Boolean).length, wrong = list.filter((_, i) => !ok[i])
+  app.innerHTML = `<h1>${list.length} ta so‘zdan ${n} tasi ${trained ? 'xatosiz' : 'to‘g‘ri'}</h1><p>${wrong.length ? 'Xato bo‘lgan so‘zlarni yana bir mashq qiling.' : 'Barakalla! Hammasi to‘g‘ri.'}</p>
+  ${rows(list, (i) => `<i class="${ok[i] ? 'good' : 'bad'}">${notes[i]}</i>`)}
+  <div class="row">${wrong.length ? '<button id="again" class="main">Xatolarni mashq qilish</button>' : ''}<button id="test">Test ishlash</button><button id="quit">So‘zlarga qaytish</button></div>`
+  bindRows(list); if (wrong.length) $('again').onclick = () => train(wrong, quit)
+  $('test').onclick = () => test(list, quit); $('quit').onclick = quit; scrollTo(0, 0)
+}
+
+function start() {
+  clearTimeout(timer)
+  let d = clean(JSON.parse($('embed').textContent)); const h = location.hash.slice(1)
+  if (!d && h) { try { d = clean(decode(h)) } catch (e) {} if (!d) { app.innerHTML = '<h1>Havola to‘liq emas</h1><p>Ustozdan havolani qayta so‘rang.</p>'; return } }
+  d ? home(d) : teacher()
+}
+addEventListener('hashchange', start)
+start()
+}
+</script>
+</body>
+</html>
